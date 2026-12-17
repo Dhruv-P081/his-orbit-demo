@@ -7,12 +7,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=a7ff6a0a6e">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=824571a887">
-<link rel="stylesheet" href="assets/premium.css?v=824571a887">
-<link rel="stylesheet" href="assets/fix-masters.css?v=824571a887">
-<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script><script src="assets/print-list.js?v=824571a887"></script>
+<link rel="stylesheet" href="assets/styles.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/premium.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/fix-masters.css?v=a7ff6a0a6e">
+<script src="assets/store.js?v=a7ff6a0a6e"></script><script src="assets/icons.js?v=a7ff6a0a6e"></script><script src="assets/data.js?v=a7ff6a0a6e"></script><script src="assets/data-core.js?v=a7ff6a0a6e"></script><script src="assets/data-settings.js?v=a7ff6a0a6e"></script><script src="assets/i18n-ar.js?v=a7ff6a0a6e"></script><script src="assets/i18n.js?v=a7ff6a0a6e"></script><script src="assets/titlecase.js?v=a7ff6a0a6e"></script><script src="assets/ui.js?v=a7ff6a0a6e"></script><script src="assets/workspace.js?v=a7ff6a0a6e"></script><script src="assets/live.js?v=a7ff6a0a6e"></script><script src="assets/keys.js?v=a7ff6a0a6e"></script><script src="assets/combo.js?v=a7ff6a0a6e"></script><script src="assets/mpick.js?v=a7ff6a0a6e"></script><script src="assets/bilingual.js?v=a7ff6a0a6e"></script><script src="assets/kit.js?v=a7ff6a0a6e"></script><script src="assets/print-list.js?v=a7ff6a0a6e"></script>
 </head>
 <body>
 <script>
@@ -30,16 +30,15 @@ if (page({ active: 'entity-rules.html', opt: OPT, title: 'Entity rules', crumbs:
     .effv { font-size: 17px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
     .eff-period { display: block; font-size: 11.5px; color: var(--mute); margin-top: 2px; }
     .rules-tbl td { vertical-align: middle; }
-    /* Fixed columns so a long rule name, its Security tag or a long value never runs into the next column. */
-    .rules-tbl { table-layout: fixed; width: 100%; min-width: 980px; }
-    .rules-tbl td, .rules-tbl th { min-width: 0; max-width: none; overflow-wrap: anywhere; }
+    /* Each field on one line: the columns grow to fit and the table scrolls sideways. */
+    .rules-tbl { width: 100%; min-width: 980px; }
     .rules-tbl .cell-user { align-items: flex-start; }
     .rules-tbl .cell-user > div { min-width: 0; flex: 1; }
-    .rules-tbl .rl-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; white-space: normal; line-height: 1.3; }
+    .rules-tbl .rl-name { display: flex; align-items: center; gap: 6px; line-height: 1.3; }
     .rules-tbl .rl-name .tag { flex: none; }
-    .tbl.rules-tbl .cell-user > div > span.desc { max-width: 100%; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
-    .rules-tbl .rl-val { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-    .rules-tbl .rl-val .effv { max-width: 100%; white-space: normal; overflow-wrap: break-word; text-wrap: balance; }
+    .tbl.rules-tbl .cell-user > div > span.desc { max-width: 320px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+    .rules-tbl .rl-val { display: flex; align-items: center; gap: 8px; }
+    @media (max-width: 900px) { .rules-tbl .rl-name, .rules-tbl .rl-val { flex-wrap: wrap; } .rules-tbl .rl-val .effv { max-width: 100%; white-space: normal; overflow-wrap: break-word; } }
     @media (max-width: 640px) { .rules-tbl .rl-val { justify-content: flex-end; text-align: end; } }
     .rules-tbl .inherit { flex: none; }
     .rules-tbl .desc { font-size: 12px; color: var(--sub); display: block; max-width: 270px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -2457,7 +2457,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
       }));
     });
   }
-  /* A table that scrolls sideways gets .ovf, which draws the edge beside its pinned actions. */
+  /* A table or tab row that scrolls sideways gets .ovf. */
   function fitWraps() { document.querySelectorAll('.table-wrap, .tabs').forEach(w => w.classList.toggle('ovf', w.scrollWidth > w.clientWidth + (w.classList.contains('ovf') && w.classList.contains('tabs') ? 25 : 1))); }
   window.addEventListener('resize', () => requestAnimationFrame(fitWraps));
   let fwRaf = 0; new MutationObserver(() => { if (!fwRaf) fwRaf = requestAnimationFrame(() => { fwRaf = 0; fitWraps(); }); }).observe(document.documentElement, { childList: true, subtree: true });

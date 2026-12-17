@@ -7,12 +7,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=a7ff6a0a6e">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=824571a887">
-<link rel="stylesheet" href="assets/premium.css?v=824571a887">
-<link rel="stylesheet" href="assets/fix-masters.css?v=824571a887">
-<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script><script src="assets/print-list.js?v=824571a887"></script><script src="assets/orgdel.js?v=824571a887"></script>
+<link rel="stylesheet" href="assets/styles.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/premium.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/fix-masters.css?v=a7ff6a0a6e">
+<script src="assets/store.js?v=a7ff6a0a6e"></script><script src="assets/icons.js?v=a7ff6a0a6e"></script><script src="assets/data.js?v=a7ff6a0a6e"></script><script src="assets/data-core.js?v=a7ff6a0a6e"></script><script src="assets/data-settings.js?v=a7ff6a0a6e"></script><script src="assets/i18n-ar.js?v=a7ff6a0a6e"></script><script src="assets/i18n.js?v=a7ff6a0a6e"></script><script src="assets/titlecase.js?v=a7ff6a0a6e"></script><script src="assets/ui.js?v=a7ff6a0a6e"></script><script src="assets/workspace.js?v=a7ff6a0a6e"></script><script src="assets/live.js?v=a7ff6a0a6e"></script><script src="assets/keys.js?v=a7ff6a0a6e"></script><script src="assets/combo.js?v=a7ff6a0a6e"></script><script src="assets/mpick.js?v=a7ff6a0a6e"></script><script src="assets/bilingual.js?v=a7ff6a0a6e"></script><script src="assets/kit.js?v=a7ff6a0a6e"></script><script src="assets/print-list.js?v=a7ff6a0a6e"></script><script src="assets/orgdel.js?v=a7ff6a0a6e"></script>
 </head>
 <body>
 <script>
@@ -101,8 +101,7 @@ if (page({ active: 'departments.html', opt: OPT, title: 'Departments', subtitle:
   @media (min-width: 1181px) { #list .filters.toolbar { flex-wrap: wrap; row-gap: 10px; } #list .filters.toolbar #chips2 { display: contents; } }
   @media (max-width: 1180px) { #list .filters.toolbar { flex-wrap: wrap; } #list .filters.toolbar > .search { flex-basis: 100%; } #list .filters.toolbar #chips2 { flex-wrap: wrap; flex: 1 1 100%; } #list #chips2 .fsel { flex: 1 1 160px; } }
   /* Table: compact cells, no column squeezed into three lines. */
-  #list td .set-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 110px; }
-  #list th { white-space: normal; }
+  #list td .set-chips { display: flex; gap: 4px; min-width: 110px; }
   #list td:nth-child(2) { min-width: 110px; }
   #list td .cell-user > .avatar { display: none; }
   #list.one-br :is(th, td):nth-child(2) { display: none; }
@@ -182,6 +181,7 @@ if (page({ active: 'departments.html', opt: OPT, title: 'Departments', subtitle:
   const F = { stat: 'all', company: '', branch: '', type: '', setting: '', status: '' };
   /* Deep links from the Admin page: ?acc=inactive opens with the inactive finance account filter; ?hod=missing with missing HOD. */
   { const qp = new URLSearchParams(location.search); if (qp.get('acc') === 'inactive') F.stat = 'acc'; else if (qp.get('hod') === 'missing') F.stat = 'hod'; }
+  if (visBrs('').some(b => b.id === UI.param('br'))) F.branch = UI.param('br');   // from Home's branch filter
   const STAT = { all: () => true, Clinical: d => d.type === 'Clinical', Admin: d => d.type === 'Admin', hod: missingHod, acc: d => accState(d)[0] === 'err', cl: d => d.type !== 'Admin' && d.status === 'Active' && !d.clinicIds.length };
   const base = () => db.departments.filter(d => SC.view.branch(d.branchId));
   const passes = (d, skip) => STAT[F.stat](d) && (skip === 'company' || !F.company || d.companyId === F.company) && (skip === 'branch' || !F.branch || d.branchId === F.branch)

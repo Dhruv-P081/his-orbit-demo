@@ -7,11 +7,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=a7ff6a0a6e">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=824571a887">
-<link rel="stylesheet" href="assets/premium.css?v=824571a887">
-<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script>
+<link rel="stylesheet" href="assets/styles.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/premium.css?v=a7ff6a0a6e">
+<script src="assets/store.js?v=a7ff6a0a6e"></script><script src="assets/icons.js?v=a7ff6a0a6e"></script><script src="assets/data.js?v=a7ff6a0a6e"></script><script src="assets/data-core.js?v=a7ff6a0a6e"></script><script src="assets/data-settings.js?v=a7ff6a0a6e"></script><script src="assets/i18n-ar.js?v=a7ff6a0a6e"></script><script src="assets/i18n.js?v=a7ff6a0a6e"></script><script src="assets/titlecase.js?v=a7ff6a0a6e"></script><script src="assets/ui.js?v=a7ff6a0a6e"></script><script src="assets/workspace.js?v=a7ff6a0a6e"></script><script src="assets/live.js?v=a7ff6a0a6e"></script><script src="assets/keys.js?v=a7ff6a0a6e"></script><script src="assets/combo.js?v=a7ff6a0a6e"></script><script src="assets/mpick.js?v=a7ff6a0a6e"></script><script src="assets/bilingual.js?v=a7ff6a0a6e"></script>
 <style>
 /* Layout glue only. Visual components come from the Design v2 section of styles.css. */
 .fsep { width: 1px; height: 20px; background: var(--line-strong); margin: 0 4px; }
@@ -19,7 +19,8 @@
 .cell-user > div { min-width: 0; }
 .cell-user .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .nowrap { white-space: nowrap; }
-.u-roles { display: flex; gap: 4px; flex-wrap: wrap; max-width: 220px; }
+.u-roles, .u-flags { display: flex; gap: 4px; }
+.u-flags { margin-top: 4px; }
 .u-ctx b { display: block; font-weight: 600; white-space: nowrap; }
 .u-ctx span { font-size: 12px; color: var(--sub); }
 .tbl-foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
@@ -60,7 +61,7 @@ function flags14(u) {
   const sp = UI.sponsorState(u); if (sp && sp.issues.length && u.status !== 'Inactive') f.push(['b-warn', sp.sponsor ? 'Sponsor review' : 'Sponsor needed']);
   const ls = UI.licenseState(u); if (ls && (ls.state === 'Expired' || ls.state === 'Suspended')) f.push(['b-err', 'Licence ' + ls.state.toLowerCase()]); else if (ls && ls.state === 'Expiring') f.push(['b-warn', 'Licence expiring']);
   if (u.activationApproval === 'Pending') f.push(['b-info', 'Activation approval']);
-  return f.length ? `<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${f.map(x => `<span class="badge ${x[0]}">${esc(x[1])}</span>`).join('')}</div>` : '';
+  return f.length ? `<div class="u-flags">${f.map(x => `<span class="badge ${x[0]}">${esc(x[1])}</span>`).join('')}</div>` : '';
 }
 function userStatus(u) { if (u.blocked) return 'Blocked'; const v = UI.userUsable(u); if (u.status === 'Active' && !v.ok && v.source) return 'Expired'; return u.status; }
 const empOf = u => u.empId ? L.emp(u.empId) : null;
@@ -374,6 +375,7 @@ if (page({ active: 'users.html', opt: OPT, title: 'Users', crumbs: [['Home', 'ho
   const qs = UI.param('status'), qh = UI.param('hr');
   if (qs === 'active' || qs === 'locked') st.quick = qs;
   if (qh === 'separation') st.quick = 'sep'; else if (qh === 'review') st.quick = 'review';
+  if (db.branches.some(b => b.id === UI.param('br') && scope.branch(b.id))) st.more.br = UI.param('br');   // from Home's branch filter
   draw();
   if (UI.param('new') === '1' && canAdd) create();
 }

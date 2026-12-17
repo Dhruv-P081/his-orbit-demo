@@ -10074,6 +10074,12 @@ window.I18N_AR = {
 "Continue to Company Details":"المتابعة إلى بيانات الشركة",
 "This browser is signed in to the controlled set-up. Continue with the package and the company details.":"هذا المتصفح مسجل في الإعداد المضبوط. تابع بالباقة وبيانات الشركة.",
 "Rehabilitation, nursing and extended care after an inpatient stay.":"إعادة التأهيل والتمريض والرعاية الممتدة بعد التنويم.",
+"accounts in this branch":"حسابات في هذا الفرع",
+"account in this branch":"حساب في هذا الفرع",
+"of {n} branch complete":"من {n} فرع مكتمل",
+"User locked or blocked":"مستخدم مقفل أو محظور",
+"Change waiting for your approval":"تغيير بانتظار موافقتك",
+"Assignment ends in the next 30 days":"تعيين ينتهي خلال 30 يوماً",
 "Activate role":"تفعيل الدور",
 "This role is not active yet. It cannot be granted in Access Mapping until it is activated. Save the rights first, then activate it.":"هذا الدور غير نشط بعد. لا يمكن منحه في «ربط الوصول» حتى يتم تفعيله. احفظ الصلاحيات أولاً ثم فعّله.",
 };

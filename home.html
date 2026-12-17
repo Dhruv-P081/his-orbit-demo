@@ -7,14 +7,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=a7ff6a0a6e">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=824571a887">
-<link rel="stylesheet" href="assets/premium.css?v=824571a887">
-<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script><script src="assets/home-dash.js?v=824571a887"></script><script src="assets/home-cal.js?v=824571a887"></script><script src="assets/role-dash.js?v=824571a887"></script>
-<link rel="stylesheet" href="assets/home-dash.css?v=824571a887">
-<link rel="stylesheet" href="assets/home-cal.css?v=824571a887">
-<link rel="stylesheet" href="assets/role-dash.css?v=824571a887">
+<link rel="stylesheet" href="assets/styles.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/premium.css?v=a7ff6a0a6e">
+<script src="assets/store.js?v=a7ff6a0a6e"></script><script src="assets/icons.js?v=a7ff6a0a6e"></script><script src="assets/data.js?v=a7ff6a0a6e"></script><script src="assets/data-core.js?v=a7ff6a0a6e"></script><script src="assets/data-settings.js?v=a7ff6a0a6e"></script><script src="assets/i18n-ar.js?v=a7ff6a0a6e"></script><script src="assets/i18n.js?v=a7ff6a0a6e"></script><script src="assets/titlecase.js?v=a7ff6a0a6e"></script><script src="assets/ui.js?v=a7ff6a0a6e"></script><script src="assets/workspace.js?v=a7ff6a0a6e"></script><script src="assets/live.js?v=a7ff6a0a6e"></script><script src="assets/keys.js?v=a7ff6a0a6e"></script><script src="assets/combo.js?v=a7ff6a0a6e"></script><script src="assets/mpick.js?v=a7ff6a0a6e"></script><script src="assets/bilingual.js?v=a7ff6a0a6e"></script><script src="assets/kit.js?v=a7ff6a0a6e"></script><script src="assets/home-dash.js?v=a7ff6a0a6e"></script><script src="assets/home-cal.js?v=a7ff6a0a6e"></script><script src="assets/role-dash.js?v=a7ff6a0a6e"></script>
+<link rel="stylesheet" href="assets/home-dash.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/home-cal.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/role-dash.css?v=a7ff6a0a6e">
 <style>
 body { background: var(--canvas-top); } /* dark-safe canvas until styles.css fixes --canvas in dark mode */
 /* Layout glue for Home. Visual components come from styles.css (Design v2). */
@@ -195,6 +195,8 @@ a.hx-kpi[href]:hover { border-color: var(--theme-soft); box-shadow: 0 6px 18px r
 [data-theme="dark"] .hq-hi h1 { color: var(--ink); }
 .hq-hi p { margin: 0; color: var(--sub); font-size: 14px; }
 .hq-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.hq-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.hq-tools .cbx.hq-br { width: 280px; height: 40px; font-size: 14px; }
 .hq-sec { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
 .hq-head + .hm-sec-h { margin-top: 0; }
 #mods + .hq-sec, #mods ~ .hq-sec { margin-top: 26px; }
@@ -218,7 +220,7 @@ a.hx-kpi[href]:hover { border-color: var(--theme-soft); box-shadow: 0 6px 18px r
 .hq-go { color: var(--mute); width: 18px; height: 18px; transition: transform .15s, color .15s; }
 .hq-tile:hover .hq-go { color: var(--primary-light); transform: translateX(2px); }
 [dir="rtl"] .hq-tile:hover .hq-go { transform: translateX(-2px) scaleX(-1); }
-@media (max-width: 640px) { .hq-hi h1 { font-size: 23px; } .hq-acts { width: 100%; } .hq-acts .btn { flex: 1 1 auto; justify-content: center; } }
+@media (max-width: 640px) { .hq-hi h1 { font-size: 23px; } .hq-acts { width: 100%; } .hq-acts .btn { flex: 1 1 auto; justify-content: center; } .hq-tools { width: 100%; align-items: stretch; } .hq-tools .cbx.hq-br { width: 100%; } }
 
 /* Home, second row: activity on the left; insights and the workspace card stacked on the right */
 .hq-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -450,6 +452,30 @@ if (page({ active: 'home.html', title: 'Home', body: '' })) {
   const firstName = (() => { const w = u.displayName.split(' ').filter(Boolean); return /^dr\.?$/i.test(w[0] || '') ? w.slice(0, 2).join(' ') : (w[0] || ''); })();
   const plural = (n, w, ws) => n + ' ' + (n === 1 ? w : (ws || w + 's'));
 
+  /* Branch filter on Home, for people who can see more than one branch. It only changes what Home shows: the signed-in
+     context, role and rights stay as they are. "All branches" means every branch of the company signed in to. */
+  const coIds = new Set(db.branches.filter(b => b.companyId === co.id).map(b => b.id));
+  const seen = ['admin.org.company', 'admin.security.mapping', 'admin.security.users', 'admin.masters.dept', 'admin.reports.audit']
+    .filter(o => can(o, 'view')).map(o => UI.scopeFor(o, 'view'));
+  const homeBrs = hasAnyAdmin() ? db.branches.filter(b => coIds.has(b.id) && seen.some(S => S.branch(b.id))) : [];
+  const BR_KEY = 'orbit.homeBranch.' + u.id + '.' + co.id;
+  let pick = homeBrs.length > 1 && homeBrs.some(b => b.id === sessionStorage.getItem(BR_KEY)) ? sessionStorage.getItem(BR_KEY) : 'all';
+  const one = () => homeBrs.find(b => b.id === pick);
+  const inBr = id => pick === 'all' ? coIds.has(id) : id === pick;
+  const whereTxt = () => one() ? one().name : homeBrs.length > 1 ? 'All branches' : br.name || '';
+  const withBr = href => pick === 'all' ? href : href + (href.includes('?') ? '&' : '?') + 'br=' + encodeURIComponent(pick);
+  /* A person belongs to a branch through an assignment or their HR home branch (the Users list's branch filter). */
+  const userInPick = x => { const home = x.empId ? (L.emp(x.empId) || {}).branchId : null;
+    return (pick === 'all' && x.companyId === co.id) || inBr(home) || db.assignments.some(a => a.userId === x.id && inBr(a.branchId)); };
+  /* An event or a change request belongs to branches, to a whole company, or to neither (system wide). */
+  const eventInPick = e => { const at = window.Kit && Kit.eventBranches ? Kit.eventBranches(e) : [];
+    return pick !== 'all' ? at.includes(pick) : !at.length || at.some(x => coIds.has(x) || x === 'co:' + co.id); };
+  const changeInPick = c => { let at = c.branchId || '';
+    for (const op of c.ops || []) { if (at) break; const rec = (op.id && (db[op.list] || []).find(x => x.id === op.id)) || {};
+      at = (op.add && op.add.branchId) || rec.branchId || (rec.companyId ? 'co:' + rec.companyId : ''); }
+    return pick !== 'all' ? at === pick : !at || coIds.has(at) || at === 'co:' + co.id; };
+  const brSelect = homeBrs.length > 1 ? `<select class="input hq-br" id="hqBr" aria-label="Branch"><option value="all">All branches</option>${homeBrs.map(b => `<option value="${esc(b.id)}" translate="no"${pick === b.id ? ' selected' : ''}>${esc(b.name)}${b.status === 'Inactive' ? ' · Inactive' : ''}</option>`).join('')}</select>` : '';
+
   /* Quick actions for administrators: only actions the user may perform in this context. */
   const quick = [
     can('admin.security.users', 'add') && ['user-plus', 'ic-info', 'New user', 'Create a staff account', 'users.html?new=1'],
@@ -462,32 +488,31 @@ if (page({ active: 'home.html', title: 'Home', body: '' })) {
   function attentionItems() {
     const sc = {}; const scope = (opt, act) => sc[opt + act] || (sc[opt + act] = UI.scopeFor(opt, act || 'view'));
     const userIn = (x, S) => S.all || db.assignments.some(a => a.userId === x.id && S.branch(a.branchId)) || (x.empId && S.branch((L.emp(x.empId) || {}).branchId));
-    const link = (...opts) => { for (const [opt, href] of opts) if (can(opt, 'view')) return href; return ''; };
+    const link = (...opts) => { for (const [opt, href] of opts) if (can(opt, 'view')) return href.startsWith('report.html') ? href : withBr(href); return ''; };
     const out = [];
     const reqIn = (c) => { const S = UI.scopeFor(c.opt, 'approve'); return (c.ops || []).every(op => op.add && op.add.branchId ? S.branch(op.add.branchId) : op.list === 'roles' ? (() => { const r = L.role(op.id); return !r || !r.companyId || S.company(r.companyId); })() : true); };
-    const dec = UI.pendingFor(c => UI.canDecide(c) && reqIn(c)).length;
+    const dec = UI.pendingFor(c => UI.canDecide(c) && reqIn(c) && changeInPick(c)).length;
     if (dec) out.push(['inbox', 'ic-violet', dec === 1 ? 'Change waiting for your approval' : 'Changes waiting for your approval', dec, 'admin.html#approvals']);
     if (can('admin.security.mapping', 'view')) {
       const MP = scope('admin.security.mapping'), lim = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-      const exp = db.assignments.filter(a => a.status === 'Active' && a.to && a.to >= UI.today() && a.to <= lim && MP.branch(a.branchId)).length;
+      const exp = db.assignments.filter(a => a.status === 'Active' && a.to && a.to >= UI.today() && a.to <= lim && MP.branch(a.branchId) && inBr(a.branchId)).length;
       if (exp) out.push(['clock', 'ic-warn', exp === 1 ? 'Assignment ends in the next 30 days' : 'Assignments end in the next 30 days', exp, link(['admin.security.mapping', 'access-mapping.html?status=expiring'], ['admin.reports.view', 'report.html?id=RPT-08'])]);
     }
     if (can('admin.security.users', 'view')) {
       const US = scope('admin.security.users');
-      const locked = db.users.filter(x => (x.status === 'Locked' || x.blocked) && userIn(x, US)).length;
-      if (locked) out.push(['lock', 'ic-err', locked === 1 ? 'User locked or blocked' : 'Users locked or blocked', locked, 'users.html?status=locked']);
-      const sep = db.employees.filter(e => e.hrStatus === 'Pending separation' && US.branch(e.branchId)).length;
+      const locked = db.users.filter(x => (x.status === 'Locked' || x.blocked) && userIn(x, US) && userInPick(x)).length;
+      if (locked) out.push(['lock', 'ic-err', locked === 1 ? 'User locked or blocked' : 'Users locked or blocked', locked, withBr('users.html?status=locked')]);
+      const sep = db.employees.filter(e => e.hrStatus === 'Pending separation' && US.branch(e.branchId) && inBr(e.branchId)).length;
       if (sep) out.push(['user-x', 'ic-warn', sep === 1 ? 'Employee with a pending HR separation' : 'Employees with a pending HR separation', sep, link(['admin.security.users', 'users.html?hr=separation'], ['admin.reports.view', 'report.html?id=RPT-12'])]);
     }
     if (can('admin.masters.dept', 'view')) {
       const D = scope('admin.masters.dept');
-      const bad = db.departments.filter(d => D.branch(d.branchId) && Object.values(d.acc || {}).some(id => id !== 'NA' && (L.account(id) || {}).status !== 'Active')).length;
+      const bad = db.departments.filter(d => D.branch(d.branchId) && inBr(d.branchId) && Object.values(d.acc || {}).some(id => id !== 'NA' && (L.account(id) || {}).status !== 'Active')).length;
       if (bad) out.push(['wallet', 'ic-err', bad === 1 ? 'Department with an inactive finance account' : 'Departments with an inactive finance account', bad, link(['admin.masters.dept', 'departments.html?acc=inactive'], ['admin.reports.view', 'report.html?id=RPT-14'])]);
     }
     return out;
   }
   const isAdmin = hasAnyAdmin();
-  const attention = isAdmin ? attentionItems() : [];
 
   const ctxChips = `<span class="chip" title="${esc(co.code || '')}">${icon('building-2')}${esc(co.name || '')}</span><span class="chip">${icon('hospital')}${esc(br.name || '')}</span><span class="chip">${icon('layers')}${esc(L.dName(s.ctx.deptId))}</span>
     ${s.ctx.clinicId ? `<span class="chip">${icon('stethoscope')}${esc(L.clName(s.ctx.clinicId))}</span>` : ''}<span class="chip">${icon('warehouse')}${s.ctx.warehouseId ? esc(L.wName(s.ctx.warehouseId)) : 'No warehouse'}</span>`;
@@ -506,7 +531,7 @@ if (page({ active: 'home.html', title: 'Home', body: '' })) {
   /* At a glance: four small charts for the active company. Each chart opens the screen behind it,
      every mark has a hover tooltip and a visible label, and status colours always come with a word. */
   function glance() {
-    const OS = UI.scopeFor('admin.org.company', 'view'), cid = co.id, brs = db.branches.filter(b => b.companyId === cid && (OS.all || OS.branch(b.id))), brIds = brs.map(b => b.id);
+    const OS = UI.scopeFor('admin.org.company', 'view'), cid = co.id, brs = db.branches.filter(b => b.companyId === cid && (OS.all || OS.branch(b.id)) && inBr(b.id)), brIds = brs.map(b => b.id);
     const cards = [];
     const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
     const tip = (txt) => `data-tip="${esc(txt)}" tabindex="0"`;
@@ -522,41 +547,41 @@ if (page({ active: 'home.html', title: 'Home', body: '' })) {
         ['Not usable', 'gl-off', 0, 'access-mapping.html']];
       segs[3][2] = Math.max(0, as.length - segs[0][2] - segs[1][2] - segs[2][2]);
       const tot = as.length, live = segs[0][2] + segs[1][2];
-      cards.push(`<a class="card gl-card" href="${R('access-mapping.html')}"><div class="gl-h"><span>Access assignments</span>${icon('chevron-right', 'flip-rtl')}</div>
+      cards.push(`<a class="card gl-card" href="${R(withBr('access-mapping.html'))}"><div class="gl-h"><span>Access assignments</span>${icon('chevron-right', 'flip-rtl')}</div>
         <div class="gl-big"><b>${live}</b><span>of ${tot} usable today</span></div>
         <div class="gl-stack" role="img" aria-label="${esc(segs.map(x => x[0] + ' ' + x[2]).join(', '))}">${segs.filter(x => x[2]).map(x => `<i class="${x[1]}" style="flex:${x[2]}" ${tip(x[0] + ': ' + x[2] + ' (' + pct(x[2], tot) + '%)')}></i>`).join('') || '<i class="gl-off" style="flex:1"></i>'}</div>
         <ul class="gl-leg">${segs.map(x => `<li><i class="${x[1]}"></i><span>${esc(x[0])}</span><b>${x[2]}</b></li>`).join('')}</ul></a>`);
     }
     if (can('admin.security.users', 'view')) {
       const US = UI.scopeFor('admin.security.users', 'view');
-      const us = db.users.filter(x => !x.emergency && x.login !== 'demo' && UI.userInScope(x, US));
+      const us = db.users.filter(x => !x.emergency && x.login !== 'demo' && UI.userInScope(x, US) && userInPick(x));
       const st = x => x.blocked || x.status === 'Locked' || x.status === 'Blocked' ? 'Locked or blocked' : x.status === 'Active' ? (UI.userUsable(x).ok ? 'Active' : 'Expired') : x.status === 'Pending activation' ? 'Pending activation' : x.status === 'Suspended' ? 'Suspended' : 'Inactive or expired';
       const rows = ['Active', 'Pending activation', 'Locked or blocked', 'Suspended', 'Inactive or expired'].map(k => [k, us.filter(x => st(x) === k || (k === 'Inactive or expired' && st(x) === 'Expired')).length]);
       const mx = Math.max(1, ...rows.map(r => r[1]));
-      cards.push(`<a class="card gl-card" href="${R('users.html')}"><div class="gl-h"><span>User accounts</span>${icon('chevron-right', 'flip-rtl')}</div>
-        <div class="gl-big"><b>${us.length}</b><span>${us.length === 1 ? 'account' : 'accounts'} in your scope</span></div>
+      cards.push(`<a class="card gl-card" href="${R(withBr('users.html'))}"><div class="gl-h"><span>User accounts</span>${icon('chevron-right', 'flip-rtl')}</div>
+        <div class="gl-big"><b>${us.length}</b><span>${us.length === 1 ? 'account' : 'accounts'} ${pick === 'all' ? 'in your scope' : 'in this branch'}</span></div>
         <ul class="gl-bars">${rows.map(r => `<li ${tip(r[0] + ': ' + r[1])}><span>${esc(r[0])}</span><em><i style="width:${r[1] ? Math.max(4, r[1] * 100 / mx) : 0}%"></i></em><b>${r[1]}</b></li>`).join('')}</ul></a>`);
     }
     if (can('admin.org.company', 'view')) {
       const rows = brs.map(b => { const chk = [['Contact number', !!b.phone], ['Email', !!b.email], ['Departments', db.departments.some(d => d.branchId === b.id)], ['Warehouse', db.warehouses.some(w => w.branchId === b.id)]];
         return [b, chk.filter(c => c[1]).length, chk.filter(c => !c[1]).map(c => c[0])]; });
       const done = rows.filter(r => r[1] === 4).length;
-      cards.push(`<a class="card gl-card" href="${R('companies.html')}"><div class="gl-h"><span>Branch setup</span>${icon('chevron-right', 'flip-rtl')}</div>
+      cards.push(`<a class="card gl-card" href="${R(pick === 'all' ? 'companies.html' : withBr('companies.html?tab=branches'))}"><div class="gl-h"><span>Branch setup</span>${icon('chevron-right', 'flip-rtl')}</div>
         <div class="gl-big"><b>${done}</b><span>of ${rows.length} ${rows.length === 1 ? 'branch' : 'branches'} complete</span></div>
         <ul class="gl-prog">${rows.slice(0, 4).map(([b, n, miss]) => `<li ${tip(b.name + ': ' + (miss.length ? 'missing ' + miss.join(', ').toLowerCase() : 'complete'))}><span translate="no">${esc(b.name)}</span><b>${n * 25}%</b><em><i class="${n === 4 ? 'gl-ok' : 'gl-warn'}" style="width:${n * 25}%"></i></em></li>`).join('')}</ul>
         ${rows.length > 4 ? `<span class="gl-more">+${rows.length - 4} more</span>` : ''}</a>`);
     }
     if (can('admin.reports.audit', 'view')) {
-      const ev = (db.audit || []).filter(e => !UI.eventVisible || UI.eventVisible(e));
+      const ev = (db.audit || []).filter(e => (!UI.eventVisible || UI.eventVisible(e)) && eventInPick(e));
       const days = []; const end = new Date(UI.today() + 'T00:00:00');
       for (let i = 13; i >= 0; i--) { const d = new Date(end - i * 864e5); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); days.push([k, ev.filter(e => String(e.at || '').slice(0, 10) === k).length]); }
       const sum = days.reduce((a, d) => a + d[1], 0), mx = Math.max(1, ...days.map(d => d[1]));
-      cards.push(`<a class="card gl-card" href="${R('audit.html')}"><div class="gl-h"><span>Administration activity</span>${icon('chevron-right', 'flip-rtl')}</div>
+      cards.push(`<a class="card gl-card" href="${R(withBr('audit.html'))}"><div class="gl-h"><span>Administration activity</span>${icon('chevron-right', 'flip-rtl')}</div>
         <div class="gl-big"><b>${sum}</b><span>${sum === 1 ? 'event' : 'events'} in the last 14 days</span></div>
         <div class="gl-cols" role="img" aria-label="${esc(days.map(d => fmtWhen(d[0]) + ' ' + d[1]).join(', '))}">${days.map(d => `<span ${tip(fmtWhen(d[0]) + ': ' + d[1] + (d[1] === 1 ? ' event' : ' events'))}><i style="height:${d[1] ? Math.max(6, d[1] * 100 / mx) : 0}%"></i></span>`).join('')}</div>
         <div class="gl-axis"><span>${esc(new Date(days[0][0] + 'T00:00:00').toLocaleDateString(window.I18N && I18N.rtl ? 'ar-KW' : 'en-GB', { day: '2-digit', month: 'short' }))}</span><span>Today</span></div></a>`);
     }
-    return cards.length ? `<div class="hq-sec"><h2>At a glance</h2><span class="small muted">${esc(co.name || '')} · select a chart to open the screen</span></div><div class="gl-grid">${cards.join('')}</div>` : '';
+    return cards.length ? `<div class="hq-sec" id="glSec"><h2>At a glance</h2><span class="small muted">${esc(co.name || '')}${one() ? ' · ' + esc(one().name) : ''} · select a chart to open the screen</span></div><div class="gl-grid" id="glGrid">${cards.join('')}</div>` : '';
   }
 
   /* Chart tooltips: one floating label for any mark with data-tip (mouse and keyboard). */
@@ -684,52 +709,67 @@ if (page({ active: 'home.html', title: 'Home', body: '' })) {
     <div id="favWrap"></div>
     <div id="mods" aria-live="polite"></div>
 `;
+  /* Recent activity and Orbit Insights, drawn for the chosen branch. */
+  const actHtml = () => {
+      /* Real time order, every time shown in this context's timezone (events from other branches included). */
+      const stamp = e => window.Kit && Kit.evStamp ? Kit.evStamp(e) : String(e.at || '').slice(0, 16);
+      const ev = (db.audit || []).filter(e => (!UI.eventVisible || UI.eventVisible(e)) && eventInPick(e)).slice(0, 40).sort((a, b) => window.Kit && Kit.byEvTime ? Kit.byEvTime(a, b) : 0).slice(0, 15);
+      const tone = o => o === 'Success' ? 'ok' : o === 'Denied' || o === 'Failure' ? 'err' : 'neutral';
+      return `<div class="card-head"><h3>Recent administration activity</h3><div class="actions">${can('admin.reports.audit', 'view') ? `<a class="hx-link" href="${R(withBr('audit.html'))}">View all →</a>` : ''}</div></div>
+        ${ev.length ? `<ul class="hq-feed">${ev.map((e, i) => {
+            const day = fmtWhen(stamp(e)).slice(0, 11), prev = i ? fmtWhen(stamp(ev[i - 1])).slice(0, 11) : '';
+            const bad = e.outcome && e.outcome !== 'Success';
+            return `${day !== prev ? `<li class="hq-day">${esc(day === fmtWhen(UI.nowStamp()).slice(0, 11) ? 'Today' : day)}</li>` : ''}<li class="hq-ev"><span class="avatar ${UI.avatarTone(e.actor || '?')}" translate="no">${esc(UI.initials(e.actor || '?'))}</span><div class="hq-ev-t"><b>${esc(e.action || '')}</b><small>${esc(e.actor || '')}${e.record ? ' · ' + esc(e.record) : ''}</small></div>${bad ? `<span class="badge b-err">${esc(e.outcome)}</span>` : ''}<time>${esc(stamp(e).slice(11, 16))}</time></li>`;
+          }).join('')}</ul>`
+          : `<div class="att-ok">${icon('circle-check')}<span>No activity yet.</span></div>`}`;
+  };
+  const insHtml = () => { const attention = attentionItems();
+      return `<div class="card-head"><h3><span class="hx-ins-ico">${icon('sparkles')}</span> Orbit Insights</h3></div>
+        ${attention.length ? `<ul class="hx-ins">${attention.slice(0, 3).map(x => `<li><span class="dot ${x[1]}"></span><div><small>${esc(/approval/i.test(x[2]) ? 'Approvals' : /account|finance/i.test(x[2]) ? 'Finance mapping' : /HR/i.test(x[2]) ? 'HR' : 'Access')}</small><p>${x[3]} · ${esc(x[2])}</p>${x[4] ? `<a class="hx-link" href="${R(x[4])}">Review →</a>` : ''}</div></li>`).join('')}</ul>`
+          : `<ul class="hx-ins"><li><span class="dot ic-ok"></span><div><small>All clear</small><p>Nothing needs your attention in your scope.</p></div></li></ul>`}`;
+  };
   $('#page').innerHTML = `
     ${adminOnly ? `
     <section class="hq-head">
       <div class="hq-hi">
-        <span class="hq-date">${esc(dayTxt)} · ${esc(br.name || '')}</span>
+        <span class="hq-date">${esc(dayTxt)} · <span id="hqWhere">${esc(whereTxt())}</span></span>
         <h1>${greet}, ${esc(firstName)}</h1>
         ${mods.length ? `<p>Everything you manage for <b translate="no">${esc(co.name || 'your hospital')}</b>, one click away.</p>` : `<p>You are signed in to <b translate="no">${esc(co.name || 'your hospital')}</b>. No modules are available to you here yet.</p>`}
       </div>
-      <div class="hq-acts">
-        ${quick.slice(0, 3).map((q, i) => `<a class="btn ${i === 0 ? 'primary' : ''}" href="${R(q[4])}">${icon(q[0])} ${esc(q[2])}</a>`).join('')}
-        ${ctxs.length > 1 ? `<button class="btn" id="hSwitch">${icon('arrow-right-left')} Switch context</button>` : ''}
+      <div class="hq-tools">
+        ${brSelect}
+        <div class="hq-acts">
+          ${quick.slice(0, 3).map((q, i) => `<a class="btn ${i === 0 ? 'primary' : ''}" href="${R(q[4])}">${icon(q[0])} ${esc(q[2])}</a>`).join('')}
+          ${ctxs.length > 1 ? `<button class="btn" id="hSwitch">${icon('arrow-right-left')} Switch context</button>` : ''}
+        </div>
       </div>
     </section>
     ${modsBlock}
 
     ${isAdmin ? glance() : ''}
 
-    ${isAdmin ? (() => {
-      /* Real time order, every time shown in this context's timezone (events from other branches included). */
-      const stamp = e => window.Kit && Kit.evStamp ? Kit.evStamp(e) : String(e.at || '').slice(0, 16);
-      const ev = (db.audit || []).filter(e => !UI.eventVisible || UI.eventVisible(e)).slice(0, 40).sort((a, b) => window.Kit && Kit.byEvTime ? Kit.byEvTime(a, b) : 0).slice(0, 15);
-      const tone = o => o === 'Success' ? 'ok' : o === 'Denied' || o === 'Failure' ? 'err' : 'neutral';
-      return `<div class="hx-two">
-      <div class="card hx-card"><div class="card-head"><h3>Recent administration activity</h3><div class="actions">${can('admin.reports.audit', 'view') ? `<a class="hx-link" href="${R('audit.html')}">View all →</a>` : ''}</div></div>
-        ${ev.length ? `<ul class="hq-feed">${ev.map((e, i) => {
-            const day = fmtWhen(stamp(e)).slice(0, 11), prev = i ? fmtWhen(stamp(ev[i - 1])).slice(0, 11) : '';
-            const bad = e.outcome && e.outcome !== 'Success';
-            return `${day !== prev ? `<li class="hq-day">${esc(day === fmtWhen(UI.nowStamp()).slice(0, 11) ? 'Today' : day)}</li>` : ''}<li class="hq-ev"><span class="avatar ${UI.avatarTone(e.actor || '?')}" translate="no">${esc(UI.initials(e.actor || '?'))}</span><div class="hq-ev-t"><b>${esc(e.action || '')}</b><small>${esc(e.actor || '')}${e.record ? ' · ' + esc(e.record) : ''}</small></div>${bad ? `<span class="badge b-err">${esc(e.outcome)}</span>` : ''}<time>${esc(stamp(e).slice(11, 16))}</time></li>`;
-          }).join('')}</ul>`
-          : `<div class="att-ok">${icon('circle-check')}<span>No activity yet.</span></div>`}
-      </div>
+    ${isAdmin ? `<div class="hx-two">
+      <div class="card hx-card" id="hqAct">${actHtml()}</div>
       <div class="hq-side">
-      <div class="card hx-card hq-ins"><div class="card-head"><h3><span class="hx-ins-ico">${icon('sparkles')}</span> Orbit Insights</h3></div>
-        ${attention.length ? `<ul class="hx-ins">${attention.slice(0, 3).map(x => `<li><span class="dot ${x[1]}"></span><div><small>${esc(/approval/i.test(x[2]) ? 'Approvals' : /account|finance/i.test(x[2]) ? 'Finance mapping' : /HR/i.test(x[2]) ? 'HR' : 'Access')}</small><p>${x[3]} · ${esc(x[2])}</p>${x[4] ? `<a class="hx-link" href="${R(x[4])}">Review →</a>` : ''}</div></li>`).join('')}</ul>`
-          : `<ul class="hx-ins"><li><span class="dot ic-ok"></span><div><small>All clear</small><p>Nothing needs your attention in your scope.</p></div></li></ul>`}
-      </div>
+      <div class="card hx-card hq-ins" id="hqIns">${insHtml()}</div>
       ${wsCard}
       </div>
-    </div>`;
-    })() : ''}
+    </div>` : ''}
 
     ${isAdmin ? '' : `<div class="hq-solo">${wsCard}</div>`}` : `${HomeDash.html({ greet, name: firstName, hospital: br.name || co.name || '', date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), approvalsHref: can('admin.security.reviews', 'view') ? R('access-reviews.html') : '' })}${modsBlock}`}
 `;
 
   /* Chart tooltips: one floating label for any mark with data-tip (mouse and keyboard). */
   bindTips(document);
+  /* Branch filter: redraw only what it changes (greeting line, charts, activity and insights). */
+  { const el = $('#hqBr');
+    if (el) el.addEventListener('change', () => {
+      pick = el.value; sessionStorage.setItem(BR_KEY, pick);
+      $('#hqWhere').textContent = whereTxt();
+      if ($('#glGrid')) { $('#glSec').remove(); $('#glGrid').outerHTML = glance(); }
+      if (isAdmin) { $('#hqAct').innerHTML = actHtml(); $('#hqIns').innerHTML = insHtml(); }
+      bindTips($('#page'));
+    }); }
   if (!adminOnly) HomeDash.bind($('#page'));
   if (isAdmin && FIN && !adminOnly) FIN.bindFin();
 

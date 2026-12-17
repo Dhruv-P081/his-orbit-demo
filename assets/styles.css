@@ -887,7 +887,7 @@ tr.click:focus-visible { outline: 2px solid var(--primary-light); outline-offset
 .btn.sm { height: 30px; }
 .input { border-radius: var(--r-ctl); transition: border-color .15s, box-shadow .15s; }
 .input:focus { box-shadow: var(--ring); }
-.tbl th { position: sticky; top: 0; z-index: 1; background: var(--raised); font-size: 11px; letter-spacing: .05em; }
+.tbl th { background: var(--raised); font-size: 11px; letter-spacing: .05em; }
 .tbl td { padding: 12px 14px; }
 .tbl tbody tr { transition: background .12s; }
 .badge { border-radius: 999px; padding: 2px 9px; }
@@ -1286,9 +1286,8 @@ select.input { cursor: pointer; }
 .drawer-head .x, .drawer-head .icon-btn { border-radius: 10px; }
 .modal { border-radius: 18px; }
 
-/* Tables: sticky header inside scrolling wraps, comfortable rows */
+/* Tables: comfortable rows. Nothing in a table is pinned: a wide table scrolls sideways as one piece. */
 .table-wrap { scrollbar-gutter: auto; }
-.tbl thead th { position: sticky; top: 0; z-index: 2; }
 .tbl tbody tr td { transition: background-color .12s; }
 .tbl tbody tr.sel td { box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--primary-light) 4%, transparent); }
 .tbl input[type=checkbox]:not(.sr) { width: 17px; height: 17px; }
@@ -1729,8 +1728,7 @@ a:not([class]):hover, .link-btn:hover { color: var(--primary); text-decoration: 
   .tbl th, .tbl td { padding-inline: 10px; }
   .tbl :is(th, td):first-child { padding-inline-start: 14px; }
   .tbl :is(th, td):last-child { padding-inline-end: 12px; }
-  /* the name stays on one line; only its small grey second line may wrap under it */
-  .tbl .cell-user > div > span { white-space: normal; display: block; max-width: 200px; line-height: 1.35; }
+  .tbl .cell-user > div > span { display: block; line-height: 1.35; }
   .tbl .row-acts { gap: 0; }
   .tbl .row-acts :is(.icon-btn, .btn.sm) { width: 30px; min-width: 30px; height: 30px; padding: 0; justify-content: center; }
 }
@@ -1855,10 +1853,9 @@ a:not([class]) { color: var(--care-teal); }
  * UI polish v3 (visual QA): tables, RTL, dark mode, cards and menus.
  * Presentation only; no behaviour changes.
  * ===================================================================== */
-/* Tables: never break words in the middle; show a soft shadow when a table scrolls sideways; actions stay visible. */
+/* Tables: never break words in the middle; show a soft shadow when a table scrolls sideways. */
 .tbl td { overflow-wrap: normal; word-break: normal; }
 .tbl td .badge, .tbl td .chip, .tbl td .tag { white-space: nowrap; }
-.tbl td:has(> .badge + .badge), .tbl td:has(> .badge ~ .badge) { white-space: normal; }
 .tbl td:has(> .badge + .badge) .badge { margin: 2px 4px 2px 0; }
 .table-wrap {
   background:
@@ -1874,11 +1871,6 @@ a:not([class]) { color: var(--care-teal); }
     radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.5), rgba(0,0,0,0)) left center / 12px 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.5), rgba(0,0,0,0)) right center / 12px 100% no-repeat scroll;
 }
-.table-wrap .tbl td.actions { position: sticky; inset-inline-end: 0; background: var(--card); z-index: 1; }
-.table-wrap .tbl tr:hover td.actions { background: var(--hover); }
-/* Long setting and review tables: text wraps inside its cell instead of widening the table. */
-.rules-tbl td, .rules-tbl th { white-space: normal; }
-.rules-tbl td { min-width: 120px; max-width: 260px; }
 .tbl td .small, .tbl td small { overflow-wrap: normal; }
 /* Access mapping: role pill ends with an ellipsis; status badge and default star stay on one line. */
 .am-role .mx-role { max-width: 100%; text-overflow: ellipsis; }
@@ -1917,12 +1909,6 @@ body > .menu.up small { overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .top-ctx { display: none; }
 }
-/* Text cells wrap inside the column; numbers, codes, badges, dates and actions stay on one line. */
-.table-wrap .tbl td { white-space: normal; }
-.table-wrap .tbl td.num, .table-wrap .tbl td.actions, .table-wrap .tbl td .mono, .table-wrap .tbl td .badge, .table-wrap .tbl td .avatar { white-space: nowrap; }
-.table-wrap .tbl td .cell-user, .table-wrap .tbl td .cell-user b { white-space: nowrap; }
-.table-wrap .tbl th { white-space: nowrap; }
-.table-wrap .tbl td.nowrap, .table-wrap .tbl td .nowrap { white-space: nowrap; }
 
 /* One-row sidebar card: user, role and hospital in one button; the workspace switch lives in its menu. */
 .sb .sb-card .sb-ctx { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
@@ -1988,40 +1974,31 @@ body > .menu.up small { overflow-wrap: anywhere; }
 /* Headings in Montserrat, Tibbi Navy */
 :root:not([data-theme="dark"]) :is(.page-head h1, .card-head h3, .drawer-head h2, .modal h2) { color: var(--primary); }
 
-/* ---------- Design v4: tables fit their card on desktops ----------
- * On wide screens long text in a cell may wrap onto a second line instead of pushing
- * the last columns out of the card. Badges, dates and codes stay on one line. */
-@media (min-width: 1101px) {
-  .tbl td { white-space: normal; }
-  .tbl td :is(.badge, .mono, .chip, .avatar, time, .btn) { white-space: nowrap; }
-  .tbl td .tag { white-space: normal; text-align: start; }
-  .tbl td .row-acts { flex-wrap: nowrap; }
+/* ---------- Tables: every field stays on one line; a wide table scrolls sideways ----------
+ * Row cards (tablets and phones) and printed pages still wrap, so nothing is cut off there. */
+.tbl th, .tbl td, .pm th, .pm td, .rv-tbl th, .rv-tbl td { white-space: nowrap; }
+.tbl td .row-acts { flex-wrap: nowrap; }
+/* small and grey text gets "text-wrap: pretty" further down, which would let it wrap again inside a cell */
+:is(.tbl, .pm, .rv-tbl) :is(th, td) :where(p, li, small, .small, .muted, .hint, .sub, dd) { text-wrap: inherit; }
+.tbl td :is(.chips, .tags, .badges, .set-chips, .mx-ctx, .cl-cell) { flex-wrap: nowrap; }
+.print-sheet .tbl td { white-space: normal; }
+@media screen { :has(> table.tbl) { overflow-x: auto; } }
+@media (max-width: 900px) {
+  table.tbl:not(.no-cards) > tbody > tr > td { white-space: normal; }
+  table.tbl:not(.no-cards) > tbody > tr > td :is(.badge, .u-ctx b) { white-space: normal; text-align: end; border-radius: 12px; }
+  table.tbl:not(.no-cards) > tbody > tr > td :is(.mx-ctx, .cl-cell, .u-roles, .u-flags) { flex-wrap: wrap; }
 }
-/* ---------- Any table wider than its card: the first column stays in view while it scrolls sideways ---------- */
-@media all {
-  .table-wrap .tbl :is(th, td):first-child { position: sticky; inset-inline-start: 0; z-index: 2; }
-  .table-wrap .tbl th:first-child { z-index: 3; }
-  .table-wrap .tbl tbody td:first-child { background: var(--card); }
-  .table-wrap .tbl tbody tr:hover td:first-child { background: var(--hover); }
-  .table-wrap .tbl tbody tr.sel td:first-child { background: var(--sel); }
-  .table-wrap { -webkit-overflow-scrolling: touch; }
+@media print {
+  .tbl th, .tbl td, .pm th, .pm td, .rv-tbl th, .rv-tbl td { white-space: normal; }
+  .tbl td :is(.set-chips, .mx-ctx, .cl-cell, .u-roles, .u-flags) { flex-wrap: wrap; }
 }
+.table-wrap { -webkit-overflow-scrolling: touch; }
 /* ---------- Role editor: the save bar wraps on phones, buttons share the width ---------- */
 @media (max-width: 640px) {
   .changebar { flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
   .changebar .cb-txt { flex: 1 1 100%; gap: 6px 14px; }
   .changebar > .grow { display: none; }
   .changebar > .btn { flex: 1 1 0; justify-content: center; min-width: 0; }
-}
-@media (min-width: 1101px) {
-  /* long rule values and HR dates may wrap so the last columns stay inside the card */
-  .rules-tbl .effv { white-space: normal; display: inline-block; max-width: 260px; line-height: 1.25; }
-  .tbl td .small.nowrap { white-space: normal; display: inline-block; max-width: 170px; }
-}
-@media (min-width: 1101px) { .tbl th { white-space: normal; line-height: 1.3; vertical-align: bottom; } }
-@media (max-width: 1100px) {
-  .table-wrap .tbl tbody td:first-child { box-shadow: inset -1px 0 0 var(--line); }
-  [dir="rtl"] .table-wrap .tbl tbody td:first-child { box-shadow: inset 1px 0 0 var(--line); }
 }
 /* ---------- Avatars: eight tones, all from the brand palette (still one stable tone per person) ---------- */
 .av-t0 { background: #E2F4F5 !important; color: #2B7472 !important; }   /* Orbit Aqua tint, Care Teal text */
@@ -2526,8 +2503,8 @@ td.actions > :is(.btn, .icon-btn) + :is(.btn, .icon-btn) { margin-inline-start: 
 /* tables: action column only as wide as its buttons; words never split in the middle */
 .tbl td.actions { width: 1%; }
 #rt .tbl td { overflow-wrap: break-word !important; word-break: normal; }
-/* role names in the access table wrap instead of being cut */
-td .mx-role { white-space: normal; height: auto; min-height: 24px; padding: 2px 9px; line-height: 1.35; text-overflow: clip; }
+/* role names in the access table are shown in full */
+td .mx-role { max-width: none; height: auto; min-height: 24px; padding: 2px 9px; line-height: 1.35; text-overflow: clip; }
 /* main card: a little less padding on laptop screens so tables fit without scrolling */
 @media (min-width: 761px) and (max-width: 1440px) { .shell.v3 .content { width: calc(100% - 40px); padding: 28px 28px 36px; } }
 @media (min-width: 761px) and (max-width: 1300px) { .shell.v3 .content { width: calc(100% - 32px); padding: 24px 22px 32px; } .tbl th, .tbl td { padding-inline: 10px 8px; } }
@@ -3072,11 +3049,6 @@ p, li, .hint, .ph-sub, .sub, .hs-sub, small, .muted, .small, dd, .callout span {
 h1, h2, h3, .page-head h1 { text-wrap: balance; }
 /* An empty applied-filters row leaves no strip between the filters and the table. */
 .toolbar.fchips:not(:has(*)) { display: none !important; }
-/* Pinned row actions: the header cell above them is pinned too, and a soft edge separates them from the scrolled columns. */
-.table-wrap .tbl:has(td.actions) thead th:last-child { position: sticky; inset-inline-end: 0; z-index: 3; }
-[data-theme="dark"] .table-wrap .tbl:has(td.actions) thead th:last-child { background: var(--card); }
-.table-wrap:is(.ovf, [data-ovf]) .tbl td.actions, .table-wrap:is(.ovf, [data-ovf]) .tbl:has(td.actions) thead th:last-child { box-shadow: -10px 0 12px -10px rgba(16,24,40,.28); }
-[dir="rtl"] .table-wrap:is(.ovf, [data-ovf]) .tbl td.actions, [dir="rtl"] .table-wrap:is(.ovf, [data-ovf]) .tbl:has(td.actions) thead th:last-child { box-shadow: 10px 0 12px -10px rgba(16,24,40,.28); }
 /* Settings tables scroll sideways inside their card on small screens. */
 @media (max-width: 900px) { :has(> table.hs-tbl) { overflow-x: auto; } table.hs-tbl { min-width: 560px; } }
 
