@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/form-layouts.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/form-builder.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script>
+<style>
+  .hs-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .hs-top .co { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .hs-top .co img { width: 28px; height: 28px; object-fit: contain; border-radius: 50%; background: #fff; padding: 2px; border: 1px solid var(--line); }
+  .hs-top .co > div { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .hs-top .co b { font-size: 13px; }
+  .hs-top .co small { color: var(--sub); font-size: 12px; }
+  .hs-top select { height: 36px; min-width: 220px; }
+  .hs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 16px; align-items: start; }
+  .hs-grid.wide-r { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
+  .hs-grid.hs-side { grid-template-columns: 230px minmax(0, 1fr); }
+  @media (max-width: 1100px) { .hs-grid, .hs-grid.wide-r, .hs-grid.hs-side { grid-template-columns: minmax(0, 1fr); } }
+  .hs-card { padding: 18px; }
+  .hs-card h3 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .hs-card h3 .ico { width: 18px; height: 18px; color: var(--primary); }
+  .hs-card > p.sub, .hs-sub { margin: 0 0 14px; color: var(--sub); font-size: 13px; }
+  .sg-field { position: relative; }
+  .sg-pop { position: absolute; z-index: 30; inset-inline: 0; top: calc(100% - 2px); max-height: 264px; overflow: auto; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-md, 0 8px 24px rgba(16, 24, 40, .12)); }
+  .sg-pop button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; color: var(--ink); text-align: start; cursor: pointer; }
+  .sg-pop button:hover, .sg-pop button.on { background: var(--hover); }
+  .hs-foot { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding-top: 14px; margin-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .hs-foot .dirty { color: var(--warn, #B45309); font-size: 12.5px; font-weight: 700; display: none; align-items: center; gap: 6px; }
+  .hs-foot .dirty.on { display: inline-flex; }
+  .hs-foot .meta { font-size: 12px; color: var(--mute); margin-inline-end: auto; }
+  .sticky { position: sticky; top: 76px; }
+  /* Branding */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .swatch { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; background: var(--card); cursor: pointer; text-align: start; font: inherit; display: flex; flex-direction: column; gap: 6px; }
+  .swatch.on { border-color: var(--primary); box-shadow: 0 0 0 3px var(--sel); }
+  .swatch .hs-bars { display: flex; flex-direction: row; gap: 0; height: 26px; border-radius: 7px; overflow: hidden; }
+  .swatch .hs-bars .bar { flex: 1; display: block; height: 100%; }
+  .swatch b { font-size: 12px; }
+  .clr { display: flex; gap: 8px; align-items: center; }
+  .clr input[type=color] { width: 42px; height: 38px; padding: 2px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); cursor: pointer; flex: none; }
+  .clr .input { font-family: var(--mono, monospace); text-transform: uppercase; }
+  .clr .input::placeholder { text-transform: none; font-family: inherit; }
+  .paper-wrap .paper { transform-origin: top left; }
+  .logo-drop { display: flex; gap: 14px; align-items: center; padding: 14px; border: 1.5px dashed var(--outline); border-radius: 12px; background: var(--soft); }
+  .logo-drop.over { border-color: var(--primary); background: var(--sel); }
+  .logo-drop .pv { width: 72px; height: 72px; border-radius: 12px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; flex: none; overflow: hidden; }
+  .logo-drop .pv img { max-width: 64px; max-height: 64px; object-fit: contain; }
+  .logo-drop .pv.dark { background: var(--rail); }
+  /* Branding: one row per setting (name and help on the left, the control on the right). */
+  .bd-card { padding: 4px 22px 20px; }
+  .bd-card .hs-foot { border-top: 0; margin-top: 0; padding-top: 18px; }
+  .bd-row { display: grid; grid-template-columns: minmax(160px, 210px) minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .bd-l b { display: block; font-size: 14px; color: var(--ink); }
+  .bd-l small { display: block; margin-top: 4px; color: var(--sub); font-size: 12.5px; line-height: 1.45; }
+  .bd-r { min-width: 0; }
+  .bd-r > .field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bd-drop { gap: 20px; padding: 16px 18px; }
+  .bd-pvs { display: flex; gap: 12px; }
+  .bd-pvs figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bd-pvs figcaption { font-size: 11.5px; color: var(--sub); font-weight: 600; }
+  .bd-up { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .bd-up > .ico { width: 24px; height: 24px; color: var(--primary-light, var(--primary)); }
+  .bd-up > b { font-size: 13.5px; }
+  .swatches.bd-sws { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
+  .bd-sw { padding: 8px; gap: 8px; }
+  .bd-sw .sw-prev { height: 44px; grid-template-columns: 16px 1fr; }
+  .bd-sw .sw-body { padding: 6px; gap: 4px; }
+  .bd-sw .sw-name { font-size: 12.5px; }
+  .bd-rads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .bd-rad { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .bd-rad:hover { border-color: var(--outline); }
+  .bd-rad.on { border-color: var(--primary); box-shadow: 0 0 0 3px var(--focus, var(--sel)); color: var(--primary); }
+  .bd-shape { width: 26px; height: 20px; border: 2px solid currentColor; border-inline-end: 0; border-bottom: 0; border-start-end-radius: 0 !important; border-end-start-radius: 0 !important; border-end-end-radius: 0 !important; opacity: .8; }
+  @media (max-width: 1500px) { .bd-row { grid-template-columns: minmax(0, 1fr); gap: 12px; } .bd-l small { max-width: 60ch; } }
+  @media (max-width: 760px) { .bd-drop { flex-direction: column; } .swatches.bd-sws { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .contrast { font-size: 12px; margin-top: 6px; display: flex; gap: 6px; align-items: center; }
+  .contrast.ok { color: var(--ok, #15803D); } .contrast.bad { color: var(--err, #B91C1C); }
+  .contrast .ico { width: 14px; height: 14px; }
+  .pv-app { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: 120px 1fr; min-height: 300px; background: #F4F6FA; font-size: 11px; }
+  .pv-app .r { padding: 10px 8px; display: flex; flex-direction: column; gap: 5px; }
+  .pv-app .r .b { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-weight: 800; font-size: 10.5px; color: #fff; min-width: 0; }
+  .pv-app .r .b img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+  .pv-app .r .b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pv-app .r .l { padding: 5px 7px; border-radius: 7px; }
+  /* The preview always shows the light app, so its text keeps light-theme colours in dark mode too. */
+  .pv-app { --ink: #0F1B2D; --sub: #5B6B82; --mute: #7A889E; --line: #E3E8EF; --card: #fff; --soft: #F1F4F8; color: #0F1B2D; color-scheme: light; }
+  .pv-app .m { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .pv-app .m .h { font-weight: 800; font-size: 13px; color: #0F1B2D; }
+  .pv-app .m .c { background: #fff; border: 1px solid #E3E8EF; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .pv-app .m .btnp { color: #fff; padding: 6px 10px; font-weight: 700; display: inline-block; }
+  .pv-app .m .chip { padding: 2px 7px; border-radius: 99px; font-weight: 700; display: inline-block; }
+  .pv-app .m .row2 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .pv-app .m .tb { display: grid; grid-template-columns: 1fr 1fr 60px; gap: 4px 8px; }
+  .pv-app .m .tb b { color: #5B6B82; font-size: 9.5px; text-transform: uppercase; }
+  /* Tables of settings */
+  .hs-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .hs-tbl th { text-align: start; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); padding: 8px 8px; border-bottom: 1px solid var(--line); font-weight: 800; white-space: nowrap; }
+  .hs-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .hs-tbl td .input { height: 34px; }
+  /* Forms and fields: fixed columns so the label inputs show their full text at 1366; nothing is clipped at the card edge. */
+  .hs-tbl.hs-ff { table-layout: fixed; }
+  .hs-tbl.hs-ff td .input { width: 100%; min-width: 0; }
+  .hs-tbl.hs-ff th:nth-child(n+4) { white-space: normal; }
+  .hs-grid.hs-side { border-inline-end: 0 !important; }
+  .hs-grid.hs-side > * { min-width: 0; }
+  .hs-tbl tr.off td { opacity: .55; }
+  .hs-tbl td.actions { text-align: end; width: 1%; white-space: nowrap; }
+  .hs-tbl td.actions .row-acts { justify-content: flex-end; }
+  .hs-tbl .std { font-weight: 700; }
+  .hs-tbl .lockt { display: flex; width: fit-content; margin-top: 3px; padding: 1px 7px; border-radius: 999px; background: var(--soft); font-weight: 600 !important; gap: 4px; align-items: center; color: var(--mute); font-size: 11.5px; font-weight: 700; }
+  .hs-tbl .lockt .ico { width: 13px; height: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chipb { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 700; color: var(--sub); cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+  .chipb:hover { border-color: var(--primary); color: var(--primary); }
+  .chipb .ico { width: 13px; height: 13px; }
+  .chipb[disabled] { opacity: .45; cursor: default; }
+  .lbl-pv { padding: 12px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); font-size: 13px; display: grid; grid-template-columns: 1fr 22px 1fr; gap: 6px 10px; align-items: center; }
+  .lbl-pv .ico { width: 14px; height: 14px; color: var(--mute); }
+  .lbl-pv .to { font-weight: 700; color: var(--primary); }
+  /* Labels */
+  .lb-add { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--soft); }
+  .lb-h { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .lb-h .ico { width: 16px; height: 16px; color: var(--primary); }
+  .lb-h b { font-size: 14px; }
+  .lb-add .hint { margin-top: 10px; }
+  .lb-q { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .lb-ql { flex: none; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); padding-top: 6px; }
+  .lb-list-h { display: flex; align-items: center; gap: 8px; margin: 20px 0 8px; }
+  .lb-list-h b { font-size: 14px; }
+  .lb-list-h .count { font-size: 11.5px; font-weight: 800; min-width: 22px; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--sub); text-align: center; }
+  .lb-empty { display: flex; align-items: center; gap: 14px; padding: 18px; border: 1px dashed var(--line); border-radius: 12px; }
+  .lb-empty > .ico { width: 36px; height: 36px; padding: 8px; border-radius: 10px; background: var(--soft); color: var(--mute); flex: none; }
+  .lb-empty b { display: block; font-size: 14px; } .lb-empty small { color: var(--sub); font-size: 12.5px; }
+  /* Forms */
+  .flist { display: flex; flex-direction: column; gap: 4px; }
+  .flist button { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; background: none; border-radius: 10px; font: inherit; text-align: start; cursor: pointer; color: var(--ink); }
+  .flist button:hover { background: var(--hover); }
+  .flist button.on { background: var(--sel); color: var(--sel-ink); }
+  .flist button .ico { width: 18px; height: 18px; flex: none; }
+  .flist button b { display: block; font-size: 13px; }
+  .flist button small { font-size: 11.5px; color: var(--mute); }
+  .flist > .fl-new { justify-content: center; margin-top: 4px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); }
+  .fm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .fm-head h3 { min-width: 0; }
+  .fpv { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--soft); }
+  .fpv .form-grid { gap: 10px 12px; }
+  .fpv .input { pointer-events: none; }
+  .ord { display: inline-flex; gap: 2px; }
+  .ord button { width: 26px; height: 26px; border: 1px solid var(--line); background: var(--card); border-radius: 7px; display: grid; place-items: center; cursor: pointer; }
+  .ord button .ico { width: 13px; height: 13px; }
+  .ord button[disabled] { opacity: .45; cursor: default; color: var(--mute); }
+  /* Features */
+  .feat-g { margin-bottom: 16px; }
+  .feat-g > h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
+  .feat { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 8px; }
+  .feat-h { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .feat-h .ti { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--sel); color: var(--primary); flex: none; }
+  .feat-h .ti .ico { width: 18px; height: 18px; }
+  .feat-h .tx { flex: 1; min-width: 0; }
+  .feat-h .tx b { display: block; font-size: 14px; }
+  .feat-h .tx small { color: var(--mute); font-size: 12px; }
+  .feat.off .feat-h .ti { background: var(--soft); color: var(--mute); }
+  .feat-s { border-top: 1px solid var(--line); padding: 6px 14px 10px 62px; display: none; }
+  .feat.open .feat-s { display: block; }
+  .feat-s .fs-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; }
+  .feat-s .fs-row span.n { flex: 1; }
+  .feat-s .sg { font-size: 11px; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: .05em; margin-top: 6px; }
+  .xbtn { border: 0; background: none; cursor: pointer; color: var(--sub); display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 12px; font-weight: 700; padding: 4px 6px; border-radius: 6px; }
+  .xbtn:hover { background: var(--hover); }
+  .xbtn .ico { width: 14px; height: 14px; }
+  /* Print formats */
+  .pf-list { display: flex; flex-direction: column; gap: 4px; }
+  .pf-list .g { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 10px 0 2px; }
+  .pf-list button { display: flex; gap: 10px; align-items: center; border: 0; background: none; padding: 8px 10px; border-radius: 10px; cursor: pointer; font: inherit; text-align: start; color: var(--ink); }
+  .pf-list button:hover { background: var(--hover); }
+  .pf-list button.on { background: var(--sel); color: var(--sel-ink); }
+  .pf-list button .ico { width: 17px; height: 17px; flex: none; }
+  .pf-list button span.t { flex: 1; min-width: 0; }
+  .pf-list button b { display: block; font-size: 13px; }
+  .pf-list button small { color: var(--mute); font-size: 11.5px; }
+  .pf-ed { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .pf-ed > div:last-child { position: sticky; top: 76px; }
+  @media (max-width: 1500px) { .pf-ed { grid-template-columns: minmax(0, 1fr); } .pf-ed > div:last-child { position: static; } }
+  .pf-ed .form-grid { gap: 10px 12px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hs-card .cols label.check { padding: 8px 10px !important; font-size: 12.5px !important; line-height: 1.3; min-height: 0 !important; height: auto !important; border: 1px solid var(--line) !important; border-radius: 10px !important; background: var(--card) !important; margin: 0 !important; width: auto !important; }
+  .hs-card .cols label.check:has(input:checked) { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)) !important; background: var(--sel) !important; }
+  .pf-ed .section-t { margin-top: 10px; }
+  .paper-wrap { background: #E9EDF3; border-radius: 12px; padding: 16px; overflow: auto; max-height: 78vh; }
+  .paper { background: #fff; color: #111; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,.12); padding: 22px; font-family: Manrope, "IBM Plex Sans Arabic", Arial, sans-serif; position: relative; }
+  .paper.A4 { width: 560px; min-height: 790px; } .paper.A4.land { width: 790px; min-height: 560px; }
+  .paper.A5 { width: 420px; min-height: 590px; } .paper.Letter { width: 570px; min-height: 740px; } .paper.Letter.land { width: 740px; min-height: 570px; }
+  .paper.\38 0mm { width: 290px; min-height: 420px; padding: 12px; }
+  .paper table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  .paper th { font-size: 9px; text-transform: uppercase; color: #555; text-align: start; border-bottom: 1px solid #ccc; padding: 5px 4px; }
+  .paper td { border-bottom: 1px solid #eee; padding: 5px 4px; }
+  .paper .num { text-align: end; white-space: nowrap; }
+  .paper .tot { margin-top: 8px; margin-inline-start: auto; width: 60%; font-size: 11px; }
+  .paper .tot div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .paper .tot .g { font-weight: 800; font-size: 13px; border-top: 1.5px solid #111; padding-top: 5px; margin-top: 3px; }
+  .paper .pt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 10.5px; margin-bottom: 10px; }
+  .paper .pt span { color: #666; }
+  .paper .qr { width: 64px; height: 64px; background: repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0/8px 8px; border: 4px solid #fff; outline: 1px solid #111; }
+  .paper .terms { font-size: 9.5px; color: #555; margin-top: 10px; }
+  .tok { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .tok code { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); cursor: pointer; }
+  /* Plugins */
+  .plg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .plg { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
+  .plg-h { display: flex; gap: 10px; align-items: flex-start; }
+  .plg-h .ti { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--sel); color: var(--primary); flex: none; }
+  .plg-h .ti .ico { width: 20px; height: 20px; }
+  .plg-h b { display: block; font-size: 14px; }
+  .plg-h small { color: var(--mute); font-size: 11.5px; }
+  .plg p { margin: 0; font-size: 12.5px; color: var(--sub); }
+  .plg { padding: 16px; gap: 10px; transition: box-shadow .15s, border-color .15s; }
+  .plg:hover { border-color: var(--outline); box-shadow: 0 8px 24px rgba(16, 24, 40, .08); }
+  .plg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .plg-top .ti { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--sel); color: var(--primary); flex: none; }
+  .plg-top .ti .ico { width: 21px; height: 21px; }
+  .plg-t b { display: block; font-size: 14.5px; line-height: 1.3; }
+  .plg-t small { display: block; margin-top: 2px; color: var(--mute); font-size: 12px; }
+  .plg-hd { margin: 4px 0 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .plg-hd .count { font-size: 11.5px; font-weight: 800; min-width: 22px; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--sub); text-align: center; }
+  .plg-empty { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-style: dashed; }
+  .plg-empty > .ico { width: 36px; height: 36px; padding: 8px; border-radius: 10px; background: var(--soft); color: var(--mute); flex: none; }
+  .plg-empty b { display: block; font-size: 14px; } .plg-empty small { color: var(--sub); font-size: 12.5px; }
+  .card.hs-card.plg-intro { display: flex !important; flex-direction: row !important; align-items: center; gap: 16px; margin-bottom: 22px; padding: 18px 20px; text-align: start !important; background: linear-gradient(135deg, color-mix(in srgb, var(--theme-soft, #62C6CA) 10%, var(--card)), var(--card) 55%); }
+  .plg-ii { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--primary); color: #fff; flex: none; }
+  .plg-ii .ico { width: 24px; height: 24px; }
+  .plg-intro b { display: block; font-size: 15px; color: var(--ink); }
+  .plg-intro small { display: block; margin-top: 3px; color: var(--sub); font-size: 12.5px; line-height: 1.5; max-width: 80ch; }
+  .plg-ia { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
+  .card.hs-card.plg-empty { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; text-align: start !important; gap: 14px; padding: 16px 20px !important; min-height: 0 !important; border-style: dashed; box-shadow: none; }
+  @media (max-width: 900px) { .card.hs-card.plg-intro { flex-wrap: wrap; } .plg-ia { width: 100%; } }
+  .plg .pts { display: flex; flex-wrap: wrap; gap: 4px; }
+  .plg .pts span { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); color: var(--sub); font-weight: 600; }
+  .plg .acts { display: flex; gap: 6px; align-items: center; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .plg.off { background: var(--soft); }
+  .perm-list { margin: 6px 0 0; padding-inline-start: 18px; font-size: 13px; }
+  .perm-list li { margin: 3px 0; }
+  pre.mf { background: #0F1B2D; color: #D6E2F5; padding: 12px; border-radius: 10px; font-size: 11.5px; overflow: auto; max-height: 300px; margin: 0; direction: ltr; text-align: left; }
+  .tabs .count { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: var(--soft); color: var(--sub); margin-inline-start: 4px; }
+  @media (max-width: 760px) {
+    .lb-q { flex-direction: column; align-items: stretch; gap: 8px; }
+    .lb-q .lb-ql { width: auto; }
+    :has(> .pv-app) { overflow-x: auto; }
+    .pv-app { min-width: 560px; }
+  }
+  .pf-head > h3 { min-width: min(100%, 220px); }
+</style>
+</head>
+<body>
+<script>
+/* Hospital Settings: each hospital shapes the system to how it works, without code changes.
+ * Branding, its own labels, which built-in features are used, form fields (rename, hide, require, add),
+ * print formats for reports and bills, and plugins for customisation kept apart from the core.
+ * Language and maintenance are system-wide. Every save is audited. */
+const { db, save, $, $$, icon, esc, page, can, drawer, field, showErrors, badge, L, toast, audit, me, nowStamp, uid, fmtWhen, confirm, param } = UI;
+const OPT = 'admin.system.settings';
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const SEED = window.SEED;
+const TABS = UI.SETTINGS_TABS;
+/* Each section is its own screen (Settings > Branding, Labels, ...) opened from the menu. */
+const SEC = UI.settingsTabsFor().find(t => t[0] === param('tab')) || UI.settingsTabsFor()[0] || ['', 'Settings', 'settings'];
+const SEC_SUB = { brand: 'Your name, logo and colours on every screen, the sign-in of your staff, and every printed report and bill.', labels: 'Your own names for things across the system.', forms: 'Arrange forms, rename, hide or require fields and add your own.', features: 'Turn off the built-in features this hospital does not use.', formats: 'Headers and footers of printed reports and bills.', plugins: 'Customisation kept apart from the core.', lang: 'Languages offered to staff.', maint: 'Plan a maintenance window for everyone.' };
+if (page({ active: 'settings.html', opt: OPT, title: SEC[1], crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Settings'], [SEC[1]]],
+  subtitle: SEC_SUB[SEC[0]] || '',
+  body: `<div class="hs-top" id="hsTop"></div><div id="hsBody"></div>` })) {
+  const canEdit = can(OPT, 'edit');
+  const scV = UI.scopeFor(OPT, 'view');
+  const cos = db.companies.filter(c => c.status === 'Active' && scV.company(c.id) && (UI.isSystemAdmin() || UI.settingsAllowed(c.id).length));
+  let CO = (cos.find(c => c.id === UI.session().ctx.companyId) || cos[0] || {}).id;
+  /* Only the sections the system provider allowed for this hospital; Language and Maintenance are for system administrators. */
+  const tabsFor = () => UI.settingsTabsFor(CO);   // same list as the Settings menu (Features is hidden for now)
+  let TAB = tabsFor().some(t => t[0] === param('tab')) ? param('tab') : (tabsFor()[0] || [])[0];
+  let W = null;          // working copy of the hospital's settings
+  let dirty = false;
+  let FB = null;         // the form builder, while it is open in the page
+  const coName = () => (L.company(CO) || {}).name || '';
+  const stored = () => { db.hospitalSettings = db.hospitalSettings || {}; return db.hospitalSettings[CO]; };
+  function load() { W = clone(UI.hs(CO)); if (!W.formats) W.formats = UI.printFormats(CO).filter(f => !f.plugin); dirty = false; }
+  function setDirty(on) { dirty = on !== false; $$('.hs-foot .dirty').forEach(d => d.classList.toggle('on', dirty)); }
+  window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  function commit(section, changes, after) {
+    const h = stored() || (db.hospitalSettings[CO] = {});
+    Object.assign(h, section(W));
+    h.updatedBy = me().displayName; h.updatedAt = nowStamp();
+    save();
+    audit('Hospital settings changed', 'Hospital settings', { id: CO, label: (L.company(CO) || {}).code + ' · ' + changes.area }, changes.list || [], {});
+    setDirty(false);
+    toast(changes.toast || 'Settings saved');
+    if (after) after();
+  }
+  const footer = (id, extra) => `<div class="hs-foot"><span class="meta">${(stored() || {}).updatedAt ? `<span>Last changed by</span> <bdi>${esc(stored().updatedBy)}</bdi> <span>on</span> <bdi dir="ltr">${esc(fmtWhen(stored().updatedAt))}</bdi>` : 'Using the standard settings'}</span>
+    <span class="dirty">${icon('circle-dot')} Unsaved changes</span>${extra || ''}${canEdit ? `<button class="btn" data-undo>${icon('undo-2')} Discard</button><button class="btn primary" id="${id}">${icon('check')} Save</button>` : '<span class="muted small">View only. Ask an administrator with edit rights.</span>'}</div>`;
+  function bindFoot(saveFn) {
+    const sv = $('#hsBody [id^=sv]'); if (sv) sv.addEventListener('click', saveFn);
+    const u = $('#hsBody [data-undo]'); if (u) u.addEventListener('click', () => { if (!dirty) return; load(); UI.applyBrand(); draw(); toast('Changes discarded'); });
+  }
+  const ro = canEdit ? '' : 'disabled';
+
+  function drawTop() {
+    const t = UI.activeTheme();
+    $('#hsTop').innerHTML = `<div class="co"><img src="${esc(W.theme && W.theme.logo || UI.brandLogo())}" alt=""><div><b translate="no">${esc(coName())}</b><small>· Applies to everyone in this hospital</small></div></div>
+      <span class="grow"></span>${cos.length > 1 ? `<label class="muted small" for="hsCo">Hospital</label><select class="input" id="hsCo">${cos.map(c => `<option value="${c.id}" ${c.id === CO ? 'selected' : ''}>${esc(c.code + ' · ' + c.name)}</option>`).join('')}</select>` : ''}`;
+    const sel = $('#hsCo'); if (sel) sel.addEventListener('change', () => {
+      const go = () => { CO = sel.value; load(); UI.applyBrand(); draw(); };
+      if (dirty || (FB && FB.dirty)) confirm({ title: 'Discard unsaved changes?', body: 'Your changes on this tab are not saved.', confirm: 'Discard', onConfirm: go, onClose: () => { sel.value = CO; } });
+      else go();
+    });
+  }
+  function draw() { drawTop();
+    if (!TAB) { $('#hsBody').innerHTML = `<div class="card hs-card"><h3>${icon('lock')} Not enabled for this hospital</h3><p class="sub" style="margin:0">Settings has not been enabled for ${esc(coName())}. Contact your system provider to enable it.</p></div>`; return; }
+    ({ brand: drawBrand, labels: drawLabels, forms: drawForms, features: drawFeatures, formats: drawFormats, plugins: drawPlugins, lang: drawLang, maint: drawMaint })[TAB](); setDirty(dirty); }
+
+  /* ================= Branding ================= */
+  function drawBrand() {
+    const T = W.theme = W.theme || { preset: '', primary: '', rail: '', radius: 'default', logo: '', name: '' };
+    const sys = (db.appSettings || {}).theme || {};
+    const eff = () => (T.preset ? T : sys);
+    const presets = Object.entries(UI.THEMES);
+    const lum = (h) => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const cur = UI.themeColours(eff());
+    const sw = (k, p, on) => `<button type="button" class="swatch bd-sw ${on ? 'on' : ''}" data-pre="${k}" aria-pressed="${on}" ${ro}><span class="sw-prev"><span class="sw-rail" style="background:${p.rail}"></span><span class="sw-body"><span class="sw-line"></span><span class="sw-sel" style="background:${p.sel}"></span><span class="sw-btn" style="background:${p.primary}"></span></span></span><span class="sw-name"><span>${esc(p.name)}</span>${on ? icon('circle-check') : ''}</span></button>`;
+    const own = { name: 'Your own colours', rail: esc(T.rail || cur.rail), primary: esc(T.primary || cur.primary), sel: 'linear-gradient(90deg,#62C6CA,#33817F,#346EBA)' };
+    const RAD = [['sharp', 'Sharp', '3px'], ['default', 'Standard', '8px'], ['rounded', 'Rounded', '16px']];
+    $('#hsBody').innerHTML = `<div class="hs-grid">
+      <div class="card hs-card bd-card">
+        <div class="bd-row"><div class="bd-l"><b>Name</b><small>Shown at the top of the menu and on printed reports and bills.</small></div>
+          <div class="bd-r">${field({ id: 'bName', label: 'Name shown in the menu and on prints', value: T.name || '', max: 60, placeholder: coName(), hint: 'Leave empty to use the product name.' })}</div></div>
+        <div class="bd-row"><div class="bd-l"><b>Logo</b><small>PNG, JPG, SVG or WebP, up&nbsp;to&nbsp;1&nbsp;MB. A square logo with a transparent background works best.</small></div>
+          <div class="bd-r"><div class="logo-drop bd-drop" id="lgDrop">
+            <div class="bd-pvs"><figure><div class="pv" id="lgPv">${T.logo ? `<img src="${esc(T.logo)}" alt="Logo">` : `<img src="assets/brand/orbit-symbol.png" alt="">`}</div><figcaption>On light</figcaption></figure>
+              <figure><div class="pv dark" id="lgPv2">${T.logo ? `<img src="${esc(T.logo)}" alt="">` : `<img src="assets/brand/orbit-symbol-dark.png" alt="">`}</div><figcaption>On dark</figcaption></figure></div>
+            <div class="grow bd-up">${icon('cloud-upload')}<b>Drop your logo here</b><span class="hint">or</span>
+              <div class="row" style="gap:6px;justify-content:center"><label class="btn sm primary" ${canEdit ? '' : 'aria-disabled="true"'}>${icon('upload')} ${T.logo ? 'Change logo' : 'Choose file'}<input type="file" id="lgFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden ${ro}></label>${T.logo ? `<button class="btn sm" id="lgDel" ${ro}>${icon('trash-2')} Remove</button>` : ''}</div>
+              <div class="err hidden" data-err="lgFile"></div></div></div></div></div>
+        <div class="bd-row"><div class="bd-l"><b>Colour theme</b><small><span>Colours of the menu, buttons, links and headers.</span> ${T.preset ? '' : '<span>Until you choose one, the system colours are used.</span>'}</small></div>
+          <div class="bd-r"><div class="swatches bd-sws">${presets.map(([k, p]) => sw(k, p, T.preset === k)).join('')}${sw('custom', own, T.preset === 'custom')}</div>
+            <div class="form-grid bd-cust ${T.preset === 'custom' ? '' : 'hidden'}" style="margin-top:14px">
+              <div class="field" data-cust><label for="cPri">Main colour (buttons, links, headers)</label><div class="clr"><input type="color" id="cPriP" value="${esc(T.primary || cur.primary)}" ${ro} aria-label="Pick the main colour"><input class="input" id="cPri" value="${esc(T.primary || cur.primary)}" maxlength="7" ${ro}></div><div class="contrast" id="cRat"></div><div class="err hidden" data-err="cPri"></div></div>
+              <div class="field" data-cust><label for="cRail">Menu colour</label><div class="clr"><input type="color" id="cRailP" value="${esc(T.rail || cur.rail)}" ${ro} aria-label="Pick the menu colour"><input class="input" id="cRail" value="${esc(T.rail || cur.rail)}" maxlength="7" ${ro}></div><div class="contrast" id="cRat2"></div><div class="err hidden" data-err="cRail"></div></div>
+            </div></div></div>
+        <div class="bd-row"><div class="bd-l"><b>Corners</b><small>The shape of buttons, fields and cards.</small></div>
+          <div class="bd-r"><div class="bd-rads" role="radiogroup" aria-label="Corners">${RAD.map(([k, n, r]) => `<button type="button" class="bd-rad ${(T.radius || 'default') === k ? 'on' : ''}" data-rad="${k}" role="radio" aria-checked="${(T.radius || 'default') === k}" ${ro}><span class="bd-shape" style="border-radius:${r}"></span><span>${n}</span></button>`).join('')}</div></div></div>
+        ${footer('svBrand', canEdit && (T.preset || T.logo || T.name) ? `<button class="btn" id="bReset">${icon('rotate-ccw')} Use standard brand</button>` : '')}
+      </div>
+      <div class="sticky"><div class="card hs-card"><h3>${icon('eye')} Preview</h3><p class="sub">This is how your brand will look. Press Save to use it across the system.</p><div id="pvApp"></div></div></div>
+    </div>`;
+    function preview() {
+      const c = UI.themeColours(eff()), r = ({ sharp: '5px', default: '8px', rounded: '13px' })[T.radius || 'default'];
+      const logo = T.logo || 'assets/brand/orbit-symbol-dark.png', nm = T.name || 'Tibbi Orbit';
+      $('#pvApp').innerHTML = `<div class="pv-app"><div class="r" style="background:${c.rail};color:${c.railInk}"><div class="b"><img src="${esc(logo)}" alt=""><span translate="no">${esc(nm)}</span></div>
+        <div class="l" style="background:${c.rail2};color:#fff">Home</div><div class="l">Reception</div><div class="l">Billing</div><div class="l">Pharmacy</div><div class="l">Reports</div></div>
+        <div class="m"><div class="h">Good morning, Dr. Sara</div>
+        <div class="c" style="border-radius:${r}"><div class="row2"><span class="btnp" style="background:${c.primary};border-radius:${r}">New appointment</span><span style="color:${c.primary};font-weight:700">View all</span></div>
+          <div class="row2"><span class="chip" style="background:${c.sel};color:${c.primary}">Checked in</span><span class="chip" style="background:#FEF3C7;color:#92400E">Waiting</span></div></div>
+        <div class="c" style="border-radius:${r}"><div class="tb"><b>Patient</b><b>Clinic</b><b>Time</b><span>Ahmad Al-Sabah</span><span>Cardiology</span><span>09:30</span><span>Mariam Yousef</span><span>Pediatrics</span><span>10:15</span></div></div>
+        <div class="c" style="border-radius:${r};border-top:3px solid ${c.primary}"><b style="font-size:11px">Printed report header</b><div class="row2"><img src="${esc(T.logo || 'assets/brand/orbit-symbol.png')}" alt="" style="width:24px;height:24px;object-fit:contain"><b translate="no">${esc(nm === 'Tibbi Orbit' ? coName() : nm)}</b></div></div></div></div>`;
+      const chk = (id, hex, fg, label) => { const el = $('#' + id); if (!el || !/^#[0-9a-f]{6}$/i.test(hex)) { if (el) el.innerHTML = ''; return; } const x = ratio(hex, fg); const ok = x >= 4.5; el.className = 'contrast ' + (ok ? 'ok' : 'bad'); el.innerHTML = `${icon(ok ? 'circle-check' : 'triangle-alert')}<span>${label} contrast ${x.toFixed(1)}:1 ${ok ? '(readable)' : '(too light: text will be hard to read, choose a darker colour)'}</span>`; };
+      if (T.preset === 'custom') { chk('cRat', T.primary, '#ffffff', 'White text'); chk('cRat2', T.rail, '#ffffff', 'Menu text'); }
+      /* Only the preview changes here; the system takes the new colours when Save is pressed. */
+    }
+    preview();
+    if (!canEdit) return;
+    $('#bName').addEventListener('input', e => { T.name = e.target.value.trim(); if (!T.preset) T.preset = sys.preset || 'navy'; setDirty(); preview(); });
+    $$('[data-rad]').forEach(b => b.addEventListener('click', () => { T.radius = b.dataset.rad; if (!T.preset) T.preset = sys.preset || 'navy';
+      $$('[data-rad]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); setDirty(); preview(); }));
+    $$('[data-pre]').forEach(b => b.addEventListener('click', () => {
+      T.preset = b.dataset.pre;
+      if (T.preset === 'custom') { const c = UI.themeColours(sys); T.primary = T.primary || c.primary; T.rail = T.rail || c.rail; }
+      setDirty(); drawBrand(); setDirty();
+    }));
+    const pair = (pick, txt, key) => {
+      const P = $('#' + pick), X = $('#' + txt); if (!P) return;
+      P.addEventListener('input', () => { X.value = P.value.toUpperCase(); T[key] = P.value; setDirty(); preview(); });
+      X.addEventListener('input', () => { const v = X.value.trim(); const ok = /^#[0-9a-f]{6}$/i.test(v); showErrors($('#hsBody'), ok ? {} : { [txt]: 'Use a colour code like #1F3566.' }); if (ok) { T[key] = v; P.value = v; setDirty(); preview(); } });
+    };
+    pair('cPriP', 'cPri', 'primary'); pair('cRailP', 'cRail', 'rail');
+    const takeFile = (f) => {
+      if (!f) return;
+      if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(f.type)) { showErrors($('#hsBody'), { lgFile: 'Choose a PNG, JPG, SVG or WebP image.' }); return; }
+      if (f.size > 1024 * 1024) { showErrors($('#hsBody'), { lgFile: 'The file is larger than 1 MB. Use a smaller image.' }); return; }
+      const rd = new FileReader();
+      rd.onload = () => { T.logo = rd.result; if (!T.preset) T.preset = sys.preset || 'navy'; setDirty(); drawBrand(); setDirty(); toast('Logo ready. Save to use it.'); };
+      rd.readAsDataURL(f);
+    };
+    $('#lgFile').addEventListener('change', e => takeFile(e.target.files[0]));
+    const dz = $('#lgDrop');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); takeFile(e.dataTransfer.files[0]); });
+    const del = $('#lgDel'); if (del) del.addEventListener('click', () => { T.logo = ''; setDirty(); drawBrand(); setDirty(); });
+    const rs = $('#bReset'); if (rs) rs.addEventListener('click', () => confirm({ title: 'Use the standard brand?', tone: 'primary', icon: 'rotate-ccw', body: 'Your logo, name and colours are removed. The system colours and logo are used again.', confirm: 'Use standard brand',
+      onConfirm: () => { W.theme = null; commit(w => ({ theme: null }), { area: 'Branding', list: [['Brand', 'Own brand', 'Standard']], toast: 'Standard brand restored' }, () => { UI.applyBrand(); draw(); }); } }));
+    bindFoot(() => {
+      if (T.preset === 'custom' && (!/^#[0-9a-f]{6}$/i.test(T.primary || '') || !/^#[0-9a-f]{6}$/i.test(T.rail || ''))) { showErrors($('#hsBody'), { cPri: 'Use a colour code like #1F3566.' }); return; }
+      const before = (stored() || {}).theme || {};
+      const ch = [['Theme', before.preset || 'Standard', T.preset === 'custom' ? `Own colours ${T.primary} / ${T.rail}` : (UI.THEMES[T.preset] || {}).name || 'Standard']];
+      if ((before.logo || '') !== (T.logo || '')) ch.push(['Logo', before.logo ? 'Own logo' : 'Standard', T.logo ? 'New logo uploaded' : 'Standard']);
+      if ((before.name || '') !== (T.name || '')) ch.push(['Name', before.name || '', T.name || '']);
+      commit(w => ({ theme: clone(w.theme) }), { area: 'Branding', list: ch, toast: 'Brand saved. Everyone in the hospital now sees it.' }, () => location.reload());
+    });
+  }
+
+  /* ================= Labels ================= */
+  function drawLabels() {
+    const LB = W.labels = W.labels || {};
+    const rows = Object.entries(LB);
+    const sugg = (SEED.labelSuggestions || []).filter(x => !LB[x]);
+    const screens = []; db.modules.forEach(m => { screens.push(m.name); m.subs.forEach(sb => sb.opts.forEach(o => o.page && screens.push(o.name))); });
+    $('#hsBody').innerHTML = `<div class="hs-grid">
+      <div class="card hs-card">
+        <h3>${icon('tag')} Your own names for things</h3><p class="sub"><span>Call things by the names your hospital uses. For example "Department" can read "Unit" and "Patient" can read "Client".</span> <span>The change shows on every screen, menu and print for everyone in this hospital.</span> <span>Records people type, such as names and notes, are not changed.</span></p>
+        ${canEdit ? `<div class="lb-add"><div class="lb-h">${icon('plus')}<b>Add a label</b></div>
+        <div class="form-grid c4" data-bil-scope style="align-items:end">
+          <div class="field sg-field"><label for="nStd">Standard text<span class="req">*</span></label><input class="input" id="nStd" maxlength="80" placeholder="e.g. Department" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="stdPop" aria-autocomplete="list"><div class="sg-pop" id="stdPop" role="listbox" hidden></div><div class="err hidden" data-err="nStd"></div></div>
+          <div class="field"><label for="nEn">Your label<span class="req">*</span></label><input class="input" id="nEn" data-bil-en maxlength="80" placeholder="e.g. Unit"><div class="err hidden" data-err="nEn"></div></div>
+          <div class="field"><label for="nAr">Arabic</label><input class="input" id="nAr" data-bil-ar dir="rtl" maxlength="80"></div>
+          <div class="field"><label for="nMatch">Where</label><select class="input" id="nMatch"><option value="word">Word everywhere</option><option value="exact">Exact text only</option></select></div>
+          <div class="full row" style="justify-content:flex-end"><button class="btn primary" id="nAdd">${icon('plus')} Add label</button></div>
+        </div>
+        <div class="hint" style="margin-top:8px"><b>Word everywhere</b> also changes the word inside longer text and its plural ("Department Master" reads "Unit Master", "Departments" reads "Units"). <b>Exact text only</b> changes only text that is exactly the standard text.</div>
+        ${sugg.length ? `<div class="lb-q"><span class="lb-ql">Quick add</span><div class="chips">${sugg.map(x => `<button class="chipb" data-sug="${esc(x)}" translate="no">${icon('plus')} ${esc(x)}</button>`).join('')}</div></div>` : ''}</div>` : ''}
+        
+        <div class="lb-list-h"><b>Your labels</b><span class="count">${rows.length}</span></div>
+        ${rows.length ? `<table class="hs-tbl"><thead><tr><th>Standard text</th><th>Your label</th><th>Arabic</th><th>Where</th><th></th></tr></thead><tbody id="lbRows">
+        ${rows.map(([k, v], i) => `<tr data-k="${esc(k)}"><td class="std" translate="no">${esc(k)}</td>
+          <td><input class="input" data-f="en" data-bil-en value="${esc(v.en || '')}" maxlength="80" translate="no" ${ro} aria-label="Your label for ${esc(k)}"></td>
+          <td><input class="input" data-f="ar" data-bil-ar dir="rtl" value="${esc(v.ar || '')}" maxlength="80" ${ro} aria-label="Arabic label for ${esc(k)}"></td>
+          <td><select class="input" data-f="match" ${ro} aria-label="Where it applies"><option value="exact" ${v.match !== 'word' ? 'selected' : ''}>Exact text only</option><option value="word" ${v.match === 'word' ? 'selected' : ''}>Word everywhere</option></select></td>
+          <td class="actions">${canEdit ? `<div class="row-acts"><button class="icon-btn" data-del title="Remove" aria-label="Remove ${esc(k)}">${icon('trash-2')}</button></div>` : ''}</td></tr>`).join('')}
+        </tbody></table>` : `<div class="lb-empty">${icon('tags')}<div><b>No own labels yet</b><small>The standard names are used. Add one above or pick a term from Quick add.</small></div></div>`}
+        ${footer('svLabels')}
+      </div>
+      <div class="sticky"><div class="card hs-card"><h3>${icon('eye')} How it reads</h3><p class="sub">Examples from the screens with your labels.</p><div class="lbl-pv" id="lbPv"></div>
+        <div class="callout info" style="margin-top:12px">${icon('info')}<span>Labels apply after saving, on the next page you open. Field names on single forms can also be changed in Forms and fields.</span></div></div></div>
+    </div>`;
+    function preview() {
+      const ex = ['Departments', 'Department Master', 'New department', 'Head of department', 'Branch', 'Patients waiting', 'Warehouse', 'Employee reference'];
+      const words = Object.entries(LB).filter(([, v]) => v.en);
+      const tr = (s) => { const e = words.find(([k, v]) => v.match !== 'word' && k === s); if (e) return e[1].en; let out = s; words.filter(([, v]) => v.match === 'word').sort((a, b) => b[0].length - a[0].length).forEach(([k, v]) => { out = out.replace(new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?\\b', 'gi'), (m, pl) => (m[0] === m[0].toLowerCase() ? v.en[0].toLowerCase() + v.en.slice(1) : v.en[0].toUpperCase() + v.en.slice(1)) + (pl && !/s$/i.test(v.en) ? 's' : '')); }); return out; };
+      const items = ex.concat(words.map(([k]) => k)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 10);
+      $('#lbPv').innerHTML = items.map(x => { const y = tr(x); return `<span translate="no">${esc(x)}</span>${icon('arrow-right', 'flip-rtl')}<span class="${y !== x ? 'to' : ''}" translate="no">${esc(y)}</span>`; }).join('');
+    }
+    preview();
+    if (!canEdit) return;
+    $$('#lbRows tr[data-k]').forEach(tr => {
+      const k = tr.dataset.k;
+      $$('[data-f]', tr).forEach(i => i.addEventListener(i.tagName === 'SELECT' ? 'change' : 'input', () => { LB[k][i.dataset.f] = i.value.trim(); setDirty(); preview(); }));
+      const d = $('[data-del]', tr); if (d) d.addEventListener('click', () => { delete LB[k]; setDirty(); drawLabels(); setDirty(); });
+    });
+    const add = (std, en, ar, match) => { LB[std] = { en, ar, match }; setDirty(); drawLabels(); setDirty(); };
+    $('#nAdd').addEventListener('click', () => {
+      const std = $('#nStd').value.trim(), en = $('#nEn').value.trim(), errs = {};
+      if (!std) errs.nStd = 'Enter the standard text to rename.'; else if (LB[std]) errs.nStd = 'This text already has a label above.'; else if (!/[A-Za-z]/.test(std)) errs.nStd = 'Use the English standard text.';
+      if (!en) errs.nEn = 'Enter your label.'; else if (en === std) errs.nEn = 'Your label is the same as the standard text.';
+      if (!showErrors($('#hsBody'), errs)) return;
+      add(std, en, $('#nAr').value.trim(), $('#nMatch').value);
+    });
+    $$('[data-sug]').forEach(b => b.addEventListener('click', () => { $('#nStd').value = b.dataset.sug; $('#nEn').focus(); }));
+    /* Standard text: a short list of matching terms under the box (the browser's own list was a full-height dark menu). */
+    {
+      const ALL = Array.from(new Set((SEED.labelSuggestions || []).concat(screens))).filter(x => !LB[x]);
+      const inp = $('#nStd'), pop = $('#stdPop'); let act = -1, shown = [];
+      const close = () => { pop.hidden = true; inp.setAttribute('aria-expanded', 'false'); act = -1; };
+      const pick = v => { inp.value = v; close(); inp.dispatchEvent(new Event('input', { bubbles: true })); close(); $('#nEn').focus(); };
+      const open = () => {
+        const q = inp.value.trim().toLowerCase();
+        shown = ALL.filter(x => !q || x.toLowerCase().includes(q)).sort((a, b) => (b.toLowerCase().startsWith(q)) - (a.toLowerCase().startsWith(q))).slice(0, 8);
+        if (!shown.length || (shown.length === 1 && shown[0].toLowerCase() === q)) return close();
+        act = Math.min(act, shown.length - 1);
+        pop.innerHTML = shown.map((x, i) => `<button type="button" role="option" class="${i === act ? 'on' : ''}" aria-selected="${i === act}" data-v="${esc(x)}" translate="no">${esc(x)}</button>`).join('');
+        $$('[data-v]', pop).forEach(b => b.addEventListener('mousedown', e => { e.preventDefault(); pick(b.dataset.v); }));
+        pop.hidden = false; inp.setAttribute('aria-expanded', 'true');
+      };
+      inp.addEventListener('focus', open);
+      inp.addEventListener('input', () => { act = -1; open(); });
+      inp.addEventListener('blur', () => setTimeout(close, 100));
+      inp.addEventListener('keydown', e => {
+        if (pop.hidden && e.key === 'ArrowDown') { open(); return; }
+        if (pop.hidden) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length; open(); const b = pop.children[act]; if (b) b.scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'Enter' && act >= 0) { e.preventDefault(); pick(shown[act]); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(); }
+      });
+    }
+    bindFoot(() => {
+      const bad = Object.entries(LB).find(([, v]) => !v.en && !v.ar);
+      if (bad) { toast(`Give "${bad[0]}" a label or remove it.`, 'err'); return; }
+      const before = (stored() || {}).labels || {};
+      const ch = Object.keys(Object.assign({}, before, LB)).filter(k => JSON.stringify(before[k] || null) !== JSON.stringify(LB[k] || null)).map(k => [k, (before[k] || {}).en || '', (LB[k] || {}).en || 'Removed']);
+      commit(w => ({ labels: clone(w.labels) }), { area: 'Labels', list: ch, toast: 'Labels saved. They show on every screen from now on.' }, () => location.reload());
+    });
+  }
+
+  /* ================= Forms and fields ================= */
+  let FORM = param('form') || ((SEED.formCatalog || [])[0] || {}).key;
+  /* The standard forms and the ones this hospital made itself. */
+  const formCats = () => (SEED.formCatalog || []).concat(Object.entries(W.forms || {}).filter(([, x]) => x && x.own).map(([key, x]) => ({ key, name: x.own.name, icon: 'file-text', fields: [], own: true })));
+  function drawForms() {
+    W.forms = W.forms || {};
+    const cats = formCats();
+    const cat = cats.find(f => f.key === FORM) || cats[0]; FORM = cat.key;
+    const F = W.forms[FORM] = W.forms[FORM] || { fields: {}, custom: [] };
+    F.fields = F.fields || {}; F.custom = F.custom || [];
+    const plug = []; UI.pluginsOn(CO).forEach(p => ((p.fields || {})[FORM] || []).forEach(f => plug.push(Object.assign({}, f, { plugin: p.name }))));
+    const modName = (id) => (db.modules.find(m => m.id === id) || {}).name || id;
+    const nCh = (k) => { const x = W.forms[k] || {}; return Object.values(x.fields || {}).filter(f => f.label || f.hidden || f.req).length + (x.custom || []).length + (x.blocks || []).length; };
+    $('#hsBody').innerHTML = `<div class="hs-grid hs-side">
+      <div class="card hs-card"><h3>${icon('list-checks')} Forms</h3><p class="sub">Choose a form to change.</p><div class="flist">
+        ${cats.map(f => `<button data-form="${f.key}" class="${f.key === FORM ? 'on' : ''}">${icon(f.icon)}<span class="grow"><b>${esc(f.name)}</b><small>${f.live ? 'In use now' : f.own ? 'Your form' : 'Ready for ' + esc(modName(f.module))}${nCh(f.key) ? ` · ${nCh(f.key)} changes` : ''}</small></span></button>`).join('')}
+        ${canEdit ? `<button type="button" class="btn sm fl-new" id="fmNew">${icon('plus')} New form</button>` : ''}
+      </div></div>
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div class="card hs-card fb-cta">${icon('layout-dashboard')}<div class="grow"><b>Form builder</b><small>Arrange ${cat.own ? 'this' : 'the ' + esc(cat.name.toLowerCase())} form: drag fields, group them in sections, set width, help text and default values.</small></div><button class="btn primary" id="fbOpen">${icon('layout-grid')} ${canEdit ? 'Open form builder' : 'View layout'}</button></div>
+        <div class="card hs-card"><div class="fm-head"><h3>${icon(cat.icon)} <span ${cat.own ? 'translate="no"' : ''}>${esc(cat.name)}</span>${cat.own ? '' : ' form'}</h3>${cat.own && canEdit ? `<button type="button" class="btn sm danger-ghost" id="fmDel">${icon('trash-2')} Remove form</button>` : ''}</div>
+          <p class="sub">${cat.live ? `Used in <a href="${cat.page}">${esc(cat.name === 'HR employee' ? 'HR Employees' : cat.name + ' Master')}</a>. Changes apply the next time the form is opened.` : cat.own ? 'Your own form. It is not on a screen yet. Add fields here or in the form builder.' : `This form is part of ${esc(modName(cat.module))}. Set it up now; it is used as soon as the module is switched on.`}${cat.own ? '' : ` Fields marked ${icon('lock')} are needed by the system and always stay on the form.`}</p>
+          ${cat.own ? '' : `<table class="hs-tbl hs-ff"><colgroup><col style="width:30%"><col style="width:27%"><col style="width:20%"><col style="width:10%"><col style="width:13%"></colgroup><thead><tr><th>Field</th><th>Your label</th><th>Arabic</th><th>Show</th><th>Required</th></tr></thead><tbody>
+          ${cat.fields.map(([id, std, locked]) => { const f = F.fields[id] || {}; return `<tr data-id="${id}" class="${f.hidden && !locked ? 'off' : ''}"><td class="std" translate="no">${esc(std)}${locked ? `<div class="lockt">${icon('lock')} Needed by the system</div>` : ''}</td>
+            <td><input class="input" data-f="label" data-bil-en value="${esc(f.label || '')}" placeholder="${esc(std)}" translate="no" maxlength="60" ${ro} aria-label="Your label for ${esc(std)}"></td>
+            <td><input class="input" data-f="labelAr" data-bil-ar dir="rtl" value="${esc(f.labelAr || '')}" placeholder="بالعربية" maxlength="60" ${ro} aria-label="Arabic label for ${esc(std)}"></td>
+            <td><label class="switch" title="${locked ? 'Always shown' : 'Show on the form'}"><input type="checkbox" data-f="show" ${!f.hidden || locked ? 'checked' : ''} ${locked || !canEdit ? 'disabled' : ''} aria-label="Show ${esc(std)}"><span></span></label></td>
+            <td><label class="switch" title="${locked ? 'Always required' : 'Required'}"><input type="checkbox" data-f="req" ${f.req || locked ? 'checked' : ''} ${locked || !canEdit || f.hidden ? 'disabled' : ''} aria-label="${esc(std)} required"><span></span></label></td></tr>`; }).join('')}
+          </tbody></table>`}
+          <div class="section-t" style="display:flex;margin-top:18px">Your own fields</div>
+          <p class="hs-sub" style="margin-top:6px">Add the information your hospital needs on this form. Values are saved with each record and shown on its details.</p>
+          <table class="hs-tbl"><thead><tr><th>Order</th><th>Field</th><th>Type</th><th>Required</th><th>Status</th><th></th></tr></thead><tbody id="cxRows">
+          ${F.custom.length ? F.custom.map((c, i) => `<tr data-i="${i}" class="${c.on === false ? 'off' : ''}"><td><span class="ord"><button data-up ${i === 0 || !canEdit ? 'disabled' : ''} aria-label="Move up">${icon('chevron-up')}</button><button data-dn ${i === F.custom.length - 1 || !canEdit ? 'disabled' : ''} aria-label="Move down">${icon('chevron-down')}</button></span></td>
+            <td><b>${esc(c.label)}</b>${c.labelAr ? `<div class="muted small" dir="rtl">${esc(c.labelAr)}</div>` : ''}${c.help ? `<div class="muted small">${esc(c.help)}</div>` : ''}</td><td>${esc(UI.CX_TYPES[c.type] || c.type)}${c.type === 'select' ? `<div class="muted small">${esc((c.options || []).join(', '))}</div>` : ''}</td>
+            <td>${c.req ? 'Yes' : 'No'}</td><td>${badge(c.on === false ? 'Inactive' : 'Active')}</td>
+            <td class="actions">${canEdit ? `<div class="row-acts"><button class="icon-btn" data-ed title="Edit" aria-label="Edit ${esc(c.label)}">${icon('pencil')}</button><button class="icon-btn" data-rm title="Remove" aria-label="Remove ${esc(c.label)}">${icon('trash-2')}</button></div>` : ''}</td></tr>`).join('') : `<tr><td colspan="6" class="muted" style="padding:14px 8px">No own fields yet.</td></tr>`}
+          ${plug.map(c => `<tr><td></td><td><b>${esc(c.label)}</b><div class="muted small">${icon('puzzle')} Added by the plugin ${esc(c.plugin)}</div></td><td>${esc(UI.CX_TYPES[c.type] || c.type)}</td><td>${c.req ? 'Yes' : 'No'}</td><td>${badge('Active')}</td><td><a class="xbtn" href="settings.html?tab=plugins">Plugins</a></td></tr>`).join('')}
+          </tbody></table>
+          ${canEdit ? `<div class="row" style="margin-top:10px"><button class="btn" id="cxAdd">${icon('plus')} Add field</button></div>` : ''}
+          ${footer('svForms')}
+        </div>
+        <div class="card hs-card"><h3>${icon('eye')} Form preview</h3><p class="sub">How the form looks to staff with your changes.</p><div class="fpv"><div class="form-grid c2" id="fPv"></div></div></div>
+      </div></div>`;
+    function preview() {
+      const own = F.custom.filter(c => c.on !== false).concat(plug), pv = $('#fPv');
+      const blk = (F.blocks || []).find(b => b.on !== false && String(b.html || '').trim());
+      if (blk && blk.design) {   // the hospital's code is the form; typing a label reaches it without reloading it
+        if (!$(':scope > .fb-html', pv)) {
+          pv.innerHTML = `<div class="field full fb-html" translate="no">${UI.htmlFrame(UI.formCode.current(blk, cat, F.fields, own).code, blk.label)}</div>`;
+          UI.linkFrame($('iframe', pv), { state: () => { const labels = {}, controls = {};
+            cat.fields.forEach(([id, , lk]) => { const f = F.fields[id] || {}; if (f.label) labels[id] = f.label; controls[id] = { q: !!(lk || f.req) }; });
+            own.forEach(c => { labels['cx_' + c.key] = c.label; controls['cx_' + c.key] = { q: !!c.req }; });
+            return { labels, controls }; } });
+        }
+        return;
+      }
+      const std = cat.fields.filter(([id, , lk]) => lk || !(F.fields[id] || {}).hidden).map(([id, s, lk]) => { const f = F.fields[id] || {}; return field({ id: 'pv_' + id, label: esc(f.label || s), req: lk || f.req, value: '' }); }).join('');
+      pv.innerHTML = std + (own.length ? `${cat.own ? '' : '<div class="section-t">Additional details</div>'}${own.map(c => UI.customInput(c, '', 'pv_')).join('')}` : cat.own ? '<div class="full muted">Nothing on this form yet.</div>' : '');
+      $$('#fPv input, #fPv select, #fPv textarea').forEach(i => { i.tabIndex = -1; });
+    }
+    preview();
+    $$('[data-form]').forEach(b => b.addEventListener('click', () => { FORM = b.dataset.form; drawForms(); }));
+    /* The builder opens here in the page, in place of this tab's content (not in a pop-up). */
+    const openBuilder = () => { FB = FormBuilder.open({ cat, F, canEdit, host: $('#hsBody'), onSave: next => {
+      F.fields = next.fields; F.custom = next.custom; if (next.layout) F.layout = next.layout; else delete F.layout;
+      if (next.blocks && next.blocks.length) F.blocks = next.blocks; else delete F.blocks;
+      setDirty(); drawForms(); const b = $('#svForms'); if (b) b.click();
+    } }); };
+    $('#fbOpen').addEventListener('click', openBuilder);
+    /* A new form starts blank; it is saved at once so it is there to come back to. */
+    const newBtn = $('#fmNew'); if (newBtn) newBtn.addEventListener('click', () => UI.promptText({ title: 'New form', label: 'Form name', body: 'It starts blank: add fields, or write your own code.', max: 40, confirm: 'Create form', onOk: name => {
+      if (formCats().some(c => c.name.toLowerCase() === name.toLowerCase())) { toast('A form with this name already exists.', 'err'); return; }
+      FORM = 'own_' + Math.random().toString(36).slice(2, 8); W.forms[FORM] = { own: { name }, fields: {}, custom: [] };
+      setDirty(); drawForms(); const b = $('#svForms'); if (b) b.click();
+      $('#fbOpen').click();
+    } }));
+    const delBtn = $('#fmDel'); if (delBtn) delBtn.addEventListener('click', () => confirm({ title: 'Remove this form?', body: '<b translate="no">' + esc(cat.name) + '</b> and its fields and code are removed. It is not used on any screen.', confirm: 'Remove form', onConfirm: () => {
+      delete W.forms[cat.key]; FORM = SEED.formCatalog[0].key; setDirty(); drawForms(); const b = $('#svForms'); if (b) b.click();
+    } }));
+    if (param('builder') === '1' && !window.__fbAuto) { window.__fbAuto = 1; setTimeout(openBuilder, 50); }
+    if (!canEdit) return;
+    $$('#hsBody tbody tr[data-id]').forEach(tr => {
+      const id = tr.dataset.id, f = () => (F.fields[id] = F.fields[id] || {});
+      $$('[data-f]', tr).forEach(i => i.addEventListener(i.type === 'checkbox' ? 'change' : 'input', () => {
+        const k = i.dataset.f;
+        if (k === 'show') { f().hidden = !i.checked; if (!i.checked) f().req = false; drawForms(); setDirty(); return; }
+        if (k === 'req') f().req = i.checked; else f()[k] = i.value.trim();
+        setDirty(); preview();
+      }));
+    });
+    $$('#cxRows tr[data-i]').forEach(tr => {
+      const i = Number(tr.dataset.i);
+      const mv = (d) => { const a = F.custom; [a[i], a[i + d]] = [a[i + d], a[i]]; setDirty(); drawForms(); setDirty(); };
+      const up = $('[data-up]', tr), dn = $('[data-dn]', tr);
+      if (up) up.addEventListener('click', () => mv(-1)); if (dn) dn.addEventListener('click', () => mv(1));
+      const ed = $('[data-ed]', tr); if (ed) ed.addEventListener('click', () => editField(F, i));
+      const rm = $('[data-rm]', tr); if (rm) rm.addEventListener('click', () => {
+        const c = F.custom[i]; const used = ({ department: db.departments, warehouse: db.warehouses, employee: db.employees, company: db.companies, branch: db.branches, user: db.users })[FORM] || [];
+        const n = used.filter(r => r.custom && r.custom[c.key] !== undefined && r.custom[c.key] !== '').length;
+        confirm({ title: `Remove the field ${c.label}?`, body: n ? `${n} record${n > 1 ? 's have' : ' has'} a value in this field. The values are kept on the records but no longer shown. To keep the field but stop using it, edit it and set it inactive.` : 'The field is taken off the form.', confirm: 'Remove field',
+          onConfirm: () => { F.custom.splice(i, 1); setDirty(); drawForms(); setDirty(); } });
+      });
+    });
+    $('#cxAdd').addEventListener('click', () => editField(F, -1));
+    bindFoot(() => {
+      const before = (stored() || {}).forms || {};
+      const blank = { fields: {}, custom: [] }, nameOf = k => ((SEED.formCatalog || []).find(c => c.key === k) || ((W.forms[k] || before[k] || {}).own) || {}).name || k;
+      const ch = Array.from(new Set(Object.keys(before).concat(Object.keys(W.forms)))).filter(k => JSON.stringify(before[k] || blank) !== JSON.stringify(W.forms[k] || blank)).map(k => ['Form ' + nameOf(k), before[k] ? 'Before' : '—', W.forms[k] ? 'Changed' : 'Removed']);
+      commit(w => ({ forms: clone(w.forms) }), { area: 'Forms and fields', list: ch, toast: 'Form settings saved.' }, () => drawForms());
+    });
+  }
+  function editField(F, i) {
+    const c = i >= 0 ? F.custom[i] : { type: 'text', on: true };
+    const isNew = i < 0;
+    drawer({ title: isNew ? 'Add a field' : 'Edit ' + c.label, sub: 'Field on the ' + (formCats().find(f => f.key === FORM) || {}).name + ' form',
+      body: `<div class="err-summary hidden" style="margin-bottom:12px"></div><div class="form-grid c2">
+        ${field({ id: 'xLabel', label: 'Field name', req: true, value: c.label || '', max: 60, attrs: 'data-bil-en', hint: 'As staff see it on the form.' })}
+        ${field({ id: 'xLabelAr', label: 'Field name in Arabic', value: c.labelAr || '', max: 60, attrs: 'dir="rtl" data-bil-ar' })}
+        ${field({ id: 'xType', label: 'Type', type: 'select', req: true, placeholder: false, seg: false, value: c.type, options: Object.entries(UI.CX_TYPES), disabled: !isNew, hint: isNew ? '' : 'The type cannot change after the field is created.' })}
+        ${field({ id: 'xReq', label: 'Required', type: 'select', placeholder: false, value: c.req ? '1' : '0', options: [['0', 'Optional'], ['1', 'Required']] })}
+        <div class="field full ${c.type === 'select' ? '' : 'hidden'}" id="xOptW"><label for="xOpt">Choices<span class="req">*</span></label><textarea class="input" id="xOpt" rows="4" placeholder="One choice per line">${esc((c.options || []).join('\n'))}</textarea><div class="err hidden" data-err="xOpt"></div></div>
+        ${field({ id: 'xHelp', label: 'Help text', value: c.help || '', max: 120, full: true, hint: 'Shown under the field.' })}
+        ${field({ id: 'xOn', label: 'Status', type: 'select', placeholder: false, value: c.on === false ? '0' : '1', options: [['1', 'Active'], ['0', 'Inactive']] })}
+      </div>`,
+      foot: `<span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="xSv">${isNew ? 'Add field' : 'Apply'}</button>`,
+      onMount: (el, close) => {
+        $('#xType', el).addEventListener('change', e => $('#xOptW', el).classList.toggle('hidden', e.target.value !== 'select'));
+        $('#xSv', el).addEventListener('click', () => {
+          const label = $('#xLabel', el).value.trim(), type = $('#xType', el).value, errs = {};
+          const opts = $('#xOpt', el).value.split('\n').map(x => x.trim()).filter(Boolean);
+          if (!label) errs.xLabel = 'Enter the field name.';
+          else if (F.custom.some((x, j) => j !== i && x.label.toLowerCase() === label.toLowerCase())) errs.xLabel = 'Another field on this form has this name.';
+          if (type === 'select' && opts.length < 2) errs.xOpt = 'Enter at least two choices.';
+          if (!showErrors(el, errs)) return;
+          const key = c.key || ('x_' + label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) + '_' + Math.random().toString(36).slice(2, 5));
+          const n = { key, label, labelAr: $('#xLabelAr', el).value.trim(), type, req: $('#xReq', el).value === '1', options: type === 'select' ? opts : undefined, help: $('#xHelp', el).value.trim(), on: $('#xOn', el).value === '1' };
+          if (isNew) F.custom.push(n); else F.custom[i] = n;
+          close(); setDirty(); drawForms(); setDirty();
+        });
+      } });
+  }
+
+  /* ================= Features ================= */
+  function drawFeatures() {
+    const OFF = W.featuresOff = W.featuresOff || [];
+    const isOff = (id) => OFF.includes(id);
+    const core = UI.CORE_ON;
+    const mods = db.modules.slice();
+    const total = mods.reduce((a, m) => a + 1, 0), on = mods.filter(m => !isOff(m.id)).length;
+    $('#hsBody').innerHTML = `<div class="card hs-card">
+      <h3>${icon('toggle-right')} Built-in features</h3><p class="sub"><span>Turn on what your hospital uses and turn off what it does not. A feature that is off leaves the menu, Home and search for everyone in this hospital.</span> <span>Its data and permissions are kept, so turning it back on restores it as it was.</span> <span>${on} of ${total} areas are on.</span></p>
+      <div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap"><button class="btn sm" id="fxAll">${icon('chevrons-down')} Show all screens</button><span class="grow"></span><span class="muted small">${icon('lock')} Core administration cannot be turned off.</span></div>
+      ${UI.NAV_GROUPS.map(([g, gName]) => { const ms = mods.filter(m => (m.group || 'admin') === g); if (!ms.length) return ''; return `<div class="feat-g"><h4>${esc(gName)}</h4>${ms.map(m => {
+        const lockM = core.includes(m.id), offM = isOff(m.id);
+        const opts = []; m.subs.forEach(sb => opts.push(['g', sb.name]) && sb.opts.filter(o => o.nav !== false).forEach(o => opts.push(['o', o])));
+        const nOpt = opts.filter(x => x[0] === 'o').length, nOff = opts.filter(x => x[0] === 'o' && isOff(x[1].id)).length;
+        return `<div class="feat ${offM ? 'off' : ''}" data-m="${m.id}"><div class="feat-h"><span class="ti">${icon(m.icon || 'box')}</span><span class="tx"><b>${esc(m.name)}</b><small>${esc(m.desc || '')}${!offM && nOff ? ` · ${nOff} of ${nOpt} screens off` : ''}</small></span>
+          <button class="xbtn" data-open aria-expanded="false">${icon('chevron-down')} ${nOpt} screens</button>
+          ${lockM ? `<span class="lockt muted small">${icon('lock')} Always on</span>` : `<label class="switch" title="${offM ? 'Turn on' : 'Turn off'}"><input type="checkbox" data-mod="${m.id}" ${offM ? '' : 'checked'} ${ro} aria-label="${esc(m.name)}"><span></span></label>`}</div>
+          <div class="feat-s">${opts.map(x => x[0] === 'g' ? `<div class="sg">${esc(x[1])}</div>` : `<div class="fs-row"><span class="n">${esc(x[1].name)}</span>${core.includes(x[1].id) ? `<span class="lockt muted small">${icon('lock')} Always on</span>` : `<label class="switch"><input type="checkbox" data-opt="${x[1].id}" ${isOff(x[1].id) ? '' : 'checked'} ${offM || !canEdit ? 'disabled' : ''} aria-label="${esc(x[1].name)}"><span></span></label>`}</div>`).join('')}</div></div>`; }).join('')}</div>`; }).join('')}
+      ${footer('svFeat')}
+    </div>`;
+    $$('[data-open]').forEach(b => b.addEventListener('click', () => { const f = b.closest('.feat'); f.classList.toggle('open'); b.setAttribute('aria-expanded', f.classList.contains('open')); }));
+    $('#fxAll').addEventListener('click', (e) => { const open = !$$('.feat').every(f => f.classList.contains('open')); $$('.feat').forEach(f => f.classList.toggle('open', open)); e.currentTarget.innerHTML = `${icon(open ? 'chevrons-up' : 'chevrons-down')} ${open ? 'Hide' : 'Show all'} screens`; });
+    if (!canEdit) return;
+    const tog = (id, onNow) => { const i = OFF.indexOf(id); if (onNow && i >= 0) OFF.splice(i, 1); if (!onNow && i < 0) OFF.push(id); setDirty(); };
+    $$('[data-mod]').forEach(c => c.addEventListener('change', () => { tog(c.dataset.mod, c.checked); const open = $$('.feat.open').map(f => f.dataset.m); drawFeatures(); open.forEach(id => { const f = $(`.feat[data-m="${id}"]`); if (f) f.classList.add('open'); }); setDirty(); }));
+    $$('[data-opt]').forEach(c => c.addEventListener('change', () => tog(c.dataset.opt, c.checked)));
+    bindFoot(() => {
+      const before = (stored() || {}).featuresOff || [];
+      const name = (id) => { const m = db.modules.find(x => x.id === id); if (m) return m.name; const o = UI.optionById(id); return o ? o.name : id; };
+      const nowOff = OFF.filter(x => !before.includes(x)), nowOn = before.filter(x => !OFF.includes(x));
+      if (!nowOff.length && !nowOn.length) { toast('No changes'); return; }
+      confirm({ title: 'Save feature changes?', tone: 'primary', icon: 'toggle-right', reason: true, confirm: 'Save changes',
+        body: `Staff of ${esc(coName())} see the change the next time a page opens. Data and permissions are kept.`,
+        impact: nowOff.map(x => `Turned off: <b>${esc(name(x))}</b>`).concat(nowOn.map(x => `Turned on: <b>${esc(name(x))}</b>`)),
+        onConfirm: (reason) => commit(w => ({ featuresOff: w.featuresOff.slice() }), { area: 'Features', list: nowOff.map(x => [name(x), 'On', 'Off']).concat(nowOn.map(x => [name(x), 'Off', 'On'])).concat([['Reason', '', reason]]), toast: 'Features saved' }, () => location.reload()) });
+    });
+  }
+
+  /* ================= Print formats ================= */
+  const PF_TYPES = { report: ['Report', 'file-text'], invoice: ['Invoice', 'receipt'], receipt: ['Receipt', 'receipt-text'], credit: ['Credit note', 'file-minus'], estimate: ['Estimate', 'calculator'] };
+  const BILL = ['invoice', 'receipt', 'credit', 'estimate'];
+  const COLS = [['code', 'Service code'], ['desc', 'Description'], ['qty', 'Quantity'], ['price', 'Unit price'], ['disc', 'Discount'], ['tax', 'Tax'], ['net', 'Net amount']];
+  let PFID = null;
+  function fmtNo(f, n) {
+    const br = L.branch(UI.session().ctx.branchId) || {}, y = UI.today().slice(0, 4), mo = UI.today().slice(5, 7);
+    return String(f.number || '{#####}').replace(/\{BR\}/g, br.code || 'MAIN').replace(/\{CO\}/g, (L.company(CO) || {}).code || '').replace(/\{YYYY\}/g, y).replace(/\{YY\}/g, y.slice(2)).replace(/\{MM\}/g, mo).replace(/\{(#+)\}/g, (m, h) => String(n == null ? f.nextNo || 1 : n).padStart(h.length, '0'));
+  }
+  function samplePaper(f) {
+    const land = f.orient === 'landscape' && f.paper !== '80mm';
+    const head = UI.docHead(f, { title: BILL.includes(f.type) ? (f.title || PF_TYPES[f.type][0]) : 'Department directory', sub: BILL.includes(f.type) ? 'No. ' + fmtNo(f) : 'Sample report' });
+    let body = '';
+    if (BILL.includes(f.type)) {
+      const d = Number(f.decimals == null ? 3 : f.decimals), cur = f.currency || 'KWD', rate = Number(f.taxRate) || 0;
+      const lines = [['CONS-01', 'Consultation, specialist', 1, 25], ['LAB-114', 'Complete blood count', 1, 8.5], ['RAD-020', 'Chest X-ray, 2 views', 1, 18], ['PHM-551', 'Amoxicillin 500 mg, 21 capsules', 1, 3.75]];
+      const cols = (f.columns || []).filter(c => f.paper !== '80mm' || ['desc', 'qty', 'net'].includes(c));
+      const val = (l) => { const g = l[2] * l[3], disc = l[0] === 'CONS-01' ? g * 0.1 : 0, tax = (g - disc) * rate / 100; return { g, disc, tax, net: g - disc + tax }; };
+      const n = (x) => x.toFixed(d);
+      const tot = lines.reduce((a, l) => { const v = val(l); a.g += v.g; a.disc += v.disc; a.tax += v.tax; a.net += v.net; return a; }, { g: 0, disc: 0, tax: 0, net: 0 });
+      const cell = (c, l) => { const v = val(l); return ({ code: `<td>${l[0]}</td>`, desc: `<td>${esc(l[1])}</td>`, qty: `<td class="num">${l[2]}</td>`, price: `<td class="num">${n(l[3])}</td>`, disc: `<td class="num">${n(v.disc)}</td>`, tax: `<td class="num">${n(v.tax)}</td>`, net: `<td class="num">${n(v.net)}</td>` })[c]; };
+      body = `${f.paper === '80mm' ? '' : `<div class="pt"><div><span>Patient</span><br><b>Ahmad Al-Sabah</b> · MRN 100245</div><div><span>Date</span><br><b>${esc(UI.fmtDate(UI.today()))}</b></div>${f.showPayer !== false ? `<div><span>Payer</span><br><b>Gulf Insurance, policy GI-55120</b></div>` : ''}<div><span>Doctor</span><br><b>Dr. Faisal Al-Mutawa</b> · Cardiology</div></div>`}
+        <table><thead><tr>${cols.map(c => `<th class="${['qty', 'price', 'disc', 'tax', 'net'].includes(c) ? 'num' : ''}">${esc(c === 'tax' ? (f.taxLabel || 'Tax') : (COLS.find(x => x[0] === c) || [])[1])}</th>`).join('')}</tr></thead><tbody>${lines.map(l => `<tr>${cols.map(c => cell(c, l)).join('')}</tr>`).join('')}</tbody></table>
+        <div class="tot"><div><span>Gross</span><span>${n(tot.g)} ${cur}</span></div><div><span>Discount</span><span>-${n(tot.disc)} ${cur}</span></div>${rate ? `<div><span>${esc(f.taxLabel || 'Tax')} ${rate}%</span><span>${n(tot.tax)} ${cur}</span></div>` : ''}
+          ${f.showPatientShare && f.showPayer !== false && f.paper !== '80mm' ? `<div><span>Insurance share</span><span>${n(tot.net * 0.8)} ${cur}</span></div><div><span>Patient share</span><span>${n(tot.net * 0.2)} ${cur}</span></div>` : ''}
+          <div class="g"><span>Total</span><span>${n(tot.net)} ${cur}</span></div></div>
+        ${f.amountWords ? `<div style="font-size:10px;margin-top:6px"><span style="color:#666">Amount in words:</span> Fifty-two Kuwaiti dinars and seven hundred fifty fils only</div>` : ''}
+        <div class="row" style="display:flex;gap:12px;align-items:flex-end;margin-top:10px">${f.showQr ? '<div class="qr" title="QR code for checking the bill"></div>' : ''}<div class="terms" style="flex:1">${esc(f.terms || '')}</div></div>`;
+    } else {
+      const deps = db.departments.filter(x => (L.branch(x.branchId) || {}).companyId === CO).slice(0, 8);
+      const rows = deps.length ? deps : [{ code: 'ADM', name: 'Administration', type: 'Admin', settings: [] }, { code: 'CARD', name: 'Cardiology', type: 'Clinical', settings: ['OPD', 'IPD'] }];
+      body = `<table><thead><tr><th>Code</th><th>Department</th><th>Type</th><th>Care setting</th>${land ? '<th>Branch</th><th>Status</th>' : ''}</tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.type)}</td><td>${esc((x.settings || []).join(', ') || '-')}</td>${land ? `<td>${esc(L.bName ? L.bName(x.branchId) || '-' : '-')}</td><td>${esc(x.status || 'Active')}</td>` : ''}</tr>`).join('')}</tbody></table>
+        <p style="font-size:10px;color:#666;margin-top:8px">${rows.length} records. Filters: all branches, active.</p>`;
+    }
+    return `<div class="paper ${esc(f.paper || 'A4').replace(/[^A-Za-z0-9]/g, '')} ${f.paper === '80mm' ? '\x38' + '0mm' : ''} ${land ? 'land' : ''}" style="font-size:${Number(f.fontSize) || 11}px">${UI.docWatermark(f)}${head}${body}${UI.docFoot(f)}</div>`;
+  }
+  function drawFormats() {
+    const list = W.formats = W.formats || UI.printFormats(CO).filter(f => !f.plugin);
+    const all = list.concat(UI.printFormats(CO).filter(f => f.plugin));
+    if (!all.some(f => f.id === PFID)) PFID = (all[0] || {}).id;
+    const f = all.find(x => x.id === PFID);
+    const isPl = !!(f && f.plugin);
+    const lock = isPl || !canEdit ? 'disabled' : '';
+    const grp = (types, name) => `<div class="g">${name}</div>${all.filter(x => types.includes(x.type)).map(x => `<button data-pf="${x.id}" class="${x.id === PFID ? 'on' : ''}">${icon((PF_TYPES[x.type] || PF_TYPES.report)[1])}<span class="t"><b>${esc(x.name)}</b><small>${esc((PF_TYPES[x.type] || [x.type])[0])} · ${esc(x.paper || 'A4')}${x.isDefault ? ' · Default' : ''}${x.status !== 'Active' ? ' · Inactive' : ''}${x.plugin ? ' · Plugin' : ''}</small></span></button>`).join('')}`;
+    const chk = (id, label, on) => `<label class="check"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} ${lock}> <span>${label}</span></label>`;
+    const isBill = f && BILL.includes(f.type);
+    $('#hsBody').innerHTML = `<div class="hs-grid hs-side">
+      <div class="card hs-card"><h3>${icon('printer')} Print formats</h3><p class="sub">Layouts for printed reports and bills.</p>
+        ${canEdit ? `<button class="btn sm" id="pfNew" style="margin-bottom:6px">${icon('plus')} New format</button>` : ''}
+        <div class="pf-list">${grp(['report'], 'Reports')}${grp(BILL, 'Billing')}</div></div>
+      ${f ? `<div class="card hs-card" style="min-width:0">
+        <div class="row pf-head" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0" class="grow">${icon((PF_TYPES[f.type] || PF_TYPES.report)[1])} ${esc(f.name)} ${f.isDefault ? '<span class="badge b-ok nodot">Default</span>' : ''} ${isPl ? `<span class="badge b-info nodot">${icon('puzzle')} ${esc(f.plugin)}</span>` : ''}</h3>
+          ${canEdit && !isPl ? `${!f.isDefault && f.status === 'Active' ? `<button class="btn sm" id="pfDef">${icon('star')} Make default</button>` : ''}<button class="btn sm" id="pfDup">${icon('copy')} Duplicate</button>${!f.isDefault ? `<button class="btn sm" id="pfSt">${icon(f.status === 'Active' ? 'circle-pause' : 'circle-play')} ${f.status === 'Active' ? 'Deactivate' : 'Activate'}</button><button class="btn sm" id="pfDel">${icon('trash-2')} Delete</button>` : ''}` : ''}
+          <button class="btn sm" id="pfPrint">${icon('printer')} Print sample</button></div>
+        ${isPl ? `<div class="callout info" style="margin-bottom:12px">${icon('puzzle')}<span>This format comes from a plugin. Duplicate the plugin's settings in your own format to change it, or manage the plugin in Plugins.</span></div>` : ''}
+        <div class="pf-ed"><div class="form-grid">
+          <div class="section-t">General</div>
+          ${field({ id: 'pName', label: 'Format name', req: true, value: f.name, max: 60, full: true, disabled: !!lock })}
+          ${isBill ? field({ id: 'pTitle', label: 'Title on the document', value: f.title || '', max: 40, full: true, disabled: !!lock }) : ''}
+          ${field({ id: 'pPaper', label: 'Paper', type: 'select', placeholder: false, seg: false, value: f.paper || 'A4', options: [['A4', 'A4'], ['A5', 'A5'], ['Letter', 'Letter'], ['80mm', 'Thermal 80 mm']], disabled: !!lock })}
+          ${field({ id: 'pOrient', label: 'Orientation', type: 'select', placeholder: false, seg: false, value: f.orient || 'portrait', options: [['portrait', 'Portrait'], ['landscape', 'Landscape']], disabled: !!lock || f.paper === '80mm' })}
+          ${field({ id: 'pSize', label: 'Text size', type: 'select', placeholder: false, seg: false, value: String(f.fontSize || 11), options: [['9', 'Small'], ['11', 'Standard'], ['12.5', 'Large']], disabled: !!lock })}
+          <div class="field"><label for="pColor">Accent colour</label><div class="clr"><input type="color" id="pColorP" value="${esc(f.color || UI.themeColours(UI.activeTheme()).primary)}" ${lock}><input class="input" id="pColor" value="${esc(f.color || '')}" placeholder="Brand" maxlength="7" ${lock}></div></div>
+          <div class="section-t">Header</div>
+          <div class="field full"><div class="cols">${chk('pLogo', 'Logo', f.showLogo !== false)}${chk('pAddr', 'Address', f.showAddress !== false)}${chk('pCont', 'Phone and email', f.showContact !== false)}${chk('pReg', 'Licence and registration numbers', f.showReg !== false)}${chk('pBi', 'Arabic name too', f.bilingual)}</div></div>
+          ${field({ id: 'pLogoPos', label: 'Logo position', type: 'select', placeholder: false, seg: false, value: f.logoPos || 'left', options: [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']], disabled: !!lock })}
+          ${field({ id: 'pHead', label: 'Extra header line', value: f.header || '', max: 120, disabled: !!lock, placeholder: 'e.g. Accredited by JCI' })}
+          ${isBill ? `<div class="section-t">Numbering</div>
+          <div class="field full"><label for="pNum">Number format</label><input class="input mono" id="pNum" value="${esc(f.number || '')}" maxlength="40" ${lock}><div class="tok">${['{BR}', '{CO}', '{YYYY}', '{YY}', '{MM}', '{####}', '{#####}'].map(t => `<code data-tok="${t}" title="Insert">${t}</code>`).join('')}</div><div class="hint" id="pNumPv">Next number: <b class="mono">${esc(fmtNo(f))}</b></div><div class="err hidden" data-err="pNum"></div></div>
+          ${field({ id: 'pNext', label: 'Next number', type: 'number', value: f.nextNo || 1, disabled: !!lock })}
+          <div class="section-t">Lines and totals</div>
+          <div class="field full"><label>Columns</label><div class="cols">${COLS.map(([k, n]) => `<label class="check"><input type="checkbox" data-col="${k}" ${(f.columns || []).includes(k) ? 'checked' : ''} ${lock || k === 'desc' || k === 'net' ? 'disabled' : ''}> <span>${n}</span></label>`).join('')}</div><div class="hint">Description and net amount are always printed.</div></div>
+          ${field({ id: 'pTaxL', label: 'Tax name', value: f.taxLabel || 'VAT', max: 12, disabled: !!lock })}
+          ${field({ id: 'pTax', label: 'Tax rate (%)', type: 'number', value: f.taxRate || 0, disabled: !!lock, hint: 'Use 0 where no tax applies.' })}
+          ${field({ id: 'pTaxNo', label: 'Tax registration number', value: f.taxNo || '', max: 30, disabled: !!lock })}
+          ${field({ id: 'pCur', label: 'Currency', type: 'select', placeholder: false, seg: false, value: f.currency || 'KWD', options: [['KWD', 'KWD'], ['SAR', 'SAR'], ['AED', 'AED'], ['QAR', 'QAR'], ['BHD', 'BHD'], ['OMR', 'OMR'], ['USD', 'USD']], disabled: !!lock })}
+          ${field({ id: 'pDec', label: 'Decimals', type: 'select', placeholder: false, seg: false, value: String(f.decimals == null ? 3 : f.decimals), options: [['0', '0'], ['2', '2'], ['3', '3']], disabled: !!lock })}
+          <div class="field full"><div class="cols">${chk('pPayer', 'Payer details', f.showPayer !== false)}${chk('pShare', 'Insurance and patient share', f.showPatientShare)}${chk('pWords', 'Amount in words', f.amountWords)}${chk('pQr', 'QR code', f.showQr)}</div></div>
+          ${field({ id: 'pTerms', label: 'Terms and notes', type: 'textarea', value: f.terms || '', full: true, max: 500, disabled: !!lock })}` : ''}
+          <div class="section-t">Footer</div>
+          ${field({ id: 'pFoot', label: 'Footer text', value: f.footer || '', max: 160, full: true, disabled: !!lock })}
+          ${field({ id: 'pSign', label: 'Signature lines', value: (f.signatures || []).join(', '), max: 160, full: true, disabled: !!lock, hint: 'Separate with commas. For example: Prepared by, Approved by' })}
+          ${field({ id: 'pWm', label: 'Watermark', value: f.watermark || '', max: 20, full: true, disabled: !!lock, placeholder: 'For example: COPY' })}
+          <div class="field full"><div class="cols">${chk('pPage', 'Page numbers', f.pageNo)}${chk('pBy', 'Printed by and time', f.printedBy !== false)}</div></div>
+        </div>
+        <div style="min-width:0"><div class="paper-wrap" id="pfPv"></div></div></div>
+        ${isPl ? '' : footer('svPf')}
+      </div>` : '<div class="card hs-card muted">No formats yet.</div>'}
+    </div>`;
+    const fit = () => { const w = $('#pfPv'), pp = w && $('.paper', w); if (!pp) return; pp.style.zoom = ''; const avail = w.clientWidth - 32, need = pp.offsetWidth; pp.style.zoom = need > avail ? String(Math.max(0.45, avail / need)) : ''; };
+    window.onresize = fit;
+    const pv = () => { $('#pfPv').innerHTML = samplePaper(f); fit(); const np = $('#pNumPv'); if (np) np.innerHTML = `Next number: <b class="mono">${esc(fmtNo(f))}</b>`; };
+    if (f) pv();
+    $$('[data-pf]').forEach(b => b.addEventListener('click', () => { PFID = b.dataset.pf; drawFormats(); }));
+    if (f) $('#pfPrint').addEventListener('click', () => {
+      const w = window.open('', '_blank', 'width=900,height=800'); if (!w) { toast('Allow pop-ups to print.', 'err'); return; }
+      const land = f.orient === 'landscape' && f.paper !== '80mm';
+      const area = document.createElement('div'); area.innerHTML = samplePaper(f); area.querySelectorAll('img').forEach(i => i.setAttribute('src', i.src));
+      const paperCss = $$('style').map(s => s.textContent).join('\n').split('\n').filter(l => /\.paper/.test(l)).join('\n');
+      w.document.write(`<html><head><title>${esc(f.name)}</title><style>body{margin:0;font-family:Manrope,Arial,sans-serif}${paperCss}.paper{box-shadow:none;margin:0;width:auto!important;min-height:0!important}@page{size:${f.paper === '80mm' ? '80mm auto' : (f.paper || 'A4') + (land ? ' landscape' : '')};margin:${f.paper === '80mm' ? '4mm' : '12mm'}}</style></head><body>${area.innerHTML}</body></html>`);
+      w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 300);
+    });
+    if (canEdit) $('#pfNew') && $('#pfNew').addEventListener('click', () => {
+      drawer({ title: 'New print format', narrow: true, body: `<div class="form-grid c2">${field({ id: 'nfType', label: 'Type', type: 'select', req: true, placeholder: false, seg: false, value: 'invoice', options: Object.entries(PF_TYPES).map(([k, v]) => [k, v[0]]), full: true })}${field({ id: 'nfName', label: 'Name', req: true, max: 60, full: true, placeholder: 'For example: Insurance invoice' })}<div class="full hint">It starts as a copy of the default format of that type. Change it, then save.</div></div>`,
+        foot: `<span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="nfOk">Create</button>`,
+        onMount: (el, close) => $('#nfOk', el).addEventListener('click', () => {
+          const t = $('#nfType', el).value, nm = $('#nfName', el).value.trim();
+          if (!showErrors(el, nm ? {} : { nfName: 'Enter a name.' })) return;
+          const base = list.find(x => x.type === t && x.isDefault) || list.find(x => x.type === t) || (SEED.printFormats || []).find(x => x.type === t) || { paper: 'A4' };
+          const n = Object.assign(clone(base), { id: uid('pf'), name: nm, isDefault: !list.some(x => x.type === t), status: 'Active' });
+          list.push(n); PFID = n.id; close(); setDirty(); drawFormats(); setDirty();
+        }) });
+    });
+    if (!f || isPl || !canEdit) return;
+    const set = (k, v) => { f[k] = v; setDirty(); pv(); };
+    const bind = (id, k, fn) => { const i = $('#' + id); if (!i) return; i.addEventListener(i.type === 'checkbox' || i.tagName === 'SELECT' ? 'change' : 'input', () => set(k, fn ? fn(i) : (i.type === 'checkbox' ? i.checked : i.value))); };
+    bind('pName', 'name', i => i.value.trim()); bind('pTitle', 'title'); bind('pPaper', 'paper'); bind('pOrient', 'orient'); bind('pSize', 'fontSize', i => Number(i.value));
+    bind('pLogo', 'showLogo'); bind('pAddr', 'showAddress'); bind('pCont', 'showContact'); bind('pReg', 'showReg'); bind('pBi', 'bilingual'); bind('pLogoPos', 'logoPos'); bind('pHead', 'header');
+    bind('pNum', 'number', i => i.value.trim()); bind('pNext', 'nextNo', i => Math.max(1, parseInt(i.value, 10) || 1)); bind('pTaxL', 'taxLabel'); bind('pTax', 'taxRate', i => Math.max(0, Number(i.value) || 0)); bind('pTaxNo', 'taxNo');
+    bind('pCur', 'currency'); bind('pDec', 'decimals', i => Number(i.value)); bind('pPayer', 'showPayer'); bind('pShare', 'showPatientShare'); bind('pWords', 'amountWords'); bind('pQr', 'showQr'); bind('pTerms', 'terms');
+    bind('pFoot', 'footer'); bind('pSign', 'signatures', i => i.value.split(',').map(x => x.trim()).filter(Boolean)); bind('pWm', 'watermark'); bind('pPage', 'pageNo'); bind('pBy', 'printedBy');
+    $('#pPaper').addEventListener('change', () => { $('#pOrient').disabled = f.paper === '80mm'; });
+    const cp = $('#pColorP'), ct = $('#pColor');
+    cp.addEventListener('input', () => { ct.value = cp.value.toUpperCase(); set('color', cp.value); });
+    ct.addEventListener('input', () => { const v = ct.value.trim(); if (!v) set('color', ''); else if (/^#[0-9a-f]{6}$/i.test(v)) { cp.value = v; set('color', v); } });
+    $$('[data-col]').forEach(c => c.addEventListener('change', () => { const cols = COLS.map(x => x[0]).filter(k => k === 'desc' || k === 'net' || ($(`[data-col="${k}"]`) || {}).checked); set('columns', cols); }));
+    $$('[data-tok]').forEach(t => t.addEventListener('click', () => { const i = $('#pNum'); const p = i.selectionStart == null ? i.value.length : i.selectionStart; i.value = i.value.slice(0, p) + t.dataset.tok + i.value.slice(i.selectionEnd || p); i.dispatchEvent(new Event('input')); i.focus(); }));
+    const def = $('#pfDef'); if (def) def.addEventListener('click', () => { list.filter(x => x.type === f.type).forEach(x => { x.isDefault = x.id === f.id; }); setDirty(); drawFormats(); setDirty(); });
+    $('#pfDup').addEventListener('click', () => { const n = Object.assign(clone(f), { id: uid('pf'), name: f.name + ' (copy)', isDefault: false }); list.push(n); PFID = n.id; setDirty(); drawFormats(); setDirty(); });
+    const st = $('#pfSt'); if (st) st.addEventListener('click', () => { f.status = f.status === 'Active' ? 'Inactive' : 'Active'; setDirty(); drawFormats(); setDirty(); });
+    const del = $('#pfDel'); if (del) del.addEventListener('click', () => confirm({ title: `Delete ${f.name}?`, body: 'The format is removed. Documents already printed are not changed.', confirm: 'Delete format', onConfirm: () => { list.splice(list.indexOf(f), 1); PFID = null; setDirty(); drawFormats(); setDirty(); } }));
+    bindFoot(() => {
+      const bad = list.find(x => !String(x.name || '').trim()); if (bad) { toast('Every format needs a name.', 'err'); return; }
+      const badNo = list.find(x => BILL.includes(x.type) && x.number && !/\{#+\}/.test(x.number));
+      if (badNo) { PFID = badNo.id; drawFormats(); showErrors($('#hsBody'), { pNum: 'The number format needs a running number, for example {#####}.' }); return; }
+      const before = (stored() || {}).formats || SEED.printFormats || [];
+      const ch = list.filter(x => JSON.stringify(before.find(b => b.id === x.id) || null) !== JSON.stringify(x)).map(x => [x.name, before.some(b => b.id === x.id) ? 'Changed' : '', before.some(b => b.id === x.id) ? 'Saved' : 'Created'])
+        .concat(before.filter(b => !list.some(x => x.id === b.id)).map(b => [b.name, 'Format', 'Deleted']));
+      commit(w => ({ formats: clone(w.formats) }), { area: 'Print formats', list: ch, toast: 'Print formats saved. New prints use them.' }, () => drawFormats());
+    });
+  }
+
+  /* ================= Plugins ================= */
+  function drawPlugins() {
+    const P = W.plugins = W.plugins || [];
+    const cat = SEED.pluginCatalog || [];
+    const entry = (p) => cat.find(c => c.id === p.id) || p.manifest || { id: p.id, name: p.id };
+    const inst = P.map(p => Object.assign({}, entry(p), { inst: p }));
+    const avail = cat.filter(c => !P.some(p => p.id === c.id));
+    const card = (x, installed) => { const p = x.inst; return `<div class="plg ${installed && !p.enabled ? 'off' : ''}" data-pid="${esc(x.id)}">
+      <div class="plg-top"><span class="ti">${icon(x.icon || 'puzzle')}</span>${x.verified ? `<span class="badge b-ok nodot" title="Checked and signed">${icon('badge-check')} Verified</span>` : `<span class="badge b-warn nodot" title="Not checked by the publisher of the system">${icon('triangle-alert')} Not verified</span>`}</div>
+      <div class="plg-t"><b>${esc(x.name)}</b><small>${esc(x.publisher || 'Unknown publisher')} · v${esc((installed ? p.version : x.version) || '')} · ${esc(x.category || 'Other')}</small></div>
+      <p>${esc(x.desc || '')}</p>
+      <div class="pts">${(x.points || []).map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      <div class="acts">${installed
+        ? `${badge(p.enabled ? 'Active' : 'Inactive', p.enabled ? 'Enabled' : 'Disabled')}<span class="grow"></span>${(x.config || []).length ? `<button class="btn sm" data-cfg>${icon('settings-2')} Settings</button>` : ''}${canEdit ? `<button class="btn sm" data-tog>${icon(p.enabled ? 'circle-pause' : 'circle-play')} ${p.enabled ? 'Disable' : 'Enable'}</button><button class="icon-btn" data-rm title="Remove" aria-label="Remove ${esc(x.name)}">${icon('trash-2')}</button>` : ''}`
+        : `<span class="grow"></span><button class="btn sm" data-info>${icon('info')} Details</button>${canEdit ? `<button class="btn sm primary" data-inst>${icon('download')} Install</button>` : ''}`}</div></div>`; };
+    $('#hsBody').innerHTML = `<div class="card hs-card plg-intro">
+        <span class="plg-ii">${icon('puzzle')}</span>
+        <div class="grow"><b>Add features without changing the core</b><small><span>A plugin can add fields, print formats, reports, buttons and messages.</span> <span>Turning it off or removing it never changes the core screens or their data, and system updates keep working.</span></small></div>
+        <div class="plg-ia">${canEdit ? `<label class="btn primary">${icon('upload')} Upload plugin package<input type="file" id="plgFile" accept=".json,.zip,application/json,application/zip" hidden></label>` : ''}<button class="btn" id="plgDev">${icon('code')} For developers</button></div></div>
+      <h3 class="plg-hd">Installed <span class="count">${inst.length}</span></h3>
+      ${inst.length ? `<div class="plg-grid">${inst.map(x => card(x, true)).join('')}</div>` : `<div class="card hs-card plg-empty">${icon('puzzle')}<div><b>No plugins installed</b><small>The standard system is used. Install one from the list below or upload your own.</small></div></div>`}
+      <h3 class="plg-hd" style="margin-top:24px">Available <span class="count">${avail.length}</span></h3>
+      ${avail.length ? `<div class="plg-grid">${avail.map(x => card(x, false)).join('')}</div>` : '<div class="muted">Every available plugin is installed.</div>'}`;
+    const find = (el) => { const id = el.closest('[data-pid]').dataset.pid; return { id, cat: cat.find(c => c.id === id) || (P.find(p => p.id === id) || {}).manifest, p: P.find(p => p.id === id) }; };
+    const save1 = (area, list, msg, reload) => commit(w => ({ plugins: clone(w.plugins) }), { area: 'Plugins', list, toast: msg }, () => reload ? location.reload() : drawPlugins());
+    const details = (x, install) => drawer({ title: x.name, sub: `${esc(x.publisher || 'Unknown publisher')} · version ${esc(x.version || '')}`,
+      body: `<p style="margin-top:0">${esc(x.desc || '')}</p>
+        ${x.verified ? '' : `<div class="callout warn" style="margin-bottom:12px">${icon('triangle-alert')}<span>This plugin is not verified. Install it only if you trust the publisher. It runs with only the permissions listed below.</span></div>`}
+        <div class="section-t" style="display:flex">What it adds</div><ul class="perm-list">${(x.points || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        <div class="section-t" style="display:flex;margin-top:14px">What it may use</div><ul class="perm-list">${(x.perms || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        ${install ? `<label class="check" style="margin-top:16px;align-items:flex-start"><input type="checkbox" id="plgOk"> <span>I approve these permissions for ${esc(coName())}. The plugin is installed switched off; I enable it after setting it up.</span></label>` : ''}`,
+      foot: `<span class="grow"></span><button class="btn" data-close>Close</button>${install ? `<button class="btn primary" id="plgGo" disabled>${icon('download')} Install</button>` : ''}`,
+      onMount: (el, close) => { if (!install) return; const ok = $('#plgOk', el), go = $('#plgGo', el); ok.addEventListener('change', () => { go.disabled = !ok.checked; });
+        go.addEventListener('click', () => { P.push({ id: x.id, version: x.version, enabled: false, config: Object.fromEntries((x.config || []).map(c => [c[0], c[3] || ''])), installedAt: nowStamp(), installedBy: me().displayName, manifest: cat.some(c => c.id === x.id) ? undefined : x });
+          close(); save1('Plugins', [['Plugin ' + x.name, '', 'Installed (disabled)']], `${x.name} installed. Check its settings, then enable it.`); }); } });
+    $$('[data-info]').forEach(b => b.addEventListener('click', () => details(find(b).cat, false)));
+    $$('[data-inst]').forEach(b => b.addEventListener('click', () => details(find(b).cat, true)));
+    $$('[data-cfg]').forEach(b => b.addEventListener('click', () => {
+      const { cat: x, p } = find(b);
+      drawer({ title: x.name + ' settings', narrow: true, body: `<div class="form-grid">${(x.config || []).map(([k, lab, type, def, opts]) => field({ id: 'pc_' + k, label: esc(lab), full: true, type: type === 'select' ? 'select' : type, placeholder: false, seg: false, value: (p.config || {})[k] != null ? p.config[k] : def, options: (opts || []).map(o => [o, o]), disabled: !canEdit })).join('')}</div>`,
+        foot: `<span class="grow"></span><button class="btn" data-close>Close</button>${canEdit ? '<button class="btn primary" id="pcSv">Save settings</button>' : ''}`,
+        onMount: (el, close) => { const sv = $('#pcSv', el); if (sv) sv.addEventListener('click', () => { p.config = Object.fromEntries((x.config || []).map(([k]) => [k, $('#pc_' + k, el).value.trim()])); close(); save1('Plugins', [['Plugin ' + x.name, '', 'Settings changed']], 'Plugin settings saved'); }); } });
+    }));
+    $$('[data-tog]').forEach(b => b.addEventListener('click', () => {
+      const { cat: x, p } = find(b);
+      const go = () => { p.enabled = !p.enabled; save1('Plugins', [['Plugin ' + x.name, p.enabled ? 'Disabled' : 'Enabled', p.enabled ? 'Enabled' : 'Disabled']], `${x.name} ${p.enabled ? 'enabled' : 'disabled'}`, true); };
+      if (p.enabled) confirm({ title: `Disable ${x.name}?`, tone: 'primary', icon: 'circle-pause', body: 'What it adds leaves the screens. Its data is kept and comes back when you enable it again.', confirm: 'Disable', onConfirm: go });
+      else go();
+    }));
+    $$('[data-rm]').forEach(b => b.addEventListener('click', () => {
+      const { cat: x, p } = find(b);
+      confirm({ title: `Remove ${x.name}?`, body: 'The plugin is uninstalled for this hospital. Values it stored on records stay on the records. Core screens and data are not changed.', confirm: 'Remove plugin',
+        onConfirm: () => { P.splice(P.indexOf(p), 1); save1('Plugins', [['Plugin ' + x.name, 'Installed', 'Removed']], `${x.name} removed`, true); } });
+    }));
+    const fl = $('#plgFile'); if (fl) fl.addEventListener('change', () => {
+      const f = fl.files[0]; fl.value = ''; if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { toast('The package is larger than 5 MB.', 'err'); return; }
+      if (/\.zip$/i.test(f.name)) { toast('Upload the plugin manifest (manifest.json) from the package. The package itself is checked by the system publisher before it can run.', 'err'); return; }
+      const rd = new FileReader();
+      rd.onload = () => {
+        let m; try { m = JSON.parse(rd.result); } catch (e) { toast('This is not a valid plugin manifest (JSON).', 'err'); return; }
+        const miss = ['id', 'name', 'version'].filter(k => !m[k]);
+        if (miss.length) { toast('The manifest is missing: ' + miss.join(', ') + '.', 'err'); return; }
+        if (!/^[a-z0-9_.-]{3,40}$/i.test(m.id)) { toast('The plugin id may use letters, digits, dot, - and _ only.', 'err'); return; }
+        if (P.some(p => p.id === m.id) || cat.some(c => c.id === m.id)) { toast('A plugin with this id is already installed or available.', 'err'); return; }
+        const x = { id: m.id, name: String(m.name).slice(0, 60), publisher: String(m.publisher || 'Your organization').slice(0, 60), version: String(m.version).slice(0, 20), icon: 'puzzle', category: String(m.category || 'Custom').slice(0, 30), verified: false,
+          desc: String(m.description || '').slice(0, 300), points: (m.extends || m.points || []).map(String).slice(0, 12), perms: (m.permissions || m.perms || []).map(String).slice(0, 12),
+          config: Array.isArray(m.settings) ? m.settings.slice(0, 12).map(s => [String(s.key), String(s.label || s.key), ['text', 'number', 'select'].includes(s.type) ? s.type : 'text', String(s.default || ''), (s.options || []).map(String)]) : [],
+          fields: m.fields && typeof m.fields === 'object' ? m.fields : undefined };
+        details(x, true);
+      };
+      rd.readAsText(f);
+    });
+    $('#plgDev').addEventListener('click', () => drawer({ title: 'Building a plugin', sub: 'Extension points and the manifest', wide: true,
+      body: `<p style="margin-top:0">A plugin is a package with a <code>manifest.json</code>. It extends the system only through these points, and only with the permissions the hospital approves. It never changes core screens, tables or code, so system updates keep working.</p>
+        <table class="hs-tbl"><thead><tr><th>Extension point</th><th>What it does</th></tr></thead><tbody>${(SEED.pluginPoints || []).map(([a, b]) => `<tr><td class="std">${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+        <div class="section-t" style="display:flex;margin-top:16px">Example manifest.json</div>
+        <pre class="mf" translate="no">${esc(JSON.stringify({ id: 'acme.blood_bank_label', name: 'Blood bank labels', version: '1.0.0', publisher: 'Acme Health IT', category: 'Laboratory', description: 'Prints blood bag labels with the hospital barcode format.', extends: ['Print format: blood bag label', 'Patient registration: adds 1 field'], permissions: ['Read patient name and MRN', 'Read blood group'], settings: [{ key: 'barcode', label: 'Barcode type', type: 'select', options: ['Code 128', 'QR'], default: 'Code 128' }], fields: { patient: [{ key: 'x_donor', label: 'Registered blood donor', type: 'yesno' }] } }, null, 2))}</pre>
+        <div class="callout info" style="margin-top:12px">${icon('shield-check')}<span>Plugins from other publishers show as "Not verified" until checked. Every install, change and removal is recorded in the Audit Log.</span></div>`,
+      foot: `<span class="grow"></span><button class="btn" data-close>Close</button>` }));
+  }
+
+  /* ================= Language (system) ================= */
+  function drawLang() {
+    const S = db.appSettings = db.appSettings || {}; const LG = clone(S.language || { default: 'en', arabic: true, overrides: {} });
+    const ov = Object.entries(LG.overrides || {});
+    $('#hsBody').innerHTML = `<div class="card hs-card">
+      <h3>${icon('languages')} Language</h3><p class="sub">System-wide: applies to every hospital on this system. Each person can still switch between English and Arabic.</p>
+      <div class="form-grid">
+        ${field({ id: 'lgDef', label: 'Language a new browser opens in', type: 'select', placeholder: false, value: LG.default || 'en', options: [['en', 'English'], ['ar', 'Arabic']], disabled: !canEdit })}
+        ${field({ id: 'lgAr', label: 'Arabic switch', type: 'select', placeholder: false, value: LG.arabic === false ? '0' : '1', options: [['1', 'Shown'], ['0', 'Hidden (English only)']], disabled: !canEdit })}
+      </div>
+      <div class="section-t" style="display:flex;margin-top:16px">Arabic wording</div><p class="hs-sub" style="margin-top:6px">Replace the standard Arabic text of a phrase. For a hospital's own names, use Labels.</p>
+      <table class="hs-tbl"><thead><tr><th>English text</th><th>Arabic text</th><th></th></tr></thead><tbody id="ovRows">
+        ${ov.map(([k, v]) => `<tr data-k="${esc(k)}"><td class="std" translate="no">${esc(k)}</td><td><input class="input" dir="rtl" value="${esc(v)}" ${ro} aria-label="Arabic for ${esc(k)}"></td><td class="actions">${canEdit ? `<div class="row-acts"><button class="icon-btn" data-del aria-label="Remove" title="Remove">${icon('trash-2')}</button></div>` : ''}</td></tr>`).join('')}
+      </tbody></table>
+      ${canEdit ? `<div class="form-grid c3" style="align-items:end;margin-top:10px"><div class="field"><label for="ovK">English text</label><input class="input" id="ovK" maxlength="120"><div class="err hidden" data-err="ovK"></div></div><div class="field"><label for="ovV">Arabic text</label><input class="input" id="ovV" dir="rtl" maxlength="120"><div class="err hidden" data-err="ovV"></div></div><div class="field"><button class="btn" id="ovAdd">${icon('plus')} Add</button></div></div>` : ''}
+      ${footer('svLang')}</div>`;
+    if (!canEdit) return;
+    $('#hsBody').addEventListener('input', () => setDirty()); $('#hsBody').addEventListener('change', () => setDirty());
+    $$('#ovRows [data-del]').forEach(b => b.addEventListener('click', () => { b.closest('tr').remove(); setDirty(); }));
+    $('#ovAdd').addEventListener('click', () => {
+      const k = $('#ovK').value.trim(), v = $('#ovV').value.trim(), errs = {};
+      if (!k) errs.ovK = 'Enter the English text.'; else if ($$('#ovRows tr').some(r => r.dataset.k === k)) errs.ovK = 'Already in the list.';
+      if (!v) errs.ovV = 'Enter the Arabic text.';
+      if (!showErrors($('#hsBody'), errs)) return;
+      $('#ovRows').insertAdjacentHTML('beforeend', `<tr data-k="${esc(k)}"><td class="std" translate="no">${esc(k)}</td><td><input class="input" dir="rtl" value="${esc(v)}"></td><td class="actions"><div class="row-acts"><button class="icon-btn" data-del aria-label="Remove" title="Remove">${icon('trash-2')}</button></div></td></tr>`);
+      $('#ovRows tr:last-child [data-del]').addEventListener('click', e => { e.currentTarget.closest('tr').remove(); setDirty(); });
+      $('#ovK').value = ''; $('#ovV').value = ''; setDirty();
+    });
+    bindFoot(() => {
+      const n = { default: $('#lgDef').value, arabic: $('#lgAr').value === '1', overrides: Object.fromEntries($$('#ovRows tr').map(r => [r.dataset.k, $('input', r).value.trim()]).filter(x => x[1])), updatedBy: me().displayName, updatedAt: nowStamp() };
+      S.language = n; save(); setDirty(false);
+      audit('Language settings changed', 'App settings', { id: 'language', label: 'Language' }, [['Default language', LG.default, n.default], ['Arabic switch', LG.arabic === false ? 'Hidden' : 'Shown', n.arabic ? 'Shown' : 'Hidden']]);
+      toast('Language settings saved'); setTimeout(() => location.reload(), 600);
+    });
+  }
+
+  /* ================= Maintenance (system) ================= */
+  function drawMaint() {
+    const S = db.appSettings = db.appSettings || {}; const M = clone(S.maintenance || { on: false, scope: ['web'], from: '', to: '', msgEn: '', msgAr: '', exemptRoles: [] });
+    const chans = (S.channels || [{ id: 'web', name: 'Staff web portal' }]).filter(c => ['web', 'android', 'ios'].includes(c.id));
+    const roles = db.roles.filter(r => r.status === 'Active' && (r.privileged || r.protected || /admin/i.test(r.name))).slice(0, 12);
+    const st = UI.maintState('web').status;
+    $('#hsBody').innerHTML = `<div class="card hs-card">
+      <h3>${icon('construction')} Maintenance mode</h3><p class="sub">System-wide. While it is on, staff see a maintenance screen instead of the system. Roles you mark as exempt keep working. ${st === 'active' ? '<b>It is on now.</b>' : st === 'scheduled' ? '<b>It is planned.</b>' : ''}</p>
+      <div class="form-grid">
+        ${field({ id: 'mOn', label: 'Maintenance mode', type: 'select', placeholder: false, value: M.on ? '1' : '0', options: [['0', 'Off'], ['1', 'On']], disabled: !canEdit })}
+        <div class="field"><label>Applies to</label><div class="cols">${chans.map(c => `<label class="check"><input type="checkbox" data-ch="${c.id}" ${(M.scope || []).includes(c.id) ? 'checked' : ''} ${ro}> <span>${esc(c.name)}</span></label>`).join('')}</div></div>
+        ${field({ id: 'mFrom', label: 'From', type: 'datetime-local', value: M.from || '', disabled: !canEdit, hint: 'Leave empty to start now.' })}
+        ${field({ id: 'mTo', label: 'Until', type: 'datetime-local', value: M.to || '', disabled: !canEdit, hint: 'Shown to staff as the expected end.' })}
+        ${field({ id: 'mEn', label: 'Message (English)', type: 'textarea', value: M.msgEn || '', full: true, max: 300, disabled: !canEdit })}
+        ${field({ id: 'mAr', label: 'Message (Arabic)', type: 'textarea', value: M.msgAr || '', full: true, max: 300, disabled: !canEdit, attrs: 'dir="rtl"' })}
+        <div class="field full"><label>Roles that keep working</label><div class="cols">${roles.map(r => `<label class="check"><input type="checkbox" data-ex="${r.id}" ${(M.exemptRoles || []).includes(r.id) ? 'checked' : ''} ${ro}> <span>${esc(r.name)}</span></label>`).join('')}</div></div>
+      </div>${footer('svMaint')}</div>`;
+    if (!canEdit) return;
+    $('#hsBody').addEventListener('input', () => setDirty()); $('#hsBody').addEventListener('change', () => setDirty());
+    bindFoot(() => {
+      const n = { on: $('#mOn').value === '1', scope: $$('[data-ch]').filter(c => c.checked).map(c => c.dataset.ch), from: $('#mFrom').value, to: $('#mTo').value, msgEn: $('#mEn').value.trim(), msgAr: $('#mAr').value.trim(), exemptRoles: $$('[data-ex]').filter(c => c.checked).map(c => c.dataset.ex), updatedBy: me().displayName, updatedAt: nowStamp() };
+      const errs = {};
+      if (n.on && !n.scope.length) errs.mOn = 'Choose where maintenance applies.';
+      if (n.from && n.to && n.to <= n.from) errs.mTo = 'The end must be after the start.';
+      if (n.on && !n.msgEn) errs.mEn = 'Enter the message staff will see.';
+      if (!showErrors($('#hsBody'), errs)) return;
+      const go = () => { S.maintenance = n; save(); setDirty(false); audit(n.on ? 'Maintenance mode turned on' : 'Maintenance settings changed', 'App settings', { id: 'maintenance', label: 'Maintenance' }, [['Maintenance', M.on ? 'On' : 'Off', n.on ? 'On' : 'Off'], ['Until', M.to || '', n.to || '']]); toast('Maintenance settings saved'); drawMaint(); };
+      if (n.on && !M.on) confirm({ title: 'Turn maintenance mode on?', body: 'Staff without an exempt role are taken to the maintenance screen when it starts.', confirm: 'Turn on', onConfirm: go }); else go();
+    });
+  }
+
+  load(); draw();
+}
+</script>
+</body>
+</html>

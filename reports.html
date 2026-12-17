@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script>
+<style>
+.rc-scope { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12.5px; color: var(--sub); }
+.rc-scope .ico { width: 15px; height: 15px; color: var(--theme-accent); flex: none; }
+.rc-scope b { color: var(--ink); }
+.rc-wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: start; }
+.rc-nav { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 2px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.rc-nav h4 { margin: 6px 10px 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.rc-nav button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--sub); text-align: start; cursor: pointer; }
+.rc-nav button .ico { width: 17px; height: 17px; flex: none; }
+.rc-nav button span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-nav button i { font-style: normal; font-size: 11.5px; font-weight: 700; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--hover); color: var(--sub); }
+.rc-nav button:hover { background: var(--hover); color: var(--ink); }
+.rc-nav button.on { background: color-mix(in srgb, var(--theme-soft) 16%, var(--card)); color: var(--ink); }
+.rc-nav button.on .ico { color: var(--theme-accent); }
+.rc-nav button.on i { background: var(--primary); color: #fff; }
+.rc-main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.rc-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rc-top .search { flex: 1 1 280px; max-width: 460px; }
+.rc-recent { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; overflow: hidden; font-size: 12px; color: var(--mute); }
+.rc-recent > span { flex: none; white-space: nowrap; }
+.rc-recent a { flex: 0 1 auto; min-width: 0; max-width: 240px; }
+.rc-recent a b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rc-recent a { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 12.5px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.rc-recent a:hover { border-color: var(--theme-accent); }
+.rc-recent a .ico { width: 14px; height: 14px; color: var(--theme-accent); }
+.rc-sec { border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+.rc-sec > header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--hover); border-bottom: 1px solid var(--line); }
+.rc-sec > header .ico { width: 16px; height: 16px; color: var(--theme-accent); }
+.rc-sec > header h3 { margin: 0; font-size: 14px; font-weight: 800; }
+.rc-sec > header small { font-size: 12px; color: var(--sub); }
+.rc-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 170px auto; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; transition: background .12s; }
+.rc-row + .rc-row { border-top: 1px solid var(--line); }
+.rc-row:hover, .rc-row:focus-within { background: var(--hover); }
+.rc-row .tile { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: var(--primary); }
+.rc-row .tile .ico { width: 18px; height: 18px; }
+[data-theme="dark"] .rc-row .tile { color: #fff; }
+.rc-row h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.rc-row p { margin: 2px 0 0; font-size: 12.5px; color: var(--sub); line-height: 1.45; }
+.rc-when { font-size: 12px; color: var(--mute); line-height: 1.35; }
+.rc-when b { display: block; font-weight: 600; color: var(--sub); }
+.rc-acts { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.rc-acts .btn .ico { width: 14px; height: 14px; }
+@media (max-width: 1180px) { .rc-row { grid-template-columns: 40px minmax(0, 1fr) 150px auto; } }
+@media (max-width: 900px) {
+  .rc-wrap { grid-template-columns: minmax(0, 1fr); }
+  .rc-nav { position: static; flex-direction: row; overflow-x: auto; padding: 6px; scrollbar-width: none; }
+  .rc-nav h4 { display: none; }
+  .rc-nav button { width: auto; flex: none; }
+  .rc-nav button span { overflow: visible; }
+}
+@media (max-width: 640px) {
+  .rc-row { grid-template-columns: 40px minmax(0, 1fr); row-gap: 8px; }
+  .rc-when { grid-column: 2; }
+  .rc-row { position: relative; padding-inline-end: 36px; }
+  .rc-row::after { content: '›'; position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--mute); }
+  .rc-acts { grid-column: 2; justify-content: flex-start; }
+  .rc-acts .btn { display: none; }
+  .rc-acts:empty, .rc-acts:not(:has(.tag)) { display: none; }
+}
+</style>
+</head>
+<body>
+<script>
+/* Administration report catalogue (Section 12). Per-report view permission (12-G1), scope (REP-03), export permission (REP-02). */
+const { db, $, $$, icon, esc, page } = UI;
+if (page({ active: 'reports.html', opt: 'admin.reports.view', title: 'Administration Reports', crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Reports']],
+  subtitle: 'Open a report to filter, review and export it. Every view and export is recorded.', body: '' })) {
+  const SC = UI.scopeFor('admin.reports.view', 'view');
+  /* 12-G1: hide reports the user may not open when the catalogue has a per-report permission. */
+  const optOf = r => 'admin.reports.' + r.id.toLowerCase().replace('-', '');
+  /* AUD-06: RPT-07 is built from the audit log, so it also needs View Audit. */
+  const viewable = r => (!UI.optionById(optOf(r)) || UI.can(optOf(r), 'view')) && (r.id !== 'RPT-07' || UI.canViewAudit());
+  const canExpOf = r => UI.can('admin.reports.view', 'export') && (!UI.optionById(optOf(r)) || UI.can(optOf(r), 'export'));
+  const canExp = UI.can('admin.reports.view', 'export'), canPrt = UI.can('admin.reports.view', 'print');
+  const GROUPS = [
+    { k: 'org', name: 'Organization', ico: 'building-2', tile: 't-sky', ids: ['RPT-01', 'RPT-02'] },
+    { k: 'acc', name: 'Access and security', ico: 'shield', tile: 't-lilac', ids: ['RPT-03', 'RPT-04', 'RPT-05', 'RPT-15', 'RPT-06', 'RPT-07'] },
+    { k: 'usr', name: 'Users and lifecycle', ico: 'users', tile: 't-mint', ids: ['RPT-08', 'RPT-12', 'RPT-13', 'RPT-16'] },
+    { k: 'fin', name: 'Finance mapping', ico: 'wallet', tile: 't-peach', ids: ['RPT-14'] }];
+  const known = GROUPS.flatMap(g => g.ids), other = db.reports.filter(r => !known.includes(r.id)).map(r => r.id);
+  if (other.length) GROUPS.push({ k: 'oth', name: 'Other reports', ico: 'file-text', tile: 't-rose', ids: other });
+  const SHORT = window.REPORT_SUMMARY || {};
+  /* Last time the report was generated (opened, exported or printed) by anyone, from the audit log. */
+  const lastGen = r => db.audit.find(e => e.entity === 'Report' && e.recordId === r.id && /^Report (viewed|exported|printed)/.test(e.action));
+  const groups = GROUPS.map(g => Object.assign({}, g, { reps: g.ids.map(id => db.reports.find(r => r.id === id)).filter(Boolean).filter(viewable) })).filter(g => g.reps.length);
+  let fGroup = '', q = '';
+  const recent = groups.flatMap(g => g.reps).map(r => ({ r, ev: lastGen(r) })).filter(x => x.ev).sort((a, b) => Kit.byEvTime(a.ev, b.ev)).slice(0, 3);
+  $('#page').innerHTML = `<div class="rc-scope">${icon('shield')}<span>Rows and totals are limited to your scope: <b>${esc(SC.all ? 'All companies' : SC.label)}</b>. ${canExp && canPrt ? 'You may export to CSV and Excel, and print.' : canExp ? 'You may export to CSV and Excel.' : canPrt ? 'You may print reports. Your role cannot export them.' : 'Your role can view reports but not export them.'}</span></div>
+    <div class="rc-wrap"><nav class="rc-nav" id="rcNav" aria-label="Report groups"></nav>
+      <div class="rc-main"><div class="rc-top"><div class="search">${icon('search')}<input class="input" id="rcQ" placeholder="Search reports" aria-label="Search reports"></div>
+        ${recent.length ? `<div class="rc-recent"><span>Recently opened:</span>${recent.map(x => `<a href="report.html?id=${esc(x.r.id)}">${icon(x.r.icon)}<b>${esc(x.r.name)}</b></a>`).join('')}</div>` : ''}</div>
+        <div id="rcList" class="rc-main"></div></div></div>`;
+  const match = r => !q || (r.name + ' ' + r.purpose + ' ' + (SHORT[r.id] || '')).toLowerCase().includes(q.toLowerCase());
+  function nav() {
+    const all = groups.reduce((n, g) => n + g.reps.filter(match).length, 0);
+    $('#rcNav').innerHTML = `<h4>Report groups</h4><button type="button" class="${!fGroup ? 'on' : ''}" data-g="" aria-pressed="${!fGroup}">${icon('layout-grid')}<span>All reports</span><i>${all}</i></button>`
+      + groups.map(g => `<button type="button" class="${fGroup === g.k ? 'on' : ''}" data-g="${g.k}" aria-pressed="${fGroup === g.k}">${icon(g.ico)}<span>${esc(g.name)}</span><i>${g.reps.filter(match).length}</i></button>`).join('');
+    $$('[data-g]', $('#rcNav')).forEach(b => b.addEventListener('click', () => { fGroup = b.dataset.g; draw(); }));
+  }
+  function row(r, g) {
+    const ev = lastGen(r), exp = canExpOf(r);
+    return `<div class="rc-row" data-open="${r.id}" tabindex="0" role="link" aria-label="Open ${esc(r.name)}">
+      <span class="tile ${g.tile}">${icon(r.icon)}</span>
+      <div><h4>${esc(r.name)}</h4><p>${esc(SHORT[r.id] || r.purpose)}</p></div>
+      <span class="rc-when">${ev ? `<b>Last opened</b>${esc(Kit.evWhen(ev))}` : 'Not opened yet'}</span>
+      <span class="rc-acts">${exp ? '' : `<span class="tag" title="Your role cannot export this report">${icon('lock')} View only</span>`}<a class="btn sm" href="report.html?id=${esc(r.id)}">Open ${icon('arrow-right', 'flip-rtl')}</a></span></div>`;
+  }
+  function draw() {
+    nav();
+    const shown = groups.filter(g => !fGroup || g.k === fGroup).map(g => [g, g.reps.filter(match)]).filter(x => x[1].length);
+    $('#rcList').innerHTML = shown.length ? shown.map(([g, rs]) => `<section class="rc-sec"><header>${icon(g.ico)}<h3>${esc(g.name)}</h3><small>${rs.length} report${rs.length === 1 ? '' : 's'}</small></header>${rs.map(r => row(r, g)).join('')}</section>`).join('')
+      : `<div class="card"><div class="empty">${icon('search')}<b>No reports match</b><span>Try another word or show all groups.</span> <button class="link-btn" id="rcReset">Clear search and filters</button></div></div>`;
+    $$('[data-open]', $('#rcList')).forEach(c => {
+      c.addEventListener('click', e => { if (!e.target.closest('a')) location.href = 'report.html?id=' + c.dataset.open; });
+      c.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === c) location.href = 'report.html?id=' + c.dataset.open; });
+    });
+    const rs = $('#rcReset'); if (rs) rs.addEventListener('click', () => { q = ''; fGroup = ''; $('#rcQ').value = ''; draw(); });
+  }
+  let t; $('#rcQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { q = $('#rcQ').value.trim(); draw(); }, 120); });
+  draw();
+}
+</script>
+</body>
+</html>

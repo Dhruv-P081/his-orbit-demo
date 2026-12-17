@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script>
+<style>
+  .ws { display: grid; gap: 16px; }
+  .ws-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
+  .ws-tab { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--sub); font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; text-decoration: none; cursor: pointer; }
+  .ws-tab .ico { width: 15px; height: 15px; }
+  .ws-tab:hover { background: var(--hover); color: var(--ink); }
+  .ws-tab.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .ws-tab .n { min-width: 20px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--theme-soft) 22%, transparent); color: inherit; font-size: 11px; text-align: center; }
+  .ws-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  @media (max-width: 1100px) { .ws-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ws-kpis:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .ws-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .ws-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to left, transparent 0, #000 24px); mask-image: linear-gradient(to left, transparent 0, #000 24px); padding-inline-end: 20px; } .ws-tabs::-webkit-scrollbar { display: none; } .ws-tab { flex: none; } }
+  .ws-kpi { padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); cursor: pointer; text-align: start; font: inherit; }
+  div.ws-kpi { cursor: default; }
+  .ws-kpi:hover { border-color: var(--theme-soft); }
+  .ws-kpi.on { border-color: var(--theme-accent); box-shadow: inset 0 0 0 1px var(--theme-accent); }
+  .ws-kpi small { font-size: 12px; font-weight: 700; color: var(--sub); display: flex; align-items: flex-start; gap: 6px; min-height: 2.7em; line-height: 1.35; }
+  .ws-kpi small .ico { flex: none; margin-top: 1px; }
+  .ws-kpi small .ico { width: 15px; height: 15px; color: var(--primary-light); }
+  .ws-kpi b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .ws-kpi span.s { font-size: 12px; color: var(--sub); }
+  .ws-kpi.t-err b { color: var(--error); }
+  .ws-card { border-radius: 14px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+  .ws-card > h3 { margin: 0; padding: 14px 16px 10px; font-size: 14.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ws-card > h3 .ico { width: 17px; height: 17px; color: var(--theme-accent); }
+  .ws-card > h3 .grow { flex: 1; }
+  .ws-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 0 16px 12px; }
+  .ws-bar .grow { flex: 1; }
+  .ws-bar select.input, .ws-bar input.input, .ws-bar .cbx { width: auto; min-width: 170px; flex: 0 1 240px; max-width: 260px; }
+  table.tbl tr.ws-row, table.tbl tr[data-mid] { cursor: pointer; }
+  table.tbl tr.ws-row:hover td, table.tbl tr[data-mid]:hover td, table.tbl tr.kb-sel td { background: var(--hover); }
+  table.tbl tr.kb-sel td:first-child { box-shadow: inset 3px 0 0 var(--theme-accent); }
+  tr.ws-new td { animation: wsNew 2.4s ease-out; }
+  @keyframes wsNew { 0% { background: color-mix(in srgb, var(--theme-soft) 35%, transparent); } 100% { background: transparent; } }
+  .ws-empty { padding: 30px; text-align: center; color: var(--sub); display: grid; gap: 6px; justify-items: center; }
+  .ws-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .ws-grid { grid-template-columns: minmax(0, 1fr); } }
+  .ws-g { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); margin: 10px 16px 6px; }
+  .ws-link { display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--ink); text-decoration: none; border-top: 1px solid var(--line); }
+  .ws-link:hover { background: var(--hover); }
+  .ws-link .ico { width: 17px; height: 17px; color: var(--primary-light); flex: none; }
+  .ws-link b { flex: 1; font-weight: 600; }
+  .ws-feed { list-style: none; margin: 0; padding: 0 0 6px; max-height: 560px; overflow: auto; }
+  .ws-feed li { display: flex; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+  .ws-feed li > .ico { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--theme-accent); }
+  .ws-feed li.err > .ico { color: var(--error); } .ws-feed li.warn > .ico { color: var(--warning); }
+  .ws-feed li a { color: inherit; text-decoration: none; flex: 1; min-width: 0; }
+  .ws-feed li b { display: block; font-weight: 700; }
+  .ws-feed li .t { color: var(--sub); font-size: 12px; }
+  .ws-feed li.fresh { animation: wsNew 2.4s ease-out; }
+  /* bed board */
+  .beds { display: grid; gap: 18px; padding: 0 16px 16px; }
+  .bed-ward h4 { margin: 0 0 8px; font-size: 13.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .bed-ward h4 span { font-weight: 600; color: var(--sub); font-size: 12px; }
+  .bed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+  .bed { border-radius: 10px; padding: 9px 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: start; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 70px; min-width: 0; }
+  .bed b { font-size: 12.5px; display: flex; justify-content: space-between; gap: 4px; } .bed b small { font-weight: 600; color: var(--sub); font-size: 10.5px; }
+  .bed span { font-size: 11.5px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bed.Occupied { border-color: var(--primary-light); background: color-mix(in srgb, var(--primary-light) 9%, var(--card)); }
+  .bed.Vacant { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-soft) 16%, var(--card)); }
+  .bed.Cleaning { border-color: var(--warning); background: var(--warning-bg); }
+  .bed.Reserved { border-style: dashed; border-color: var(--theme-accent); }
+  .bed.Blocked { border-color: var(--line); background: repeating-linear-gradient(135deg, var(--soft) 0 6px, var(--card) 6px 12px); color: var(--sub); }
+  .bed.fresh { animation: wsNew 2.4s ease-out; }
+  .bed:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+  .bed-leg { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--sub); }
+  .bed-leg span { display: inline-flex; align-items: center; gap: 6px; }
+  .bed-leg i.bl { width: 16px; height: 12px; border-radius: 4px; display: inline-block; border: 1px solid var(--line); }
+  .bed-leg i.Occupied { border-color: var(--primary-light); background: color-mix(in srgb, var(--primary-light) 9%, var(--card)); }
+  .bed-leg i.Vacant { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-soft) 16%, var(--card)); }
+  .bed-leg i.Cleaning { border-color: var(--warning); background: var(--warning-bg); }
+  .bed-leg i.Reserved { border-style: dashed; border-color: var(--theme-accent); }
+  .bed-leg i.Blocked { background: repeating-linear-gradient(135deg, var(--soft) 0 3px, var(--card) 3px 6px); }
+  /* calendar */
+  .cal-wrap { overflow: auto; max-height: 68vh; border-top: 1px solid var(--line); }
+  table.slotcal { border-collapse: separate; border-spacing: 0; width: 100%; }
+  .slotcal th { position: sticky; top: 0; z-index: 2; background: var(--card); padding: 8px; font-size: 12.5px; text-align: start; border-bottom: 1px solid var(--line); border-inline-start: 1px solid var(--line); min-width: 150px; vertical-align: top; }
+  .slotcal th small { display: block; font-weight: 600; color: var(--sub); font-size: 11.5px; }
+  .slotcal th.today { color: var(--theme-accent); box-shadow: inset 0 -3px 0 var(--theme-accent); }
+  .slotcal td { border-bottom: 1px solid var(--line); border-inline-start: 1px solid var(--line); height: 38px; padding: 2px 4px; vertical-align: top; }
+  .slotcal td.t, .slotcal th.t { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--card); font: 600 11.5px/1.2 ui-monospace, monospace; color: var(--sub); min-width: 58px; width: 58px; border-inline-start: 0; }
+  .slotcal th.t { z-index: 3; }
+  .slotcal td.off { background: repeating-linear-gradient(135deg, var(--soft) 0 6px, transparent 6px 12px); }
+  .slotcal td.leave { background: color-mix(in srgb, var(--warning) 10%, var(--card)); font-size: 11px; color: var(--warning); }
+  .ap { display: block; width: 100%; text-align: start; border: 0; border-inline-start: 3px solid var(--primary-light); background: color-mix(in srgb, var(--primary-light) 11%, var(--card)); border-radius: 6px; padding: 3px 6px; font: inherit; font-size: 12px; line-height: 1.25; color: var(--ink); cursor: pointer; overflow: hidden; }
+  .ap b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ap span { color: var(--sub); font-size: 11px; white-space: nowrap; }
+  .ap.Confirmed { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 12%, var(--card)); }
+  .ap.Checked-in, .ap.With-doctor { border-color: var(--theme-soft); background: color-mix(in srgb, var(--theme-soft) 22%, var(--card)); }
+  .ap.Completed { border-color: var(--theme-accent); opacity: .72; }
+  .ap.No-show { border-color: var(--error); background: var(--error-bg); }
+  .ap.fresh { animation: wsNew 2.4s ease-out; }
+  .free { width: 100%; height: 100%; min-height: 32px; border: 1px dashed transparent; border-radius: 6px; background: none; color: transparent; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .free:hover, .free:focus-visible { border-color: var(--theme-soft); color: var(--theme-accent); background: color-mix(in srgb, var(--theme-soft) 10%, transparent); outline: none; }
+  .mon { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 0 16px 16px; }
+  .mon .dn { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--mute); padding: 4px 6px; }
+  .md { border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-height: 78px; padding: 6px 8px; text-align: start; font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .md.out { opacity: .45; } .md.today { border-color: var(--theme-accent); box-shadow: inset 0 0 0 1px var(--theme-accent); }
+  .md b { font-size: 13px; } .md span { font-size: 11.5px; color: var(--sub); }
+  .md .hbar { margin-top: auto; }
+  .seg-b { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); gap: 2px; }
+  .seg-b button { border: 0; background: none; padding: 5px 12px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--sub); cursor: pointer; }
+  .seg-b button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(15,27,45,.1); }
+  .sess { display: block; width: 100%; text-align: start; border: 1px solid color-mix(in srgb, var(--primary-light) 30%, transparent); background: color-mix(in srgb, var(--primary-light) 8%, var(--card)); border-radius: 7px; padding: 4px 7px; margin-bottom: 4px; font: inherit; font-size: 12px; color: var(--ink); cursor: pointer; }
+  .sess span { display: block; color: var(--sub); font-size: 11px; }
+  .sess.add { border-style: dashed; color: var(--sub); text-align: center; background: none; }
+  table.tmpl td, table.tmpl th { min-width: 120px; }
+  /* masters */
+  .rep-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .rep-row > .ico { width: 18px; height: 18px; color: var(--primary-light); }
+  .rep-row b { flex: 1; }
+  .hbar { height: 8px; border-radius: 6px; background: var(--soft); overflow: hidden; min-width: 60px; }
+  .hbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--theme-accent), var(--theme-soft)); border-radius: 6px; }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .tl li:last-child { border-bottom: 0; }
+  .tl li .mono { color: var(--sub); min-width: 110px; }
+  .ws-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ws-form .full { grid-column: 1 / -1; }
+  @media (max-width: 640px) { .ws-form { grid-template-columns: minmax(0, 1fr); } }
+  .daypick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .daypick label { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .daypick input:checked + span { color: var(--theme-accent); }
+  .used { font-size: 12.5px; color: var(--sub); margin-top: 12px; display: flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<!-- Module page: the module overview (figures, screens, live activity) and each screen of the module.
+     Work lists, masters, the bed board, the appointment calendar and calendar management are built from the
+     hospital's own masters (workspace.js) and the signed-in role's permissions. -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const { esc, icon, db, R } = UI;
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const q = new URLSearchParams(location.search);
+  const m = db.modules.find(x => x.id === q.get('m'));
+  const screens = m ? UI.navScreens(m) : [];
+  const all = screens.reduce((l, g) => l.concat(g.opts.map(o => Object.assign({ sub: g.sub }, o))), []);
+  const opt = m && q.get('s') ? all.find(o => o.id === q.get('s')) : null;
+  if (!m || !screens.length || (q.get('s') && !opt)) { location.replace(R('access-denied.html?from=' + encodeURIComponent(m ? m.name : 'Module'))); return; }
+  const title = opt ? opt.name : m.name;
+  document.title = title + ' · Tibbi Orbit';
+  const crumbs = [['Home', 'home.html'], [m.name, opt ? 'module.html?m=' + m.id : null]].concat(opt ? [[opt.name, null]] : []);
+  const s = UI.session(), perms = UI.permsFor(s.userId, s.ctx);
+  const has = (o, a) => (perms[o] || []).includes(a);
+  const C = opt ? WS.conf(opt.id, opt.icon) : null;
+  const K = C ? C.kind : 'overview';
+  const LIST = !['report', 'beds', 'calendar', 'sessions', 'masters'].includes(K);
+  const canNew = !!opt && ((LIST && !C.noNew && has(opt.id, 'add')) || (K === 'calendar' && has(opt.id, 'add')));
+  const canMove = !!opt && ['add', 'edit', 'verify', 'approve'].some(a => has(opt.id, a));
+  const canEdit = !!opt && ['add', 'edit', 'admin'].some(a => has(opt.id, a));
+  const canCancel = !!opt && has(opt.id, 'cancel');
+  const canPrint = !!opt && (has(opt.id, 'print') || has(opt.id, 'view'));
+  const kbd = k => `<kbd class="kb-hint">${k}</kbd>`;
+  const actions = !opt ? '' : LIST ? `${canPrint ? `<button class="btn" id="wsPrint" type="button">${icon('printer')} Print list</button>` : ''}${canNew ? `<button class="btn primary" id="wsNew" data-kb="new" type="button">${icon('plus')} New ${esc(C.noun)} ${kbd('F8')}</button>` : ''}`
+    : K === 'calendar' && canNew ? `<button class="btn primary" type="button" data-kb="new" data-cal="free">${icon('calendar-plus')} Book next free slot ${kbd('F8')}</button>`
+    : K === 'sessions' && canEdit ? `<button class="btn" type="button" data-newleave="1">${icon('plane')} New leave</button><button class="btn primary" type="button" data-kb="new" data-newsess="|">${icon('plus')} New session ${kbd('F8')}</button>`
+    : K === 'beds' ? `${has('reception.masters', 'view') ? `<a class="btn" href="${R('module.html?m=reception&s=reception.masters&tab=reception.beds')}">${icon('settings-2')} Wards and beds</a>` : ''}` : '';
+  if (!UI.page({ title, subtitle: esc(opt ? m.name + ' · ' + opt.sub.name : m.desc), crumbs, actions, wide: true, body: '<div id="ws" class="ws"></div>' })) return;
+  const host = $('#ws'), pageHead = $('.page-head');
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const href = o => R('module.html?m=' + m.id + '&s=' + o.id);
+  const count = o => WS.openCount(o.id, o.icon);
+  const live = ev => { if (window.Live) Live.mine(Object.assign({ mod: m.id, href: 'module.html?m=' + m.id + (opt ? '&s=' + opt.id : '') }, ev)); };
+  const tabs = () => `<nav class="ws-tabs" aria-label="${esc(m.name)} screens"><a class="ws-tab ${opt ? '' : 'on'}" href="${R('module.html?m=' + m.id)}">${icon('layout-dashboard')}Overview</a>
+    ${all.map(o => { const n = count(o); return `<a class="ws-tab ${opt && opt.id === o.id ? 'on' : ''}" href="${href(o)}">${icon(o.icon || 'circle')}${esc(o.name)}${n ? `<span class="n">${n}</span>` : ''}</a>`; }).join('')}</nav>`;
+  const feedHtml = list => list.length ? `<ul class="ws-feed">${list.map(f => `<li class="${f.tone || ''} ${Date.now() - f.ts < 4000 ? 'fresh' : ''}">${icon(f.icon || 'activity')}<a href="${f.href ? R(f.href) : '#'}"><b>${esc(f.title)}</b><span>${esc(f.text)}</span><div class="t">${esc(WS.ago(f.ts))}${f.by ? ' · ' + esc(f.by) : ''}</div></a></li>`).join('')}</ul>`
+    : `<div class="ws-empty">${icon('activity')}<div>Activity in ${esc(m.name)} appears here as it happens.</div></div>`;
+  const kv = pairs => `<div class="kv2">${pairs.filter(Boolean).map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div>`;
+  const sel = (id, list, cur, ph) => `<select class="input" id="${id}">${ph != null ? `<option value="">${esc(ph)}</option>` : ''}${list.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select>`;
+  const showErr = (el, key, msg) => { const e = $(`[data-err="${key}"]`, el), f = $('#' + key, el) || $(`[data-f="${key}"]`, el); if (e) { e.textContent = msg || ''; e.classList.toggle('hidden', !msg); } if (f) f.classList.toggle('bad', !!msg); return !msg; };
+  const ptOpts = list => list.map((p, i) => [i, `${p.name} · ${p.mrn}`]);
+
+  /* ================= module overview ================= */
+  function overview() {
+    const work = all.filter(o => !['report', 'masters', 'sessions'].includes(WS.conf(o.id, o.icon).kind));
+    const feed = window.Live ? Live.feed().filter(f => f.mod === m.id).slice(0, 16) : [];
+    host.innerHTML = `${tabs()}
+      <div class="ws-kpis">${work.slice(0, 6).map(o => { const c = WS.conf(o.id, o.icon), n = count(o) || 0, alert = c.kind === 'critical' || c.kind === 'stock';
+        return `<a class="ws-kpi ${alert && n ? 't-err' : ''}" href="${href(o)}"><small>${icon(o.icon || 'circle')}${esc(o.name)}</small><b>${n}</b><span class="s">${c.kind === 'beds' ? 'beds vacant now' : c.kind === 'calendar' ? 'appointments still to come today' : c.kind === 'stock' ? 'items need action' : c.kind === 'critical' ? 'awaiting acknowledgement' : 'waiting for action'}</span></a>`; }).join('')}</div>
+      <div class="ws-grid"><div class="ws-card"><h3>${icon('layout-grid')} Screens</h3>
+        ${screens.map(g => `<div class="ws-g">${esc(g.sub.name)}</div>${g.opts.map(o => { const n = count(o), k = WS.conf(o.id, o.icon).kind; return `<a class="ws-link" href="${href(o)}">${icon(o.icon || 'circle')}<b>${esc(o.name)}</b>${n != null ? `<span class="badge b-${n ? 'info' : 'neutral'}">${n} ${k === 'beds' ? 'vacant' : k === 'calendar' ? 'to come today' : 'to do'}</span>` : k === 'masters' ? `<span class="badge b-neutral">${WS.conf(o.id, o.icon).cats.length} lists</span>` : ''}${icon('chevron-right', 'flip-rtl')}</a>`; }).join('')}`).join('')}</div>
+        <div class="ws-card"><h3>${icon('activity')} Live activity<span class="grow"></span><span class="badge b-ok">Live</span></h3>${feedHtml(feed)}</div></div>`;
+  }
+
+  /* ================= work list ================= */
+  let filter = q.get('st') || '', term = '';
+  function list() {
+    const recs = WS.records(opt.id, opt.icon);
+    const statuses = C.kind === 'stock' ? ['In stock', 'Low stock', 'Near expiry', 'Reorder raised', 'Quarantined'] : C.flow.concat(C.cancel ? [C.cancel] : []);
+    const cnt = st => recs.filter(x => x.status === st).length;
+    const t = term.toLowerCase();
+    const rows = recs.filter(x => (!filter || x.status === filter) && (!t || JSON.stringify(x).toLowerCase().includes(t)));
+    host.innerHTML = `${tabs()}
+      <div class="ws-kpis"><button type="button" class="ws-kpi ${filter ? '' : 'on'}" data-st=""><small>${icon('list')}All</small><b>${recs.length}</b><span class="s">${C.kind === 'stock' ? 'items' : 'today'}</span></button>
+        ${statuses.filter(st => cnt(st) || C.flow.includes(st)).map(st => `<button type="button" class="ws-kpi ${filter === st ? 'on' : ''} ${WS.tone(C, st) === 'err' && cnt(st) ? 't-err' : ''}" data-st="${esc(st)}"><small><span class="badge b-${WS.tone(C, st)}">${esc(st)}</span></small><b>${cnt(st)}</b></button>`).join('')}</div>
+      <div class="ws-card"><h3>${icon(opt.icon || 'list')} ${esc(opt.name)}${filter ? ` <span class="badge b-info">${esc(filter)}</span>` : ''}<span class="grow"></span><input class="input" id="wsQ" type="search" placeholder="Search name, MRN or number  ( / )" value="${esc(term)}" aria-label="Search" style="max-width:300px"></h3>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>Number</th>${C.cols.map(c => `<th>${esc(c[1])}</th>`).join('')}<th>Status</th><th></th></tr></thead><tbody>
+        ${rows.map(x => { const a = WS.actOf(C, x), fresh = x.fresh && Date.now() - x.fresh < 4000;
+          return `<tr class="ws-row ${fresh ? 'ws-new' : ''}" data-id="${x.id}" tabindex="-1"><td class="mono"><b>${esc(x.no)}</b></td>${C.cols.map(c => `<td>${WS.cell(c[2], x[c[0]])}</td>`).join('')}
+            <td><span class="badge b-${WS.tone(C, x.status)}">${esc(x.status)}</span></td>
+            <td style="text-align:end;white-space:nowrap">${a && canMove ? `<button class="btn sm" type="button" data-adv="${x.id}">${esc(a)}</button>` : ''}</td></tr>`; }).join('')
+          || `<tr><td colspan="${C.cols.length + 3}"><div class="ws-empty">${icon('inbox')}<div>${term || filter ? 'Nothing matches this filter.' : 'Nothing here yet today.'}</div></div></td></tr>`}</tbody></table></div></div>`;
+    keepSearch();
+  }
+  function keepSearch() { const qi = $('#wsQ'); if (qi && term && document.activeElement !== qi && keepSearch.on) { qi.focus(); qi.setSelectionRange(term.length, term.length); } }
+
+  /* ================= masters ================= */
+  let mTab = q.get('tab') && C && C.cats && C.cats.includes(q.get('tab')) ? q.get('tab') : C && C.cats ? C.cats[0] : '', mInactive = false;
+  const OPTIONAL = ['floor', 'ext', 'room', 'phone', 'email', 'lic', 'container', 'loc', 'reason', 'grade', 'unit', 'low', 'high', 'critLow', 'critHigh'];
+  const fmtF = (f, v) => { const t = f[2]; if (v == null || v === '') return '<span class="mute">—</span>'; if (t === 'cat') return esc(WS.catName(f[3], v)); if (t === 'bool') return v ? 'Yes' : 'No'; if (t === 'money') return `<span class="mono">${WS.kwd(v)}</span>`; if (t === 'code' || t === 'time' || t === 'num') return `<span class="mono">${esc(v)}</span>`; if (t === 'date') return `<span class="mono">${esc(WS.fmtDay(new Date(v + 'T12:00:00')))}</span>`; return esc(v); };
+  function masters() {
+    const c = WS.CATS[mTab]; if (!c) { host.innerHTML = tabs() + '<div class="ws-empty">No master lists in this module.</div>'; return; }
+    const rows = WS.cat(mTab), t = term.toLowerCase();
+    const shown = rows.filter(r => (mInactive || r.active !== false) && (!t || JSON.stringify(r).toLowerCase().includes(t) || WS.catLabel(c, r).toLowerCase().includes(t)));
+    host.innerHTML = `${tabs()}
+      ${C.cats.length > 1 ? `<nav class="ws-tabs" aria-label="Master lists">${C.cats.map(id => { const x = WS.CATS[id]; return `<button type="button" class="ws-tab ${id === mTab ? 'on' : ''}" data-mtab="${id}">${icon(x.icon)}${esc(x.name)}<span class="n">${WS.catActive(id).length}</span></button>`; }).join('')}</nav>` : ''}
+      <div class="ws-card"><h3>${icon(c.icon)} ${esc(c.name)} <span class="small muted" style="font-weight:600">${WS.catActive(mTab).length} active${rows.length > WS.catActive(mTab).length ? ` · ${rows.length - WS.catActive(mTab).length} inactive` : ''}</span><span class="grow"></span>
+        <label class="check small"><input type="checkbox" id="mInactive"${mInactive ? ' checked' : ''}> <span>Show inactive</span></label>
+        <input class="input" id="wsQ" type="search" placeholder="Search  ( / )" value="${esc(term)}" aria-label="Search" style="max-width:240px">
+        ${canEdit && c.bulk ? `<button class="btn" type="button" data-bulk="1">${icon('copy-plus')} Add beds in bulk</button>` : ''}
+        ${canEdit ? `<button class="btn primary" type="button" data-kb="new" data-mnew="1">${icon('plus')} New ${esc(c.noun)} ${kbd('F8')}</button>` : ''}</h3>
+        <div class="table-wrap"><table class="tbl"><thead><tr>${c.f.map(f => `<th>${esc(f[1])}</th>`).join('')}<th>Status</th><th>Updated</th></tr></thead><tbody>
+        ${shown.map(r => `<tr data-mid="${r.id}" tabindex="-1">${c.f.map(f => `<td>${fmtF(f, r[f[0]])}</td>`).join('')}<td><span class="badge b-${r.active === false ? 'neutral' : 'ok'}">${r.active === false ? 'Inactive' : 'Active'}</span></td><td class="small muted">${esc(WS.ago(r.updatedAt))} · ${esc(r.updatedBy || '')}</td></tr>`).join('')
+          || `<tr><td colspan="${c.f.length + 2}"><div class="ws-empty">${icon('inbox')}<div>${t ? 'Nothing matches this search.' : 'No entries yet.'}</div></div></td></tr>`}</tbody></table></div>
+        <div class="small muted" style="padding:10px 16px;border-top:1px solid var(--line)">${icon('info')} Changes apply at once to every screen that uses this list. Entries in use cannot be deleted; deactivate them instead.</div></div>`;
+    keepSearch();
+  }
+  function fieldHtml(f, v) {
+    const [k, label, t, o] = f, id = 'mf_' + k, req = t !== 'bool' && !OPTIONAL.includes(k);
+    let inp;
+    if (t === 'sel') inp = sel(id, o, v, 'Choose');
+    else if (t === 'cat') inp = sel(id, WS.cat(o).filter(r => r.active !== false || r.code === v).map(r => [r.code, WS.catLabel(WS.CATS[o], r) + (r.active === false ? ' (inactive)' : '')]), v, 'Choose');
+    else if (t === 'bool') inp = `<label class="check"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> <span>Yes</span></label>`;
+    else if (t === 'days') inp = `<div class="daypick" id="${id}">${WS.DAYS.map(d => `<label><input type="checkbox" data-day="${d}"${String(v || '').split(',').includes(d) ? ' checked' : ''}><span>${d}</span></label>`).join('')}</div>`;
+    else inp = `<input class="input${t === 'code' ? ' mono' : ''}" id="${id}" type="${t === 'num' || t === 'money' ? 'number' : t === 'time' ? 'time' : t === 'date' ? 'date' : 'text'}" ${t === 'money' ? 'step="0.001" min="0"' : t === 'num' ? `step="any"${k === 'adj' ? '' : ' min="0"'}` : ''} value="${esc(v == null ? '' : v)}" ${t === 'code' ? 'maxlength="16" autocapitalize="characters"' : 'maxlength="120"'}>`;
+    return `<div class="field${t === 'days' || (t === 'text' && k === 'name') ? ' full' : ''}"><label for="${id}">${esc(label)}${req ? '<span class="req">*</span>' : ''}</label>${inp}<div class="err hidden" data-err="${id}"></div></div>`;
+  }
+  function readField(el, f) {
+    const [k, , t] = f, e = $('#mf_' + k, el);
+    if (t === 'bool') return e.checked;
+    if (t === 'days') return $$('[data-day]', e).filter(x => x.checked).map(x => x.dataset.day).join(',');
+    if (t === 'num' || t === 'money') return e.value === '' ? '' : Number(e.value);
+    if (t === 'code') return e.value.trim().toUpperCase();
+    return e.value.trim();
+  }
+  function editMaster(catId, row, preset, onDone) {
+    const c = WS.CATS[catId], isNew = !row, cur = Object.assign({}, row || preset || {});
+    const usage = row ? WS.catUsage(catId, row) : [];
+    const body = `<div class="ws-form">${c.f.map(f => fieldHtml(f, cur[f[0]])).join('')}</div>
+      ${row ? `<div class="used">${icon('link')}${usage.length ? 'Used by ' + esc(usage.join(', ')) + '.' : 'Not used anywhere yet.'}</div>` : ''}`;
+    const foot = `<button class="btn" data-close>Cancel</button>${row && canEdit ? `${!usage.length ? `<button class="btn destructive" id="mDel">${icon('trash-2')} Delete</button>` : ''}<button class="btn" id="mAct">${row.active === false ? 'Activate' : 'Deactivate'}</button>` : ''}${canEdit ? `<button class="btn primary" id="mSv">${icon('check')} Save ${kbd('F8')}</button>` : ''}`;
+    UI.drawer({ title: isNew ? 'New ' + c.noun : cap(c.noun) + ' · ' + WS.catLabel(c, row), sub: esc(c.name + ' · ' + m.name), body, foot, onMount: (el, close) => {
+      if (!canEdit) $$('input, select', el).forEach(x => { x.disabled = true; });
+      const done = msg => { close(); draw(); UI.toast(msg); onDone && onDone(); };
+      const del = $('#mDel', el); if (del) del.addEventListener('click', () => UI.confirm({ title: `Delete ${WS.catLabel(c, row)}?`, body: 'It is not used anywhere. This cannot be undone.', confirm: 'Delete', reason: true, onConfirm: reason => {
+        WS.catDelete(catId, row.id); UI.audit('Master entry deleted', c.name, { id: row.id, label: WS.catLabel(c, row) }, [], { reason }); done(`${WS.catLabel(c, row)} deleted.`); } }));
+      const act = $('#mAct', el); if (act) act.addEventListener('click', () => UI.confirm({ title: `${row.active === false ? 'Activate' : 'Deactivate'} ${WS.catLabel(c, row)}?`, body: row.active === false ? 'It can be chosen again on every screen.' : 'It can no longer be chosen on new records. Existing records keep it.', tone: row.active === false ? 'primary' : 'danger', confirm: row.active === false ? 'Activate' : 'Deactivate', reason: row.active !== false, onConfirm: reason => {
+        const was = row.active !== false; row.active = !was; WS.catSave(catId, row); UI.audit(was ? 'Master entry deactivated' : 'Master entry activated', c.name, { id: row.id, label: WS.catLabel(c, row) }, [['Status', was ? 'Active' : 'Inactive', was ? 'Inactive' : 'Active']], reason ? { reason } : {}); done(`${WS.catLabel(c, row)} ${was ? 'deactivated' : 'activated'}.`); } }));
+      const sv = $('#mSv', el); if (!sv) return;
+      sv.addEventListener('click', () => {
+        const v = {}; let ok = true;
+        c.f.forEach(f => { v[f[0]] = readField(el, f); });
+        c.f.forEach(f => { const [k, label, t] = f, val = v[k], id = 'mf_' + k; let msg = '';
+          if (t !== 'bool' && !OPTIONAL.includes(k) && (val === '' || val == null)) msg = t === 'days' ? 'Choose at least one day.' : `Enter ${label.toLowerCase()}.`;
+          else if (t === 'code' && val && !/^[A-Z0-9][A-Z0-9._-]{0,15}$/.test(val)) msg = 'Use capitals, numbers, dot, - or _.';
+          else if (t === 'code' && WS.cat(catId).some(r => r.id !== (row || {}).id && String(r.code).toUpperCase() === val)) msg = 'This code is already used in this list.';
+          else if ((t === 'num' || t === 'money') && val !== '' && val < 0 && k !== 'adj') msg = 'Cannot be negative.';
+          else if (k === 'adj' && (val < -90 || val > 200)) msg = 'Between -90% and 200%.';
+          else if (k === 'slot' && (val < 5 || val > 120)) msg = 'Between 5 and 120 minutes.';
+          else if (k === 'cover' && val > 100) msg = 'At most 100%.';
+          else if (k === 'pct' && val > 100) msg = 'At most 100%.';
+          if (!showErr(el, id, msg)) ok = false; });
+        if (ok && v.start && v.end && catId === 'appointments.sessions') {
+          if (WS.mins(v.end) <= WS.mins(v.start)) ok = showErr(el, 'mf_end', 'Must be after the start time.');
+          else { const days = v.days.split(','); const clash = WS.catActive(catId).find(x => x.id !== (row || {}).id && x.doctor === v.doctor && String(x.days).split(',').some(d => days.includes(d)) && WS.mins(x.start) < WS.mins(v.end) && WS.mins(v.start) < WS.mins(x.end));
+            if (clash) ok = showErr(el, 'mf_start', `Overlaps ${clash.days} ${clash.start}–${clash.end} for this doctor.`); }
+        }
+        if (ok && catId === 'appointments.leaves' && v.to < v.from) ok = showErr(el, 'mf_to', 'Must be on or after the start date.');
+        if (!ok) { const b = $('.bad', el); if (b) b.focus(); return; }
+        const rec = Object.assign({}, row || {}, v), label = WS.catLabel(c, rec);
+        const ch = c.f.map(f => { const b = row ? row[f[0]] : '', a = v[f[0]]; return String(b == null ? '' : b) !== String(a) ? [f[1], f[2] === 'cat' ? WS.catName(f[3], b) : String(b == null ? '' : b), f[2] === 'cat' ? WS.catName(f[3], a) : String(a)] : null; }).filter(Boolean);
+        if (row && !ch.length) { close(); return; }
+        WS.catSave(catId, rec);
+        UI.audit(isNew ? 'Master entry created' : 'Master entry changed', c.name, { id: rec.id, label }, ch);
+        let extra = '';
+        if (catId === 'appointments.leaves') { const n = WS.appts().filter(a => a.docCode === v.doctor && a.date >= v.from && a.date <= v.to && /Booked|Confirmed/.test(a.status)).length; if (n) extra = ` ${n} booked appointment${n === 1 ? '' : 's'} in this period need rescheduling.`; }
+        done(`${label} ${isNew ? 'added' : 'saved'}.${extra}`);
+      });
+    } });
+  }
+  function bulkBeds() {
+    const ws = WS.catActive('reception.wards');
+    const body = `<div class="ws-form">${fieldHtml(['ward', 'Ward', 'cat', 'reception.wards'], ws[0] && ws[0].code)}
+      <div class="field"><label for="bkPre">Code prefix<span class="req">*</span></label><input class="input mono" id="bkPre" value="${esc(ws[0] ? ws[0].code + '-' : '')}" maxlength="10"><div class="err hidden" data-err="bkPre"></div></div>
+      <div class="field"><label for="bkFrom">From number<span class="req">*</span></label><input class="input" id="bkFrom" type="number" min="1" value=""><div class="err hidden" data-err="bkFrom"></div></div>
+      <div class="field"><label for="bkTo">To number<span class="req">*</span></label><input class="input" id="bkTo" type="number" min="1" value=""><div class="err hidden" data-err="bkTo"></div></div>
+      ${fieldHtml(['cls', 'Bed class', 'sel', ['Standard', 'Semi-private', 'Private', 'ICU', 'Isolation']], 'Standard')}
+      <div class="field"><label for="bkRoom">Room prefix</label><input class="input mono" id="bkRoom" maxlength="10" placeholder="Optional"></div>
+      ${fieldHtml(['oxygen', 'Oxygen point', 'bool'], true)}</div><div class="used" id="bkPrev">${icon('info')} Enter a range to see the beds that will be added.</div>`;
+    UI.drawer({ title: 'Add beds in bulk', sub: 'New beds start Vacant and appear on the bed board at once.', body, foot: `<button class="btn" data-close>Cancel</button><button class="btn primary" id="bkSv">${icon('check')} Add beds ${kbd('F8')}</button>`, onMount: (el, close) => {
+      const codes = () => { const p = $('#bkPre', el).value.trim().toUpperCase(), a = +$('#bkFrom', el).value, b = +$('#bkTo', el).value; return a && b && b >= a && b - a < 200 ? Array.from({ length: b - a + 1 }, (_, i) => p + (a + i)) : []; };
+      const prev = () => { const cs = codes(), dup = cs.filter(x => WS.catRow('reception.beds', x)); $('#bkPrev', el).innerHTML = cs.length ? `${icon('bed')} ${cs.length} bed${cs.length === 1 ? '' : 's'}: ${esc(cs.slice(0, 6).join(', '))}${cs.length > 6 ? ' …' : ''}${dup.length ? ` · <b style="color:var(--error)">${dup.length} already exist</b>` : ''}` : `${icon('info')} Enter a range to see the beds that will be added.`; };
+      $('#mf_ward', el).addEventListener('change', () => { $('#bkPre', el).value = $('#mf_ward', el).value + '-'; prev(); });
+      ['bkPre', 'bkFrom', 'bkTo'].forEach(i => $('#' + i, el).addEventListener('input', prev));
+      $('#bkSv', el).addEventListener('click', () => {
+        const cs = codes(); let ok = showErr(el, 'bkPre', /^[A-Z0-9-]{1,10}$/.test($('#bkPre', el).value.trim().toUpperCase()) ? '' : 'Capitals, numbers or -.');
+        ok = showErr(el, 'bkFrom', $('#bkFrom', el).value ? '' : 'Needed.') && ok; ok = showErr(el, 'bkTo', !$('#bkTo', el).value ? 'Needed.' : !cs.length ? 'Must be after From (at most 200 beds).' : cs.some(x => WS.catRow('reception.beds', x)) ? 'Some of these codes already exist.' : '') && ok;
+        if (!ok) return;
+        const ward = $('#mf_ward', el).value, cls = $('#mf_cls', el).value || 'Standard', ox = $('#mf_oxygen', el).checked, rp = $('#bkRoom', el).value.trim().toUpperCase();
+        cs.forEach((code, i) => WS.catSave('reception.beds', { code, ward, room: rp ? rp + (Math.floor(i / 2) + 1) : '', cls, oxygen: ox }));
+        UI.audit('Beds added', 'Beds', { id: ward, label: WS.catName('reception.wards', ward) }, [['Beds', '', cs.join(', ')]]);
+        close(); draw(); UI.toast(`${cs.length} beds added to ${WS.catName('reception.wards', ward)}.`);
+      });
+    } });
+  }
+
+  /* ================= bed board ================= */
+  let wardF = '';
+  function bedBoard() {
+    const B = WS.beds(), cnt = st => B.filter(b => b.st === st).length, t = term.toLowerCase();
+    const shown = B.filter(b => (!wardF || b.wardCode === wardF) && (!t || (b.code + ' ' + (b.pt ? b.pt.name + ' ' + b.pt.mrn : '') + ' ' + b.st).toLowerCase().includes(t)));
+    const usable = B.filter(b => b.st !== 'Blocked').length;
+    host.innerHTML = `${tabs()}<div class="ws-kpis">${[['Occupied', 'bed-double'], ['Vacant', 'bed'], ['Cleaning', 'sparkles'], ['Reserved', 'bookmark'], ['Blocked', 'ban']].map(([st, ic]) => `<div class="ws-kpi ${st === 'Vacant' && !cnt(st) ? 't-err' : ''}"><small>${icon(ic)}${st === 'Blocked' ? 'Out of service' : st}</small><b>${cnt(st)}</b><span class="s">${st === 'Occupied' ? Math.round(cnt(st) * 100 / Math.max(1, usable)) + '% occupancy' : 'beds'}</span></div>`).join('')}</div>
+      <div class="ws-card"><h3>${icon('layout-grid')} Bed board<span class="grow"></span><input class="input" id="wsQ" type="search" placeholder="Bed, patient or MRN  ( / )" value="${esc(term)}" aria-label="Search beds" style="max-width:260px"></h3>
+        <div class="ws-bar"><div class="ws-tabs" role="tablist" aria-label="Wards"><button type="button" class="ws-tab ${wardF ? '' : 'on'}" data-ward="">All wards <span class="n">${B.length}</span></button>${WS.wards().map(w => `<button type="button" class="ws-tab ${wardF === w.code ? 'on' : ''}" data-ward="${esc(w.code)}">${esc(w.name)} <span class="n">${B.filter(b => b.wardCode === w.code && b.st === 'Vacant').length} free</span></button>`).join('')}</div><span class="grow"></span>
+          <div class="bed-leg">${[['Occupied', 'Occupied'], ['Vacant', 'Vacant'], ['Cleaning', 'Cleaning'], ['Reserved', 'Reserved'], ['Blocked', 'Out of service']].map(([st, t2]) => `<span><i class="bl ${st}"></i>${t2}</span>`).join('')}</div></div>
+        <div class="beds">${WS.wards().filter(w => !wardF || w.code === wardF).map(w => { const wb = shown.filter(b => b.wardCode === w.code); if (!wb.length && t) return '';
+          return `<div class="bed-ward"><h4>${icon('door-open')} ${esc(w.name)} <span>${esc(w.type)} · floor ${esc(w.floor || '—')} · ${esc(w.gender)} · ${B.filter(b => b.wardCode === w.code && b.st === 'Occupied').length} of ${B.filter(b => b.wardCode === w.code).length} occupied · KWD ${WS.kwd(w.rate)} a day</span></h4>
+            <div class="bed-grid">${wb.map(b => { const los = b.st === 'Occupied' ? Math.max(1, Math.ceil((Date.now() - b.since) / 864e5)) : 0;
+              return `<button type="button" class="bed ${b.st} ${b.fresh && Date.now() - b.fresh < 4000 ? 'fresh' : ''}" data-bed="${esc(b.code)}" aria-label="Bed ${esc(b.code)}, ${esc(b.st)}${b.pt ? ', ' + esc(b.pt.name) : ''}"><b>${esc(b.code)}<small>${esc(b.cls || '')}</small></b><span>${b.pt ? esc(b.pt.name) : esc(b.st === 'Blocked' ? 'Out of service' : b.st)}</span><span>${b.pt ? esc(b.pt.mrn) + (los ? ' · day ' + los : '') : b.note ? esc(b.note) : esc(WS.ago(b.since))}</span></button>`; }).join('') || '<span class="small muted">No beds in this ward. Add them in Wards and beds.</span>'}</div></div>`; }).join('')}</div></div>`;
+    keepSearch();
+  }
+  function bedDrawer(code) {
+    const b = WS.beds().find(x => x.code === code); if (!b) return;
+    const pts = WS.freePatients().slice(0, 80), vac = WS.beds().filter(x => x.st === 'Vacant' && x.code !== code);
+    const adm = b.st === 'Occupied' ? WS.admissionOf(code, b.pt && b.pt.mrn) : null;
+    let body = kv([['Ward', esc(b.ward)], ['Room', esc(b.room || '—')], ['Class', esc(b.cls || '—')], ['Oxygen point', b.oxygen ? 'Yes' : 'No'], ['Status', `<span class="badge b-${b.st === 'Occupied' ? 'info' : b.st === 'Vacant' ? 'ok' : b.st === 'Blocked' ? 'neutral' : 'warn'}">${esc(b.st === 'Blocked' ? 'Out of service' : b.st)}</span>`], ['Since', esc(WS.fmtDay(b.since) + ' ' + WS.fmtTime(b.since))],
+      b.pt ? ['Patient', esc(b.pt.name + ' · ' + b.pt.mrn)] : null, b.pt ? ['Age / sex', esc(b.pt.age + ' / ' + b.pt.sex)] : null, adm ? ['Admission', esc(adm.no + ' · ' + adm.doctor)] : b.doctor ? ['Consultant', esc(b.doctor)] : null, b.note ? ['Note', esc(b.note)] : null]);
+    if (canMove && (b.st === 'Vacant' || b.st === 'Reserved')) body += `<div class="ws-form" style="margin-top:14px"><div class="field full"><label for="bdPt">Patient<span class="req">*</span></label>${sel('bdPt', ptOpts(b.st === 'Reserved' && b.pt ? [b.pt].concat(pts) : pts), b.st === 'Reserved' && b.pt ? 0 : '', 'Choose a patient')}<div class="err hidden" data-err="bdPt"></div></div>
+      <div class="field"><label for="bdDoc">Consultant<span class="req">*</span></label>${sel('bdDoc', WS.DOCS, '', 'Choose')}<div class="err hidden" data-err="bdDoc"></div></div>
+      <div class="field"><label for="bdNote">Note</label><input class="input" id="bdNote" maxlength="120" placeholder="Reason for reservation or blocking"><div class="err hidden" data-err="bdNote"></div></div></div>`;
+    if (canMove && b.st === 'Occupied') body += `<div class="ws-form" style="margin-top:14px"><div class="field full"><label for="bdTo">Transfer to</label>${sel('bdTo', vac.map(x => [x.code, `${x.ward} · ${x.code} · ${x.cls}`]), '', vac.length ? 'Choose a vacant bed' : 'No vacant bed')}<div class="err hidden" data-err="bdTo"></div></div></div>`;
+    const btns = !canMove ? '' : b.st === 'Occupied' ? `<button class="btn" data-b="transfer">${icon('arrow-left-right')} Transfer</button><button class="btn primary" data-b="discharge">${icon('door-open')} Discharge</button>`
+      : b.st === 'Cleaning' ? `<button class="btn primary" data-b="clean">${icon('sparkles')} Mark clean and ready ${kbd('F8')}</button>`
+      : b.st === 'Blocked' ? `<button class="btn primary" data-b="unblock">${icon('rotate-ccw')} Return to service</button>`
+      : `${b.st === 'Vacant' ? `<button class="btn" data-b="block">${icon('ban')} Out of service</button><button class="btn" data-b="reserve">${icon('bookmark')} Reserve</button>` : `<button class="btn" data-b="release">Release reservation</button>`}<button class="btn primary" data-b="admit">${icon('user-plus')} Admit ${kbd('F8')}</button>`;
+    UI.drawer({ title: 'Bed ' + b.code, sub: esc(b.ward), narrow: true, body, foot: `<button class="btn" data-close>Close</button>${btns}`, onMount: (el, close) => {
+      const list = b.st === 'Reserved' && b.pt ? [b.pt].concat(pts) : pts;
+      const fin = (msg, ch) => { UI.audit('Bed status changed', 'Bed', { id: b.code, label: b.ward + ' · ' + b.code }, ch); live({ ws: 'reception.beds', icon: 'bed-double', title: 'Bed ' + b.code, text: msg, beds: true }); close(); draw(); UI.toast(msg); };
+      $$('[data-b]', el).forEach(x => x.addEventListener('click', () => {
+        const a = x.dataset.b;
+        if (a === 'admit') { const pi = $('#bdPt', el).value, dc = $('#bdDoc', el).value; let ok = showErr(el, 'bdPt', pi === '' ? 'Choose the patient.' : ''); ok = showErr(el, 'bdDoc', dc ? '' : 'Choose the consultant.') && ok; if (!ok) return;
+          const pt = list[+pi], rec = WS.admit(b.code, pt, dc); fin(`${pt.name} admitted to ${b.ward} bed ${b.code} (${rec ? rec.no : ''}).`, [['Status', b.st, 'Occupied'], ['Patient', '', pt.name + ' (' + pt.mrn + ')'], ['Consultant', '', dc]]); return; }
+        if (a === 'reserve') { const pi = $('#bdPt', el).value; const pt = pi === '' ? null : list[+pi]; WS.bedSet(b.code, 'Reserved', pt, { note: $('#bdNote', el).value.trim() }); fin(`Bed ${b.code} reserved${pt ? ' for ' + pt.name : ''}.`, [['Status', b.st, 'Reserved']]); return; }
+        if (a === 'block') { const n = $('#bdNote', el).value.trim(); if (!showErr(el, 'bdNote', n.length < 3 ? 'Give the reason (for example maintenance).' : '')) return; WS.bedSet(b.code, 'Blocked', null, { note: n }); fin(`Bed ${b.code} is out of service: ${n}.`, [['Status', b.st, 'Out of service']]); return; }
+        if (a === 'release' || a === 'unblock' || a === 'clean') { WS.bedSet(b.code, 'Vacant'); fin(a === 'clean' ? `Bed ${b.code} is ready for the next patient.` : `Bed ${b.code} is available.`, [['Status', b.st, 'Vacant']]); return; }
+        if (a === 'transfer') { const to = $('#bdTo', el).value; if (!showErr(el, 'bdTo', to ? '' : 'Choose the bed to move to.')) return; const pt = WS.transfer(b.code, to); fin(`${pt.name} moved from bed ${b.code} to ${to}. Bed ${b.code} is being cleaned.`, [['Patient', b.code, to]]); return; }
+        if (a === 'discharge') UI.confirm({ title: `Discharge ${b.pt.name}?`, body: `Bed ${esc(b.code)} goes for cleaning and the admission is closed.`, tone: 'primary', confirm: 'Discharge', onConfirm: () => { const pt = WS.discharge(b.code); fin(`${pt.name} discharged. Bed ${b.code} is being cleaned.`, [['Status', 'Occupied', 'Cleaning']]); } });
+      }));
+    } });
+  }
+
+  /* ================= appointment calendar ================= */
+  const cal = { view: q.get('view') || 'day', date: q.get('date') || WS.today(), clinic: '', doc: q.get('doc') || '' };
+  const docsF = () => WS.catActive('appointments.doctors').filter(d => !cal.clinic || d.clinic === cal.clinic);
+  const dLabel = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', o || { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const weekStart = d => WS.addDays(d, -new Date(d + 'T12:00:00').getDay());
+  const apCls = a => a.status.replace(/\s+/g, '-');
+  const apChip = a => `<button type="button" class="ap ${apCls(a)} ${a.fresh && Date.now() - a.fresh < 4000 ? 'fresh' : ''}" data-appt="${a.id}" title="${esc(a.time + ' · ' + a.pt.name + ' · ' + a.type + ' · ' + a.status)}"><b>${esc(a.pt.name)}</b><span>${esc(a.type)} · ${esc(a.status)}</span></button>`;
+  function slotCell(doc, date, time, slots, list) {
+    const slot = slots.find(x => x.time === time);
+    if (!slot) return '<td class="off"></td>';
+    const a = list.find(x => x.docCode === doc.code && x.date === date && x.time === time && x.status !== 'Cancelled');
+    if (a) return `<td>${apChip(a)}</td>`;
+    const future = WS.atOf(date, time) > Date.now() - 15 * 60e3;
+    return `<td>${future && canNew ? `<button type="button" class="free" data-slot="${doc.code}|${date}|${time}" aria-label="Book ${esc(doc.name)} ${esc(date)} ${time}">+ ${time}</button>` : ''}</td>`;
+  }
+  function calendar() {
+    const docs = docsF(); if (cal.view === 'week' && !cal.doc && docs[0]) cal.doc = docs[0].code;
+    const dayAp = WS.apptsOn(cal.date).filter(a => !cal.clinic || docs.some(d => d.code === a.docCode));
+    const freeToday = docs.reduce((n, d) => n + WS.slotsFor(cal.date, d.code).filter(sl => WS.atOf(cal.date, sl.time) > Date.now() && !WS.taken(cal.date, d.code, sl.time)).length, 0);
+    const k = (lbl, n, ic, tn) => `<div class="ws-kpi ${tn || ''}"><small>${icon(ic)}${lbl}</small><b>${n}</b><span class="s">${esc(dLabel(cal.date, { day: 'numeric', month: 'short' }))}</span></div>`;
+    let grid = '';
+    if (cal.view === 'month') grid = monthGrid(docs);
+    else {
+      const cols = cal.view === 'day' ? docs.filter(d => !cal.doc || d.code === cal.doc).map(d => ({ doc: d, date: cal.date })) : Array.from({ length: 7 }, (_, i) => ({ doc: WS.catRow('appointments.doctors', cal.doc), date: WS.addDays(weekStart(cal.date), i) })).filter(c2 => c2.doc);
+      const withSlots = cols.map(c2 => Object.assign(c2, { slots: WS.slotsFor(c2.date, c2.doc.code), leave: WS.onLeave(c2.doc.code, c2.date) })).filter(c2 => cal.view === 'week' || c2.slots.length || c2.leave);
+      const times = Array.from(new Set(withSlots.reduce((l, c2) => l.concat(c2.slots.map(x => x.time)), []))).sort();
+      const apAll = cal.view === 'day' ? WS.apptsOn(cal.date) : WS.appts().filter(a => a.docCode === cal.doc && a.date >= weekStart(cal.date) && a.date <= WS.addDays(weekStart(cal.date), 6));
+      grid = !withSlots.length || !times.length ? `<div class="ws-empty">${icon('calendar-x')}<div>No clinic sessions ${cal.view === 'day' ? 'on this day' : 'this week'}${cal.clinic ? ' for this clinic' : ''}.</div>${has('appointments.sched.roster', 'view') ? `<a class="btn sm" href="${R('module.html?m=appointments&s=appointments.sched.roster')}">${icon('calendar-range')} Calendar management</a>` : ''}</div>`
+        : `<div class="cal-wrap"><table class="slotcal"><thead><tr><th class="t">Time</th>${withSlots.map(c2 => `<th class="${c2.date === WS.today() && cal.view === 'week' ? 'today' : ''}">${cal.view === 'day' ? `${esc(c2.doc.name)}<small>${esc(WS.catName('reception.clinics', c2.doc.clinic))} · ${c2.slots.length - apAll.filter(a => a.docCode === c2.doc.code && a.status !== 'Cancelled').length} free of ${c2.slots.length}</small>` : `${esc(dLabel(c2.date, { weekday: 'short', day: 'numeric', month: 'short' }))}<small>${c2.leave ? 'On leave' : c2.slots.length ? c2.slots.length + ' slots' : 'No session'}</small>`}</th>`).join('')}</tr></thead>
+          <tbody>${times.map(t => `<tr><td class="t">${t}</td>${withSlots.map(c2 => c2.leave ? (t === times[0] ? `<td class="leave" rowspan="${times.length}">On leave</td>` : '') : slotCell(c2.doc, c2.date, t, c2.slots, apAll)).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    const ttl = cal.view === 'day' ? dLabel(cal.date) : cal.view === 'week' ? `${dLabel(weekStart(cal.date), { day: 'numeric', month: 'short' })} – ${dLabel(WS.addDays(weekStart(cal.date), 6), { day: 'numeric', month: 'short', year: 'numeric' })}` : dLabel(cal.date, { month: 'long', year: 'numeric' });
+    host.innerHTML = `${tabs()}<div class="ws-kpis">${k('Booked', dayAp.filter(a => a.status !== 'Cancelled').length, 'calendar-check')}${k('Checked in', dayAp.filter(a => /Checked in|With doctor/.test(a.status)).length, 'log-in')}${k('Completed', dayAp.filter(a => a.status === 'Completed').length, 'circle-check')}${k('No-show', dayAp.filter(a => a.status === 'No-show').length, 'user-x', dayAp.some(a => a.status === 'No-show') ? 't-err' : '')}${k('Free slots left', freeToday, 'calendar-plus')}</div>
+      <div class="ws-card"><h3>${icon('calendar-days')} ${esc(ttl)}<span class="grow"></span>
+        <button class="btn sm" type="button" data-cal="today" title="Today (T)">Today</button><button class="icon-btn" type="button" data-cal="prev" aria-label="Previous" title="Previous (←)">${icon('chevron-left', 'flip-rtl')}</button><button class="icon-btn" type="button" data-cal="next" aria-label="Next" title="Next (→)">${icon('chevron-right', 'flip-rtl')}</button>
+        <span class="seg-b" role="group" aria-label="View">${[['day', 'Day', 'D'], ['week', 'Week', 'W'], ['month', 'Month', 'M']].map(([v, t, kk]) => `<button type="button" class="${cal.view === v ? 'on' : ''}" data-cal="${v}" title="${t} (${kk})">${t}</button>`).join('')}</span></h3>
+        <div class="ws-bar">${sel('calClinic', [['', 'All clinics']].concat(WS.catActive('reception.clinics').map(c2 => [c2.code, c2.name])), cal.clinic)}${sel('calDoc', [['', cal.view === 'week' ? 'Choose a doctor' : 'All doctors']].concat(docs.map(d => [d.code, d.name])), cal.doc)}
+          <span class="grow"></span><span class="bed-leg">${[['Booked', 'var(--primary-light)'], ['Confirmed', 'var(--theme-accent)'], ['Checked in', 'var(--theme-soft)'], ['Completed', 'var(--theme-accent)']].map(([t, c2]) => `<span><i class="bl" style="border-color:${c2};background:color-mix(in srgb, ${c2} 18%, var(--card))"></i>${t}</span>`).join('')}</span></div>
+        ${grid}</div>`;
+  }
+  function monthGrid(docs) {
+    const first = cal.date.slice(0, 8) + '01', start = weekStart(first), mon = cal.date.slice(0, 7);
+    const ds = docs.filter(d => !cal.doc || d.code === cal.doc);
+    const cells = Array.from({ length: 42 }, (_, i) => WS.addDays(start, i));
+    return `<div class="mon">${WS.DAYS.map(d => `<div class="dn">${d}</div>`).join('')}${cells.map(d => { const capN = ds.reduce((n, x) => n + WS.slotsFor(d, x.code).length, 0), bk = WS.apptsOn(d).filter(a => a.status !== 'Cancelled' && ds.some(x => x.code === a.docCode)).length;
+      return `<button type="button" class="md ${d.slice(0, 7) !== mon ? 'out' : ''} ${d === WS.today() ? 'today' : ''}" data-day="${d}"><b>${+d.slice(8)}</b><span>${capN ? `${bk} of ${capN} booked` : 'No sessions'}</span>${capN ? `<div class="hbar"><i style="width:${Math.round(bk * 100 / capN)}%"></i></div>` : ''}</button>`; }).join('')}</div>`;
+  }
+  function bookDrawer(doc, date, time) {
+    const d = WS.catRow('appointments.doctors', doc), pts = WS.load().patients.slice(0, 120), sl = WS.slotsFor(date, doc).find(x => x.time === time) || {};
+    const body = kv([['Doctor', esc(d.name)], ['Clinic', esc(WS.catName('reception.clinics', d.clinic))], ['Date', esc(dLabel(date))], ['Time', `<span class="mono">${esc(time)}</span> · ${esc((sl.mins || 15) + ' min')}`], ['Room', esc(sl.room || '—')], ['Fee', 'KWD ' + WS.kwd(d.fee)]]) +
+      `<div class="ws-form" style="margin-top:14px"><div class="field full"><label class="check"><input type="checkbox" id="bkNewPt"> <span>New patient</span></label></div>
+        <div class="field full" id="bkPtWrap"><label for="bkPt">Patient<span class="req">*</span></label>${sel('bkPt', ptOpts(pts), '', 'Choose a patient')}<div class="err hidden" data-err="bkPt"></div></div>
+        <div class="field hidden" id="bkNmW"><label for="bkNm">Full name<span class="req">*</span></label><input class="input" id="bkNm" maxlength="80"><div class="err hidden" data-err="bkNm"></div></div>
+        <div class="field hidden" id="bkMbW"><label for="bkMb">Mobile<span class="req">*</span></label><input class="input" id="bkMb" value="+965 " maxlength="20"><div class="err hidden" data-err="bkMb"></div></div>
+        <div class="field"><label for="bkTy">Appointment type<span class="req">*</span></label>${sel('bkTy', WS.names('appointments.types'), WS.names('appointments.types')[0])}</div>
+        <div class="field"><label for="bkNote">Note</label><input class="input" id="bkNote" maxlength="120"></div></div>`;
+    UI.drawer({ title: 'Book appointment', sub: esc(d.name + ' · ' + time), body, foot: `<button class="btn" data-close>Cancel</button><button class="btn primary" id="bkSv">${icon('check')} Book ${kbd('F8')}</button>`, onMount: (el, close) => {
+      const np = $('#bkNewPt', el); np.addEventListener('change', () => { $('#bkPtWrap', el).classList.toggle('hidden', np.checked); $('#bkNmW', el).classList.toggle('hidden', !np.checked); $('#bkMbW', el).classList.toggle('hidden', !np.checked); (np.checked ? $('#bkNm', el) : $('#bkPt', el)).focus(); });
+      $('#bkSv', el).addEventListener('click', () => {
+        let pt;
+        if (np.checked) { const nm = $('#bkNm', el).value.trim(), mb = $('#bkMb', el).value.trim(); let ok = showErr(el, 'bkNm', nm.length < 3 ? 'Enter the full name.' : ''); ok = showErr(el, 'bkMb', mb.replace(/\D/g, '').length !== 11 ? 'Enter the 8-digit mobile number after +965.' : '') && ok; if (!ok) return;
+          pt = WS.person(Math.random); Object.assign(pt, { name: nm, mobile: mb, age: '', sex: '' }); WS.load().patients.unshift(pt); }
+        else { const pi = $('#bkPt', el).value; if (!showErr(el, 'bkPt', pi === '' ? 'Choose the patient.' : '')) return; pt = pts[+pi]; }
+        const a = WS.book({ doc, date, time, pt, type: $('#bkTy', el).value, note: $('#bkNote', el).value.trim() });
+        if (!a) { UI.toast('This slot was just taken. Choose another.', 'err'); close(); draw(); return; }
+        UI.audit('Appointment booked', 'Appointment', { id: a.id, label: a.no }, [['Patient', '', pt.name + ' (' + pt.mrn + ')'], ['Doctor', '', a.doctor], ['When', '', a.date + ' ' + a.time], ['Type', '', a.type]]);
+        live({ ws: 'appointments.book.slot', icon: 'calendar-plus', title: `Appointment booked ${a.no}`, text: `${pt.name} · ${a.doctor} · ${a.date} ${a.time}` });
+        close(); cal.date = date; draw(); UI.toast(`${a.no} booked: ${pt.name}, ${a.time}.`);
+      });
+    } });
+  }
+  function apptDrawer(id) {
+    const a = WS.appts().find(x => x.id === id); if (!a) return;
+    const past = a.at < Date.now(), st = a.status;
+    const body = kv([['Number', `<span class="mono">${esc(a.no)}</span>`], ['Status', `<span class="badge b-${/Completed/.test(st) ? 'ok' : /No-show|Cancelled/.test(st) ? 'err' : /Checked in|With doctor/.test(st) ? 'info' : 'warn'}">${esc(st)}</span>`], ['Patient', esc(a.pt.name + ' · ' + a.pt.mrn)], ['Mobile', `<span class="mono">${esc(a.pt.mobile)}</span>`], ['Doctor', esc(a.doctor)], ['Clinic', esc(a.clinic)], ['When', esc(dLabel(a.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + a.time)], ['Type', esc(a.type)], a.room ? ['Room', esc(a.room)] : null, a.note ? ['Note', esc(a.note)] : null, a.reason ? ['Reason', esc(a.reason)] : null])
+      + (/Booked|Confirmed/.test(st) && canMove ? `<div class="ws-form" style="margin-top:14px"><div class="field"><label for="rsD">Reschedule to</label><input class="input" type="date" id="rsD" min="${WS.today()}" value="${a.date}"></div><div class="field"><label for="rsT">Time</label><select class="input" id="rsT"></select><div class="err hidden" data-err="rsT"></div></div></div>` : '')
+      + `<h4 style="margin:18px 0 6px">${icon('history')} History</h4><ul class="tl">${a.hist.slice().reverse().map(h => `<li><span class="mono">${esc(WS.fmtDay(h[1]))} ${esc(WS.fmtTime(h[1]))}</span><span><b>${esc(h[0])}</b> · ${esc(h[2] || '')}${h[3] ? ' · ' + esc(h[3]) : ''}</span></li>`).join('')}</ul>`;
+    const nextSt = { Booked: ['Confirmed', 'Confirm'], Confirmed: ['Checked in', 'Check in'], 'Checked in': ['With doctor', 'Call in'], 'With doctor': ['Completed', 'Complete'] }[st];
+    const isToday = a.date === WS.today();
+    const foot = `<button class="btn" data-close>Close</button>${canPrint ? `<button class="btn" id="apP">${icon('printer')} Slip</button>` : ''}${canCancel && /Booked|Confirmed/.test(st) ? `<button class="btn destructive" id="apC">Cancel</button>` : ''}${canMove && /Booked|Confirmed/.test(st) && past ? `<button class="btn" id="apN">No-show</button>` : ''}${canMove && /Booked|Confirmed/.test(st) ? `<button class="btn" id="apR">${icon('calendar-clock')} Reschedule</button>` : ''}${canMove && nextSt && (isToday || nextSt[0] === 'Confirmed') ? `<button class="btn primary" id="apA">${esc(nextSt[1])} ${kbd('F8')}</button>` : ''}`;
+    UI.drawer({ title: 'Appointment ' + a.no, sub: esc(a.pt.name), body, foot, onMount: (el, close) => {
+      const set = (to, msg, reason) => { const was = a.status; WS.apptStatus(a, to, null, reason); UI.audit('Appointment ' + to.toLowerCase(), 'Appointment', { id: a.id, label: a.no }, [['Status', was, to]], reason ? { reason } : {}); live({ ws: 'appointments.track', icon: 'calendar-check', title: `${a.no}: ${to}`, text: `${a.pt.name} · ${a.doctor}` }); close(); draw(); UI.toast(msg); };
+      const fillT = () => { const d = $('#rsD', el).value, opts = WS.slotsFor(d, a.docCode).filter(x => WS.atOf(d, x.time) > Date.now() && (!WS.taken(d, a.docCode, x.time) || (d === a.date && x.time === a.time))); $('#rsT', el).innerHTML = opts.length ? opts.map(x => `<option${d === a.date && x.time === a.time ? ' selected' : ''}>${x.time}</option>`).join('') : '<option value="">No free slot this day</option>'; };
+      if ($('#rsD', el)) { fillT(); $('#rsD', el).addEventListener('change', fillT); }
+      const A = $('#apA', el); if (A) A.addEventListener('click', () => set(nextSt[0], `${a.no}: ${nextSt[0]}.${nextSt[0] === 'Checked in' ? ' Added to OPD visits.' : nextSt[0] === 'Completed' ? ' Consultation bill raised.' : ''}`));
+      const N = $('#apN', el); if (N) N.addEventListener('click', () => set('No-show', `${a.no} marked as no-show.`));
+      const Rb = $('#apR', el); if (Rb) Rb.addEventListener('click', () => { const d = $('#rsD', el).value, t = $('#rsT', el).value; if (!showErr(el, 'rsT', !t ? 'Choose a free time.' : d === a.date && t === a.time ? 'Choose a different time.' : '')) return;
+        const was = a.date + ' ' + a.time; WS.reschedule(a, d, t); UI.audit('Appointment rescheduled', 'Appointment', { id: a.id, label: a.no }, [['When', was, d + ' ' + t]]); live({ ws: 'appointments.book.slot', icon: 'calendar-clock', title: `${a.no} rescheduled`, text: `${a.pt.name} · ${d} ${t}` }); close(); cal.date = d; draw(); UI.toast(`${a.no} moved to ${d} ${t}.`); });
+      const Cc = $('#apC', el); if (Cc) Cc.addEventListener('click', () => UI.confirm({ title: `Cancel ${a.no}?`, body: 'The slot becomes free for another patient.', confirm: 'Cancel appointment', reason: true, onConfirm: reason => set('Cancelled', `${a.no} cancelled. The slot is free again.`, reason) }));
+      const P = $('#apP', el); if (P) P.addEventListener('click', () => Kit.printDoc({ title: 'Appointment slip', sub: a.no, html: `<table class="tbl"><tbody>${[['Patient', a.pt.name + ' · ' + a.pt.mrn], ['Doctor', a.doctor], ['Clinic', a.clinic], ['Date', dLabel(a.date)], ['Time', a.time], ['Room', a.room || ''], ['Type', a.type]].map(([k2, v]) => `<tr><th style="text-align:start">${esc(k2)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table><p class="small">Please arrive 15 minutes early with your civil ID.</p>` }));
+    } });
+  }
+
+  /* ================= calendar management (sessions and leave) ================= */
+  function sessionsView() {
+    const docs = WS.catActive('appointments.doctors'), ses = WS.catActive('appointments.sessions'), lv = WS.cat('appointments.leaves').filter(l => l.active !== false && l.to >= WS.today());
+    const wk = Array.from({ length: 7 }, (_, i) => WS.addDays(WS.today(), i));
+    const slotsWeek = docs.reduce((n, d) => n + wk.reduce((x, day) => x + WS.slotsFor(day, d.code).length, 0), 0), bookedWeek = WS.appts().filter(a => a.date >= wk[0] && a.date <= wk[6] && a.status !== 'Cancelled').length;
+    const affected = l => WS.appts().filter(a => a.docCode === l.doctor && a.date >= l.from && a.date <= l.to && /Booked|Confirmed/.test(a.status)).length;
+    host.innerHTML = `${tabs()}<div class="ws-kpis"><div class="ws-kpi"><small>${icon('user-round')}Doctors with sessions</small><b>${new Set(ses.map(x => x.doctor)).size}</b><span class="s">of ${docs.length} doctors</span></div>
+        <div class="ws-kpi"><small>${icon('calendar-range')}Sessions</small><b>${ses.length}</b><span class="s">weekly template</span></div>
+        <div class="ws-kpi"><small>${icon('calendar-plus')}Slots next 7 days</small><b>${slotsWeek}</b><span class="s">${bookedWeek} booked · ${Math.round(bookedWeek * 100 / Math.max(1, slotsWeek))}% used</span></div>
+        <div class="ws-kpi ${lv.some(l => affected(l)) ? 't-err' : ''}"><small>${icon('plane')}Leave ahead</small><b>${lv.length}</b><span class="s">${lv.reduce((n, l) => n + affected(l), 0)} appointments to reschedule</span></div></div>
+      <div class="ws-card"><h3>${icon('calendar-range')} Weekly clinic sessions<span class="grow"></span><span class="small muted">Select a session to change it, or + to add one. Booking slots follow at once.</span></h3>
+        <div class="cal-wrap" style="max-height:none"><table class="slotcal tmpl"><thead><tr><th class="t" style="min-width:190px;width:190px">Doctor</th>${WS.DAYS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>
+        ${docs.map(d => `<tr><td class="t" style="font-family:inherit;color:var(--ink);font-size:12.5px"><b>${esc(d.name)}</b><div class="small muted">${esc(WS.catName('reception.clinics', d.clinic))}</div></td>${WS.DAYS.map(day => { const list = ses.filter(x => x.doctor === d.code && String(x.days).split(',').includes(day)).sort((a, b) => a.start < b.start ? -1 : 1);
+          return `<td>${list.map(x => `<button type="button" class="sess" data-sess="${x.id}">${esc(x.start)}–${esc(x.end)}<span>${esc(x.slot)} min · ${esc(x.room || '')}</span></button>`).join('')}${canEdit ? `<button type="button" class="sess add" data-newsess="${d.code}|${day}" aria-label="Add session ${esc(d.name)} ${day}">+</button>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>
+      <div class="ws-card"><h3>${icon('plane')} Doctor leave<span class="grow"></span>${canEdit ? `<button class="btn sm" type="button" data-newleave="1">${icon('plus')} New leave</button>` : ''}</h3>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>Doctor</th><th>From</th><th>To</th><th>Reason</th><th>Booked appointments affected</th></tr></thead><tbody>
+        ${lv.map(l => { const n = affected(l); return `<tr data-leave="${l.id}" tabindex="-1" style="cursor:pointer"><td><b>${esc(WS.catName('appointments.doctors', l.doctor))}</b></td><td class="mono">${esc(l.from)}</td><td class="mono">${esc(l.to)}</td><td>${esc(l.reason || '')}</td><td>${n ? `<a class="badge b-err" href="${R(`module.html?m=appointments&s=appointments.book.slot&view=week&doc=${l.doctor}&date=${l.from}`)}">${n} to reschedule</a>` : '<span class="badge b-ok">None</span>'}</td></tr>`; }).join('') || `<tr><td colspan="5"><div class="ws-empty">${icon('calendar-check')}<div>No leave ahead.</div></div></td></tr>`}</tbody></table></div></div>`;
+  }
+
+  /* ================= reports ================= */
+  const repNames = () => WS.REPORTS[m.id] || [opt.name];
+  function reports() {
+    host.innerHTML = `${tabs()}<div class="ws-card"><h3>${icon('chart-column')} ${esc(opt.name)}<span class="grow"></span><span class="small muted">Figures up to now, ${esc(WS.fmtDay(Date.now()))}</span></h3>
+      ${repNames().map((n, i) => `<div class="rep-row">${icon(i % 2 ? 'table' : 'chart-column')}<b>${esc(n)}</b><span class="small muted">${['Daily', 'Daily', 'Weekly', 'Monthly', 'On demand'][i % 5]}</span><button class="btn sm" type="button" data-run="${i}">${icon('play')} Run</button></div>`).join('')}</div>`;
+  }
+  function runReport(i) {
+    const name = repNames()[i], r = WS.rng(name + new Date().toDateString() + new Date().getHours());
+    const dimName = /doctor|radiologist/i.test(name) ? 'Doctor' : /payer|claim|remittance|pre-auth/i.test(name) ? 'Payer' : /ward|nursing|handover|falls/i.test(name) ? 'Ward' : /supplier|purchase/i.test(name) ? 'Supplier' : /department|cost|headcount|revenue/i.test(name) ? 'Department' : 'Clinic';
+    const dims = { Doctor: WS.DOCS.slice(0, 8), Payer: WS.PAYERS, Ward: WS.WARDS.map(w => w[0]), Supplier: WS.SUPPLIERS, Department: WS.DEPTS.slice(0, 8), Clinic: WS.CLINICS.slice(0, 8) }[dimName];
+    const rows = dims.map(d => { const a = 20 + Math.floor(r() * 180), b = Math.floor(a * (0.55 + r() * 0.4)); return [d, a, b, Math.round(b * 100 / a)]; });
+    const max = Math.max(1, ...rows.map(x => x[1])), tot = rows.reduce((s2, x) => s2 + x[1], 0), done = rows.reduce((s2, x) => s2 + x[2], 0);
+    const html = `<div class="ws-kpis" style="margin-bottom:14px"><div class="ws-kpi"><small>Total</small><b>${tot.toLocaleString('en-US')}</b></div><div class="ws-kpi"><small>Completed</small><b>${done.toLocaleString('en-US')}</b></div><div class="ws-kpi"><small>Completion rate</small><b>${Math.round(done * 100 / Math.max(1, tot))}%</b></div></div>
+      <table class="tbl"><thead><tr><th>${dimName}</th><th class="num">Total</th><th class="num">Completed</th><th class="num">Rate</th><th style="width:30%"></th></tr></thead><tbody>
+      ${rows.map(x => `<tr><td>${esc(x[0])}</td><td class="num mono">${x[1]}</td><td class="num mono">${x[2]}</td><td class="num mono">${x[3]}%</td><td><div class="hbar"><i style="width:${Math.round(x[1] * 100 / max)}%"></i></div></td></tr>`).join('')}</tbody></table>`;
+    UI.drawer({ title: name, sub: esc(m.name + ' · ' + WS.fmtDay(Date.now())), wide: true, body: `<div id="rOut">${html}</div>`, foot: `<button class="btn" data-close>Close</button><button class="btn primary" id="rP">${icon('printer')} Print ${kbd('F8')}</button>`, onMount: el => {
+      $('#rP', el).addEventListener('click', () => Kit.printDoc({ title: name, sub: m.name + ' · ' + WS.fmtDay(Date.now()), html: $('#rOut', el).innerHTML }));
+    } });
+    UI.audit('Report run', 'Report', { id: m.id + '.r' + i, label: name }, []);
+  }
+
+  /* ================= work list: detail, step, new ================= */
+  function detail(id) {
+    const x = WS.records(opt.id, opt.icon).find(r => r.id === id); if (!x) return;
+    if (C.src === 'appts') return apptDrawer(id);
+    const a = WS.actOf(C, x);
+    const body = `${kv([['Number', `<span class="mono">${esc(x.no)}</span>`], ['Status', `<span class="badge b-${WS.tone(C, x.status)}">${esc(x.status)}</span>`]].concat(C.cols.map(c => [c[1], esc(WS.text(c[2], x[c[0]]))]), x.reason ? [['Reason', esc(x.reason)]] : []))}
+      ${x.pt ? `<h4 style="margin:18px 0 6px">${icon('user')} Patient</h4>${kv([['Mobile', `<span class="mono">${esc(x.pt.mobile)}</span>`], ['Nationality', esc(x.pt.nat || '')], ['Age / sex', esc(x.pt.age + ' / ' + x.pt.sex)]])}` : ''}
+      ${extraHtml(x)}
+      <h4 style="margin:18px 0 6px">${icon('history')} History</h4><ul class="tl">${x.hist.slice().reverse().map(h => `<li><span class="mono">${esc(WS.fmtDay(h[1]))} ${esc(WS.fmtTime(h[1]))}</span><span><b>${esc(h[0])}</b> · ${esc(h[2] || '')}${h[3] ? ' · ' + esc(h[3]) : ''}</span></li>`).join('')}</ul>`;
+    const recv = C.src === 'pstock' && canMove;
+    const foot = `<button class="btn" data-close>Close</button>${canPrint ? `<button class="btn" id="dP">${icon('printer')} Print</button>` : ''}${canCancel && C.cancel && a ? `<button class="btn destructive" id="dC">${esc(C.cancel)}</button>` : ''}${recv ? `<button class="btn" id="dR">${icon('package-plus')} Receive stock</button>` : ''}${canMove && a ? `<button class="btn primary" id="dA">${esc(a)} ${kbd('F8')}</button>` : ''}`;
+    UI.drawer({ title: cap(C.noun) + ' ' + x.no, sub: esc(opt.name), wide: !!(x.lines || x.results || x.lots), body, foot, onMount: (el, close) => {
+      const ab = $('#dA', el); if (ab) ab.addEventListener('click', () => { close(); move(x.id); });
+      const rb = $('#dR', el); if (rb) rb.addEventListener('click', () => {
+        const q = +$('#rcQ', el).value, b = $('#rcB', el).value.trim().toUpperCase(), e = $('#rcE', el).value;
+        let ok = showErr(el, 'rcQ', q > 0 && q <= 100000 ? '' : 'Enter the quantity received.');
+        ok = showErr(el, 'rcB', /^[A-Z0-9-]{3,20}$/.test(b) ? '' : 'Enter the batch number.') && ok;
+        ok = showErr(el, 'rcE', e && e > WS.today() ? '' : 'Expiry must be after today.') && ok; if (!ok) return;
+        WS.stockReceive(x.storeCode, x.code, q, b, new Date(e + 'T12:00:00').getTime());
+        UI.audit('Stock received', 'Pharmacy stock', { id: x.id, label: x.item + ' · ' + x.store }, [['On hand', String(x.qty), String(x.qty + q)], ['Batch', '', b + ' exp ' + e]]);
+        live({ ws: opt.id, icon: 'package-plus', title: 'Stock received', text: `${x.item} · ${q} · ${x.store}` });
+        close(); draw(); UI.toast(`${q} × ${x.item} received into ${x.store}.`); });
+      const p = $('#dP', el); if (p) p.addEventListener('click', () => printRec(x));
+      const cc = $('#dC', el); if (cc) cc.addEventListener('click', () => { close(); UI.confirm({ title: `${C.cancel}: ${x.no}?`, body: 'The record keeps its full history.', confirm: C.cancel, reason: true, onConfirm: reason => {
+        const before = x.status; WS.cancel(opt.id, opt.icon, x.id, reason);
+        UI.audit(opt.name + ': ' + C.cancel, opt.name, { id: x.id, label: x.no }, [['Status', before, C.cancel]], { reason });
+        draw(); UI.toast(`${x.no}: ${C.cancel}.`); } }); });
+    } });
+  }
+  /* What a record shows beyond its columns: lab results, invoice lines, stock batches, stock for dispensing. */
+  const flagBadge = f => f ? `<span class="badge b-${/Critical/.test(f) ? 'err' : 'warn'}">${esc(f)}</span>` : '<span class="badge b-ok">Normal</span>';
+  const money = n => `<span class="mono">${WS.kwd(n)}</span>`;
+  function linesTable(x) {
+    return `<div class="table-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Group</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>${x.lines.map(l => `<tr><td>${esc(l.name)}</td><td>${esc(l.grp)}</td><td class="num mono">${l.qty}</td><td class="num">${money(l.unit)}${l.unit !== l.base ? `<div class="small muted">list ${WS.kwd(l.base)}</div>` : ''}</td><td class="num">${money(l.amt)}</td></tr>`).join('')}</tbody></table></div>
+      ${kv([['Gross', 'KWD ' + WS.kwd(x.gross)], x.disc ? ['Discount' + (x.scheme ? ' · ' + esc(x.scheme) : ''), '− KWD ' + WS.kwd(x.disc)] : null, ['Net', '<b>KWD ' + WS.kwd(x.amt) + '</b>'], ['Payer · ' + esc(x.payer), 'KWD ' + WS.kwd(x.payerAmt || 0)], ['Patient pays', '<b>KWD ' + WS.kwd(x.ptAmt == null ? x.amt : x.ptAmt) + '</b>'], x.claim ? ['Insurance claim', esc(x.claim)] : null, x.preauth ? ['Pre-authorization', esc(x.preauth)] : null, x.receipt ? ['Receipt', esc(x.receipt) + (x.mode ? ' · ' + esc(x.mode) : '')] : null])}`;
+  }
+  function extraHtml(x) {
+    let h = '';
+    if (x.results) h += `<h4 style="margin:18px 0 6px">${icon('flask-conical')} Results</h4><table class="tbl"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th><th>Normal range</th><th>Flag</th></tr></thead><tbody>${x.results.map(r => `<tr><td>${esc(r.name)}</td><td class="mono"><b>${esc(r.val)}</b></td><td>${esc(r.unit)}</td><td class="mono">${esc(r.range)}</td><td>${r.range ? flagBadge(r.flag) : ''}</td></tr>`).join('')}</tbody></table>`;
+    if (x.lines) h += `<h4 style="margin:18px 0 6px">${icon('receipt-text')} Invoice lines</h4>${linesTable(x)}`;
+    if (x.lots) h += `<h4 style="margin:18px 0 6px">${icon('boxes')} Batches</h4><table class="tbl"><thead><tr><th>Batch</th><th class="num">Quantity</th><th>Expiry</th></tr></thead><tbody>${x.lots.slice().sort((a, b) => a.e - b.e).map(l => `<tr><td class="mono">${esc(l.b)}</td><td class="num mono">${l.q}</td><td>${l.e - Date.now() < 60 * 864e5 ? `<span class="badge b-warn">${esc(WS.fmtDay(l.e))}</span>` : esc(WS.fmtDay(l.e))}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No stock in this store.</td></tr>'}</tbody></table>
+      ${canMove ? `<div class="ws-form" style="margin-top:14px"><div class="field"><label for="rcQ">Quantity received<span class="req">*</span></label><input class="input" id="rcQ" type="number" min="1" step="1"><div class="err hidden" data-err="rcQ"></div></div><div class="field"><label for="rcB">Batch<span class="req">*</span></label><input class="input mono" id="rcB" maxlength="20"><div class="err hidden" data-err="rcB"></div></div><div class="field"><label for="rcE">Expiry<span class="req">*</span></label><input class="input" id="rcE" type="date" min="${WS.addDays(WS.today(), 1)}"><div class="err hidden" data-err="rcE"></div></div></div>` : ''}`;
+    if (C.kind === 'rx' && C.mod === 'pharmacy' && !/Dispensed|Sent to ward|Refunded|Witnessed|Cancelled/.test(x.status)) { const d = WS.drugOf(x), st = WS.storeFor(opt.id);
+      if (d && st) { const have = WS.onHand(st.code, d.code); h += `<div class="used">${icon('boxes')} ${esc(st.name)}: ${have} on hand · ${x.qty} needed · KWD ${WS.kwd(d.price * x.qty)} to the patient's bill${have < x.qty ? ' · <b style="color:var(--error)">not enough stock</b>' : ''}${d.controlled ? ' · controlled drug, goes to the register' : ''}</div>`; } }
+    return h;
+  }
+  function printRec(x) {
+    const head = `<table class="tbl"><tbody><tr><th style="text-align:start">Number</th><td>${esc(x.no)}</td></tr>${C.cols.map(c => `<tr><th style="text-align:start">${esc(c[1])}</th><td>${esc(WS.text(c[2], x[c[0]]))}</td></tr>`).join('')}<tr><th style="text-align:start">Status</th><td>${esc(x.status)}</td></tr></tbody></table>`;
+    const body = x.results ? `<h3>Results</h3><table class="tbl"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th><th>Normal range</th><th>Flag</th></tr></thead><tbody>${x.results.map(r => `<tr><td>${esc(r.name)}</td><td><b>${esc(r.val)}</b></td><td>${esc(r.unit)}</td><td>${esc(r.range)}</td><td>${esc(r.flag || '')}</td></tr>`).join('')}</tbody></table>`
+      : x.lines ? `<h3>Invoice</h3>${linesTable(x)}` : '';
+    Kit.printDoc({ title: (x.results ? 'Laboratory report' : x.lines ? 'Invoice' : opt.name) + ' · ' + x.no, sub: m.name, html: head + body });
+  }
+  /* Result entry: the test's parameters from the Lab Masters, flagged against their ranges as they are typed. */
+  function resultDrawer(x) {
+    const ps = WS.labParams(x.testCode), list = ps.length ? ps : [{ code: 'RES', name: 'Result', unit: '' }];
+    const row = p => { const num = p.low !== '' && p.low != null || p.high !== '' && p.high != null; return `<tr><td><b>${esc(p.name)}</b></td><td style="width:170px"><input class="input${num ? ' mono' : ''}" data-rp="${esc(p.code)}" ${num ? 'type="number" step="any"' : 'type="text" maxlength="200"'} aria-label="${esc(p.name)}"><div class="err hidden" data-err="rp_${esc(p.code)}"></div></td><td>${esc(p.unit || '')}</td><td class="mono">${esc(WS.rangeTxt(p))}</td><td data-fl="${esc(p.code)}"></td></tr>`; };
+    UI.drawer({ title: 'Enter result · ' + x.item, sub: esc(x.pt.name + ' · ' + x.pt.mrn + ' · ' + x.no + ' · ' + (x.sample || '')), wide: true,
+      body: `<table class="tbl"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th><th>Normal range</th><th>Flag</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>
+        <div class="used">${icon('info')} Parameters, units, ranges and critical limits come from Lab Masters › Result parameters. A critical value raises a critical result for the doctor at once.</div>`,
+      foot: `<button class="btn" data-close>Cancel</button><button class="btn primary" id="rsSv">${icon('check')} Save results ${kbd('F8')}</button>`, onMount: (el, close) => {
+        const pOf = code => list.find(p => p.code === code);
+        el.addEventListener('input', e => { const i = e.target.closest('[data-rp]'); if (!i) return; const p = pOf(i.dataset.rp), f = WS.flagOf(p, i.value); $(`[data-fl="${CSS.escape(p.code)}"]`, el).innerHTML = i.value === '' || !WS.rangeTxt(p) ? '' : flagBadge(f); });
+        $('#rsSv', el).addEventListener('click', () => {
+          let ok = true; const res = [];
+          $$('[data-rp]', el).forEach(i => { const p = pOf(i.dataset.rp), v = i.value.trim(); if (!showErr(el, 'rp_' + p.code, v === '' ? 'Needed.' : '')) ok = false;
+            res.push({ code: p.code, name: p.name, unit: p.unit || '', range: WS.rangeTxt(p), val: i.type === 'number' ? Number(v) : v, flag: WS.flagOf(p, v) }); });
+          if (!ok) { const b = $('.err:not(.hidden)', el); if (b) b.previousElementSibling.focus(); return; }
+          WS.setResults(x, res); close(); move(x.id, true);
+        });
+      } });
+  }
+  /* Payment at the cashier: patient share, mode and reference. */
+  function payDrawer(x) {
+    const due = x.ptAmt == null ? x.amt : x.ptAmt;
+    UI.drawer({ title: 'Record payment · ' + x.no, sub: esc(x.pt.name + ' · ' + x.pt.mrn), wide: true, body: `${x.lines ? linesTable(x) : kv([['Amount', 'KWD ' + WS.kwd(x.amt)]])}
+      <div class="ws-form" style="margin-top:14px"><div class="field"><label for="pyM">Payment mode<span class="req">*</span></label>${sel('pyM', ['Cash', 'KNET', 'Credit card', 'Bank transfer', 'Cheque'], 'Cash')}</div>
+        <div class="field"><label for="pyR">Reference</label><input class="input mono" id="pyR" maxlength="30" placeholder="KNET or card reference"><div class="err hidden" data-err="pyR"></div></div>
+        <div class="field"><label>Amount to collect</label><div class="input mono" style="display:flex;align-items:center"><b>KWD ${WS.kwd(due)}</b></div></div></div>`,
+      foot: `<button class="btn" data-close>Cancel</button><button class="btn primary" id="pySv">${icon('banknote')} Collect KWD ${WS.kwd(due)} ${kbd('F8')}</button>`, onMount: (el, close) => {
+        $('#pySv', el).addEventListener('click', () => { const md = $('#pyM', el).value, ref = $('#pyR', el).value.trim();
+          if (!showErr(el, 'pyR', md !== 'Cash' && due > 0 && ref.length < 4 ? 'Enter the reference for ' + md + '.' : '')) return;
+          x.mode = md; x.payRef = ref; WS.save(); close(); move(x.id, true); });
+      } });
+  }
+  function move(id, ready) {
+    const cur = WS.records(opt.id, opt.icon).find(r => r.id === id); if (!cur) return;
+    if (!ready && C.pool === 'lab.orders' && cur.status === 'Received') return resultDrawer(cur);
+    if (!ready && C.pool === 'finance.bill.invoice' && cur.status === 'Billed') return payDrawer(cur);
+    const err = WS.preStep(opt.id, opt.icon, id); if (err) { UI.toast(err, 'err'); return; }
+    const before = cur.status;
+    const x = WS.advance(opt.id, opt.icon, id); if (!x) { UI.toast('This step could not be completed. Refresh and try again.', 'err'); return; }
+    UI.audit(opt.name + ': ' + x.status, opt.name, { id: x.id, label: x.no }, [['Status', before, x.status]]);
+    live({ ws: opt.id, icon: opt.icon, title: `${x.no}: ${x.status}`, text: (x.pt ? x.pt.name + ' · ' : '') + opt.name, beds: C.kind === 'adm' });
+    const crit = x.crit && x.status === 'Resulted', d = C.kind === 'rx' ? WS.drugOf(x) : null;
+    draw(); UI.toast(`${x.no}: ${x.status}.${C.onDone === 'bill' && x.status === 'Completed' ? ' Consultation bill raised.' : C.onCheckin === 'opd' && x.status === 'Checked in' ? ' Added to OPD visits.' : C.kind === 'adm' && x.status === 'Discharged' ? ' The bed is being cleaned and the bed charge is on the bill.' : ''}`
+      + (crit ? ' Critical value: the doctor has been alerted in Critical Results.' : '')
+      + (x.store && d && /Dispensed|Sent to ward/.test(x.status) ? ` ${x.qty} issued from ${x.store} and charged${d.controlled ? '; entered in the controlled drug register' : ''}.` : '')
+      + (x.claim && x.status === 'Billed' ? ` Claim ${x.claim} raised for ${x.payer}.` : '') + (x.receipt && x.status === 'Paid' ? ` Receipt ${x.receipt}.` : '')
+      + (x.ref && x.status === 'Sent to pharmacy' ? ` In the pharmacy queue as ${x.ref}.` : '') + (C.src === 'pstock' && x.status === 'Reorder raised' ? ' A purchase order draft is in Material Management.' : ''), crit ? 'err' : undefined);
+  }
+  /* Orders (CPOE): tests and exams straight from the Lab and Radiology masters. */
+  function orderDrawer() {
+    const pts = WS.load().patients.slice(0, 120), tests = WS.catActive('lab.tests'), exams = WS.catActive('radiology.exams');
+    const box = (kind, r, extra) => `<label class="check" style="display:flex;gap:8px;padding:5px 0"><input type="checkbox" data-oi="${kind}|${esc(r.name)}"><span><b>${esc(r.name)}</b> <span class="small muted">${esc(extra)} · KWD ${WS.kwd(r.price)}</span></span></label>`;
+    const sections = Array.from(new Set(tests.map(t => t.section)));
+    UI.drawer({ title: 'New order', sub: 'Tests and exams come from the Lab and Radiology masters, with their prices.', wide: true,
+      body: `<div class="ws-form"><div class="field"><label for="oPt">Patient<span class="req">*</span></label>${sel('oPt', ptOpts(pts), '', 'Choose a patient')}<div class="err hidden" data-err="oPt"></div></div>
+        <div class="field"><label for="oBy">Ordering doctor<span class="req">*</span></label>${sel('oBy', WS.DOCS, '', 'Choose')}<div class="err hidden" data-err="oBy"></div></div>
+        <div class="field"><label for="oPri">Priority<span class="req">*</span></label>${sel('oPri', ['Routine', 'Urgent', 'STAT'], 'Routine')}</div><div class="field"><label for="oQ">Find</label><input class="input" id="oQ" type="search" placeholder="Test or exam name"></div></div>
+        <div class="ws-grid" style="margin-top:12px;grid-template-columns:repeat(2, minmax(0, 1fr))"><div><h4 style="margin:0 0 6px">${icon('flask-conical')} Laboratory</h4>${sections.map(sc => `<div class="ws-g" style="margin:8px 0 2px">${esc(sc)}</div>${tests.filter(t => t.section === sc).map(t => box('lab', t, (WS.catName('lab.samples', t.sample)) + ' · ' + t.tat + ' h')).join('')}`).join('')}</div>
+        <div><h4 style="margin:0 0 6px">${icon('scan-line')} Radiology</h4>${exams.map(x => box('rad', x, WS.catName('radiology.modalities', x.modality))).join('')}</div></div>
+        <div class="used" id="oSum">${icon('info')} Choose one or more tests or exams.</div><div class="err hidden" data-err="oSel"></div>`,
+      foot: `<button class="btn" data-close>Cancel</button><button class="btn primary" id="oSv">${icon('check')} Place order ${kbd('F8')}</button>`, onMount: (el, close) => {
+        const chosen = () => $$('[data-oi]', el).filter(i => i.checked).map(i => i.dataset.oi.split('|'));
+        const price = ([k, n]) => (k === 'lab' ? tests : exams).find(r => r.name === n).price;
+        el.addEventListener('change', e => { if (!e.target.matches('[data-oi]')) return; const c = chosen(); $('#oSum', el).innerHTML = c.length ? `${icon('receipt-text')} ${c.length} item${c.length === 1 ? '' : 's'} · KWD ${WS.kwd(c.reduce((n, i) => n + Number(price(i)), 0))} to the patient's charges` : `${icon('info')} Choose one or more tests or exams.`; });
+        $('#oQ', el).addEventListener('input', e => { const t = e.target.value.toLowerCase(); $$('[data-oi]', el).forEach(i => { i.closest('label').style.display = !t || i.dataset.oi.toLowerCase().includes(t) ? 'flex' : 'none'; }); });
+        $('#oSv', el).addEventListener('click', () => {
+          const pi = $('#oPt', el).value, by = $('#oBy', el).value, c = chosen();
+          let ok = showErr(el, 'oPt', pi === '' ? 'Choose the patient.' : ''); ok = showErr(el, 'oBy', by ? '' : 'Choose the doctor.') && ok; ok = showErr(el, 'oSel', c.length ? '' : 'Choose at least one test or exam.') && ok; if (!ok) return;
+          const pt = pts[+pi], pri = $('#oPri', el).value, made = c.map(([, n]) => WS.add(opt.id, opt.icon, { pt, item: n, pri, by }));
+          made.forEach(x => UI.audit(opt.name + ': created', opt.name, { id: x.id, label: x.no }, [['Patient', '', pt.name], ['Order', '', x.item], ['Sent to', '', x.ref || '']]));
+          live({ ws: 'lab.orders', icon: 'list-plus', title: `${made.length} order${made.length === 1 ? '' : 's'} placed`, text: `${pt.name} · ${made.map(x => x.item).join(', ')}` });
+          close(); draw(); UI.toast(`${made.length} order${made.length === 1 ? '' : 's'} placed for ${pt.name}: sent to ${made.map(x => x.ref).filter(Boolean).join(', ')}.`);
+        });
+      } });
+  }
+  /* Invoice: the patient's unbilled charges plus services from the price master, priced for the payer. */
+  function invoiceDrawer() {
+    const pts = WS.load().patients.slice(0, 150), svcs = WS.catActive('finance.services'), payers = WS.catActive('insurance.payers'), schemes = WS.catActive('finance.schemes');
+    let pt = null, extra = [];
+    UI.drawer({ title: 'New invoice', sub: 'Charges come from consultations, lab, radiology, pharmacy and bed days. Prices follow the payer\'s price list.', wide: true,
+      body: `<div class="ws-form"><div class="field full"><label for="ivPt">Patient<span class="req">*</span></label>${sel('ivPt', pts.map((p, i) => [i, `${p.name} · ${p.mrn}${WS.unbilled(p.mrn).length ? ' · ' + WS.unbilled(p.mrn).length + ' unbilled' : ''}`]), '', 'Choose a patient')}<div class="err hidden" data-err="ivPt"></div></div>
+        <div class="field"><label for="ivPy">Payer<span class="req">*</span></label>${sel('ivPy', payers.map(p => [p.code, p.name + (p.type === 'Self pay' ? '' : ' · ' + p.cover + '% cover')]), '')}</div>
+        <div class="field"><label for="ivSc">Discount scheme</label>${sel('ivSc', [['', 'None']].concat(schemes.map(x => [x.code, x.name + ' · ' + x.pct + '%'])), '')}</div></div>
+        <h4 style="margin:16px 0 6px">${icon('list-checks')} Unbilled charges</h4><div id="ivCh" class="small muted">Choose the patient first.</div>
+        <h4 style="margin:16px 0 6px">${icon('plus')} Add a service</h4><div class="ws-bar" style="padding:0">${sel('ivSv', svcs.map(x => [x.code, x.name + ' · KWD ' + WS.kwd(x.price)]), '', 'Choose a service')}<input class="input" id="ivSq" type="number" min="1" value="1" style="width:90px;min-width:0" aria-label="Quantity"><button class="btn" type="button" id="ivAdd">${icon('plus')} Add</button></div>
+        <div id="ivTot" style="margin-top:14px"></div><div class="err hidden" data-err="ivTot"></div>`,
+      foot: `<button class="btn" data-close>Cancel</button><button class="btn primary" id="ivSv">${icon('check')} Create invoice ${kbd('F8')}</button>`, onMount: (el, close) => {
+        const items = () => $$('[data-ch]', el).filter(i => i.checked).map(i => WS.charges().find(c => c.id === i.dataset.ch)).filter(Boolean).concat(extra);
+        const total = () => { const its = items(); if (!its.length) { $('#ivTot', el).innerHTML = ''; return; } const v = WS.calc(its, $('#ivPy', el).value, $('#ivSc', el).value);
+          $('#ivTot', el).innerHTML = linesTable({ lines: v.lines, gross: v.gross, disc: v.disc, scheme: v.schemeName, amt: v.net, payer: v.payerName, payerAmt: v.payerAmt, ptAmt: v.ptAmt }) + (v.approval && v.approval !== 'None' ? `<div class="used">${icon('shield-check')} This scheme needs approval by the ${esc(v.approval.toLowerCase())}; it is recorded on the invoice.</div>` : '') + (v.preauth ? `<div class="used">${icon('shield-question-mark')} Payer share is above the payer's pre-authorization limit: a pre-authorization request will be raised.</div>` : ''); };
+        const charges = () => { const l = WS.unbilled(pt.mrn); $('#ivCh', el).innerHTML = l.length ? `<table class="tbl"><tbody>${l.map(c => `<tr><td style="width:30px"><input type="checkbox" data-ch="${c.id}" checked aria-label="${esc(c.name)}"></td><td>${esc(c.name)}</td><td>${esc(c.grp)}</td><td class="num mono">${c.qty}</td><td class="num">${money(c.price * c.qty)}</td><td class="small muted">${esc(WS.ago(c.at))}</td></tr>`).join('')}</tbody></table>` : '<span class="small muted">No unbilled charges. Add services below.</span>'; };
+        $('#ivPt', el).addEventListener('change', e => { pt = e.target.value === '' ? null : pts[+e.target.value]; extra = []; if (pt) { $('#ivPy', el).value = WS.payerOf(pt); charges(); } else $('#ivCh', el).textContent = 'Choose the patient first.'; total(); });
+        el.addEventListener('change', e => { if (e.target.matches('[data-ch], #ivPy, #ivSc')) total(); });
+        $('#ivAdd', el).addEventListener('click', () => { const sv = svcs.find(x => x.code === $('#ivSv', el).value), q = Math.max(1, +$('#ivSq', el).value || 1); if (!sv) return; extra.push({ grp: 'Services', code: sv.code, name: sv.name, qty: q, price: sv.price }); total(); });
+        $('#ivSv', el).addEventListener('click', () => {
+          let ok = showErr(el, 'ivPt', pt ? '' : 'Choose the patient.'); ok = showErr(el, 'ivTot', items().length ? '' : 'Choose a charge or add a service.') && ok; if (!ok) return;
+          const x = WS.invoice(pt, items(), $('#ivPy', el).value, $('#ivSc', el).value);
+          UI.audit('Invoice created', opt.name, { id: x.id, label: x.no }, [['Patient', '', pt.name], ['Net', '', 'KWD ' + WS.kwd(x.amt)], ['Payer share', '', 'KWD ' + WS.kwd(x.payerAmt)], ['Patient share', '', 'KWD ' + WS.kwd(x.ptAmt)]]);
+          live({ ws: opt.id, icon: 'receipt-text', title: `Invoice ${x.no}`, text: `${pt.name} · KWD ${WS.kwd(x.amt)}` });
+          close(); filter = ''; draw(); UI.toast(`${x.no} created: KWD ${WS.kwd(x.amt)}, patient pays KWD ${WS.kwd(x.ptAmt)}.${x.preauth ? ' Pre-authorization ' + x.preauth + ' requested.' : ''}`);
+        });
+      } });
+  }
+  function newRecord() {
+    if (opt.id === 'emr.consult.orders') return orderDrawer();
+    if (C.pool === 'finance.bill.invoice') return invoiceDrawer();
+    const pts = (C.kind === 'adm' ? WS.freePatients() : WS.load().patients).slice(0, 80), O = C.optsNow();
+    if (C.kind === 'adm' && !(O.bed || []).length) { UI.toast('No vacant bed. Free a bed on the bed board first.', 'err'); return; }
+    const fs = C.kind === 'patient'
+      ? [['f_name', 'Full name', 'text'], ['f_sex', 'Sex', 'sel', ['F', 'M']], ['f_age', 'Age', 'number'], ['f_mobile', 'Mobile', 'text', null, '+965 '], ['f_nat', 'Nationality', 'sel', ['Kuwaiti', 'Egyptian', 'Indian', 'Filipino', 'Syrian', 'Jordanian', 'Saudi', 'Pakistani', 'Lebanese']], ['f_payer', 'Payer', 'sel', WS.catActive('insurance.payers').map(p => [p.code, p.name])]]
+      : C.cols.filter(c => c[2] !== 'time' && !(C.kind === 'adm' && c[0] === 'los') && !(C.src === 'appts' && c[0] === 'clinic')).map(c => { const o = O[c[0]] || (c[2] === 'pri' ? ['Routine', 'Urgent', 'STAT'] : null); return [c[0], c[1], c[2] === 'pt' ? 'pt' : o ? 'sel' : c[2] === 'money' || c[2] === 'num' ? 'number' : c[2] === 'date' ? 'date' : 'text', o]; });
+    const inp = ([k, label, t, o, ph]) => `<div class="field"><label for="n_${k}">${esc(label)}<span class="req">*</span></label>${t === 'pt' ? sel('n_' + k, ptOpts(pts), '', 'Choose a patient')
+      : t === 'sel' ? sel('n_' + k, o, '', 'Choose') : `<input class="input" id="n_${k}" type="${t === 'number' ? 'number' : t === 'date' ? 'date' : 'text'}" ${t === 'number' ? 'min="0" step="any"' : ''} value="${esc(ph || '')}">`}<div class="err hidden" data-err="n_${k}"></div></div>`;
+    UI.drawer({ title: 'New ' + C.noun, sub: esc(opt.name), body: `<div class="ws-form">${fs.map(inp).join('')}</div>`, foot: `<button class="btn" data-close>Cancel</button><button class="btn primary" id="nSv">${icon('check')} Save ${kbd('F8')}</button>`, onMount: (el, close) => {
+      $('#nSv', el).addEventListener('click', () => {
+        const v = {}, bad = [];
+        fs.forEach(([k, , t]) => { const e = $('#n_' + k, el), val = e.value.trim();
+          const msg = !val || (k === 'f_mobile' && val === '+965') ? 'Needed.' : k === 'f_mobile' && val.replace(/\D/g, '').length !== 11 ? 'Enter the 8-digit mobile number after +965.' : '';
+          if (!showErr(el, 'n_' + k, msg)) bad.push(e);
+          v[k] = t === 'pt' ? pts[+val] : t === 'number' ? Number(val) : t === 'date' ? new Date(val).getTime() : val; });
+        if (bad.length) { bad[0].focus(); return; }
+        let fields = v;
+        if (C.kind === 'patient') { const p = WS.person(Math.random); Object.assign(p, { name: v.f_name, sex: v.f_sex, age: v.f_age, mobile: v.f_mobile, nat: v.f_nat, payer: v.f_payer }); WS.load().patients.unshift(p); fields = { pt: p, ageSex: p.age + ' / ' + p.sex, mobile: p.mobile, nat: p.nat, no: p.mrn }; }
+        const x = WS.add(opt.id, opt.icon, fields);
+        if (!x) { UI.toast('Could not save: the bed is no longer vacant.', 'err'); close(); draw(); return; }
+        UI.audit(opt.name + ': created', opt.name, { id: x.id, label: x.no }, C.cols.filter(c => c[2] !== 'time').map(c => [c[1], '', WS.text(c[2], x[c[0]])]));
+        live({ ws: opt.id, icon: opt.icon, title: `New ${C.noun} ${x.no}`, text: (x.pt ? x.pt.name + ' · ' : '') + opt.name, beds: C.kind === 'adm' });
+        close(); filter = ''; draw(); UI.toast(`${x.no} saved.${C.kind === 'adm' ? ' Bed ' + x.bedCode + ' is now occupied.' : ''}`);
+      });
+    } });
+  }
+
+  /* ---------- wiring ---------- */
+  function draw() { if (!opt) overview(); else if (K === 'beds') bedBoard(); else if (K === 'report') reports(); else if (K === 'masters') masters(); else if (K === 'calendar') calendar(); else if (K === 'sessions') sessionsView(); else list(); }
+  function calGo(a) {
+    const step = cal.view === 'day' ? 1 : cal.view === 'week' ? 7 : 0;
+    if (a === 'today') cal.date = WS.today();
+    else if (a === 'prev' || a === 'next') { if (step) cal.date = WS.addDays(cal.date, a === 'prev' ? -step : step); else { const d = new Date(cal.date + 'T12:00:00'); d.setDate(1); d.setMonth(d.getMonth() + (a === 'prev' ? -1 : 1)); cal.date = d.toISOString().slice(0, 10); } }
+    else if (['day', 'week', 'month'].includes(a)) cal.view = a;
+    else if (a === 'free') { const docs = (cal.doc ? [WS.catRow('appointments.doctors', cal.doc)] : docsF()).filter(Boolean); let best = null;
+      docs.forEach(d => { const f = WS.nextFree(d.code, cal.date < WS.today() ? WS.today() : cal.date); if (f && (!best || WS.atOf(f.date, f.time) < WS.atOf(best.date, best.time))) best = Object.assign({ doc: d.code }, f); });
+      if (!best) { UI.toast('No free slot in the next three weeks for this selection.', 'err'); return; }
+      cal.date = best.date; draw(); bookDrawer(best.doc, best.date, best.time); return; }
+    draw();
+  }
+  host.addEventListener('click', e => {
+    const t = e.target.closest('[data-st],[data-adv],[data-bed],[data-run],[data-mtab],[data-mnew],[data-bulk],[data-ward],[data-cal],[data-slot],[data-appt],[data-day],[data-sess],[data-newsess],[data-newleave],[data-leave],tr[data-mid],tr.ws-row');
+    if (!t) return; const d = t.dataset;
+    if (d.st != null && t.matches('[data-st]')) { filter = d.st; draw(); return; }
+    if (d.adv) { e.stopPropagation(); move(d.adv); return; }
+    if (d.bed) return bedDrawer(d.bed);
+    if (d.run != null && t.matches('[data-run]')) return runReport(+d.run);
+    if (d.mtab) { mTab = d.mtab; term = ''; draw(); return; }
+    if (d.mnew) return editMaster(mTab, null);
+    if (d.bulk) return bulkBeds();
+    if (d.ward != null && t.matches('[data-ward]')) { wardF = d.ward; draw(); return; }
+    if (d.cal) return calGo(d.cal);
+    if (d.slot) { const [doc, date, time] = d.slot.split('|'); return bookDrawer(doc, date, time); }
+    if (d.appt) return apptDrawer(d.appt);
+    if (d.day) { cal.date = d.day; cal.view = 'day'; draw(); return; }
+    if (d.sess) return editMaster('appointments.sessions', WS.cat('appointments.sessions').find(x => x.id === d.sess));
+    if (d.newsess != null && t.matches('[data-newsess]')) { const [doc, day] = d.newsess.split('|'); return editMaster('appointments.sessions', null, { doctor: doc || '', days: day || 'Sun,Mon,Tue,Wed,Thu', start: '08:00', end: '12:00', slot: 15 }); }
+    if (d.newleave) return editMaster('appointments.leaves', null, { from: WS.today(), to: WS.today() });
+    if (d.leave) return editMaster('appointments.leaves', WS.cat('appointments.leaves').find(x => x.id === d.leave));
+    if (d.mid) return editMaster(mTab, WS.cat(mTab).find(x => x.id === d.mid));
+    if (t.matches('tr.ws-row')) detail(d.id);
+  });
+  /* page-head buttons (outside #ws) */
+  if (pageHead) pageHead.addEventListener('click', e => { const t = e.target.closest('[data-cal],[data-newsess],[data-newleave]'); if (!t) return;
+    if (t.dataset.cal) return calGo(t.dataset.cal);
+    if (t.dataset.newsess != null) return editMaster('appointments.sessions', null, { days: 'Sun,Mon,Tue,Wed,Thu', start: '08:00', end: '12:00', slot: 15 });
+    if (t.dataset.newleave) return editMaster('appointments.leaves', null, { from: WS.today(), to: WS.today() }); });
+  host.addEventListener('input', e => { if (e.target.id === 'wsQ') { term = e.target.value; keepSearch.on = true; draw(); keepSearch.on = false; } });
+  host.addEventListener('change', e => {
+    if (e.target.id === 'mInactive') { mInactive = e.target.checked; draw(); }
+    if (e.target.id === 'calClinic') { cal.clinic = e.target.value; cal.doc = ''; draw(); }
+    if (e.target.id === 'calDoc') { cal.doc = e.target.value; draw(); }
+  });
+  const nb = $('#wsNew'); if (nb) nb.addEventListener('click', newRecord);
+  const pb = $('#wsPrint'); if (pb) pb.addEventListener('click', () => {
+    const recs = WS.records(opt.id, opt.icon).filter(x => !filter || x.status === filter);
+    Kit.printDoc({ title: opt.name + (filter ? ' · ' + filter : ''), sub: m.name + ' · ' + WS.fmtDay(Date.now()), html: `<table class="tbl"><thead><tr><th>Number</th>${C.cols.map(c => `<th>${esc(c[1])}</th>`).join('')}<th>Status</th></tr></thead><tbody>${recs.map(x => `<tr><td>${esc(x.no)}</td>${C.cols.map(c => `<td>${esc(WS.text(c[2], x[c[0]]))}</td>`).join('')}<td>${esc(x.status)}</td></tr>`).join('')}</tbody></table>` });
+  });
+  /* Activity elsewhere in the hospital refreshes what is on screen (not while a panel is open or while typing). */
+  window.addEventListener('orbit:live', e => {
+    if (document.querySelector('.drawer, .modal') || (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) return;
+    const ev = e.detail || {};
+    if (!opt) { if (ev.mod === m.id) overview(); return; }
+    if (ev.ws === opt.id || (K === 'beds' && ev.beds) || (K === 'calendar' && /^appointments\./.test(ev.ws || '')) || (C.src === 'appts' && /^appointments\./.test(ev.ws || ''))) { const sy = window.scrollY, cw = $('.cal-wrap'), cs = cw ? cw.scrollTop : 0; draw(); window.scrollTo(0, sy); const cw2 = $('.cal-wrap'); if (cw2) cw2.scrollTop = cs; }
+    else { const tb = $('.ws-tabs'); if (tb && ev.mod === m.id) tb.outerHTML = tabs(); }
+  });
+  /* keyboard: page-level hooks used by keys.js */
+  window.WSPage = { cal: K === 'calendar' ? calGo : null };
+  draw();
+  if (opt && C.openNew && canNew) newRecord();
+});
+</script>
+</body>
+</html>

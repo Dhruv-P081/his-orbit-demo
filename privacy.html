@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy notice · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script>
+<style>
+body { background: var(--canvas-top); }
+.pv { max-width: 640px; margin: 8vh auto; padding: 32px 36px; }
+.pv h1 { font-size: 22px; margin: 0 0 12px; }
+.pv p, .pv li { color: var(--sub); line-height: 1.6; }
+.pv h2 { font-size: 15px; margin: 18px 0 6px; }
+.pv ul { margin: 0 0 8px; padding-inline-start: 20px; }
+</style>
+</head>
+<body>
+<main class="card pv" id="pv"></main>
+<script>
+  const { $, esc, db } = UI, s = db.support || {};
+  /* A short, plain privacy notice for staff. Each sentence is its own text so the Arabic screen translates it. */
+  $('#pv').innerHTML = `<h1>Privacy notice</h1>
+    <p>This system is for authorized hospital staff only.</p>
+    <h2>What is collected</h2>
+    <ul>
+      <li>Your sign-in name, the time you sign in and out, and the device you use.</li>
+      <li>A record of what you do in the system (the activity log), such as records you add or change.</li>
+    </ul>
+    <p>Passwords and verification codes are never written to the activity log.</p>
+    <h2>Who can see it</h2>
+    <p>Only staff whose role allows it, such as system administrators and auditors, can see the activity log, and only for the hospitals and branches they look after.</p>
+    <h2>Questions</h2>
+    <p>Contact the IT Helpdesk.</p>
+    <p class="pv-contact"><bdi dir="ltr">${esc(s.phone || '')}</bdi> · <a href="mailto:${esc(s.email || '')}" translate="no">${esc(s.email || '')}</a></p>
+    <p><a href="login.html">Back to sign in</a></p>`;
+</script>
+</body>
+</html>

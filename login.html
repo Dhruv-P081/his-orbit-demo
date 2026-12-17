@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Tibbi Orbit</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+  <link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+  <script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script>
+  <script src="assets/data.js?v=824571a887"></script>
+  <script src="assets/data-core.js?v=824571a887"></script>
+  <script src="assets/data-settings.js?v=824571a887"></script>
+  <script src="assets/i18n-ar.js?v=824571a887"></script>
+  <script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script>
+  <script src="assets/ui.js?v=824571a887"></script>
+  <script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script>
+  <script src="assets/bilingual.js?v=824571a887"></script>
+  <style>
+    /* ===== Sign-in: Tibbi Orbit design (department orbit on the left, sign-in form on the right) =====
+     * Brand colours come from the theme (Tibbi Navy, Care Teal, Orbit Aqua). The sign-in screen is always light.
+     * Page tokens use the --lg- prefix so the system variables (--line, --error, ...) are not changed. */
+    .to-page {
+      /* Tibbi Orbit brand colours exactly as in the design (fixed: the sign-in page does not take the hospital theme). */
+      --lg-navy: #1F3566; --lg-navy-hover: #18294F; --lg-teal: #33817F; --lg-aqua: #62C6CA; --lg-error: #C0392B;
+      --lg-panel: #16264A; --lg-ink: #2A2B2D; --lg-mist: #F2F7F8;
+      --lg-muted: #5B6475; --lg-border: #CBD4DE; --lg-border-hover: #9EABBA; --lg-ph: #7A8494; --lg-line: #E4E9EE;
+      --lg-danger: #C2410C; --lg-warn: #9A6700; --lg-warn-bg: #FFF6DB;
+      --lg-ring: color-mix(in srgb, var(--lg-aqua) 25%, transparent);
+      --lg-radius: 10px;
+      --lg-head: 'Montserrat', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      --lg-ui: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      --edge-y: 40px; --edge-x: 56px;
+      display: grid; grid-template-columns: 42fr 58fr; min-height: 100vh;
+      /* Same text base as the design: 16px, normal line height, Inter without the app's stylistic alternates. */
+      font-family: var(--lg-ui); font-size: 16px; line-height: normal; font-feature-settings: normal; font-variant-numeric: normal;
+      color: var(--lg-ink); background: #fff; -webkit-font-smoothing: antialiased;
+    }
+    [dir="rtl"] .to-page { --lg-head: 'IBM Plex Sans Arabic', sans-serif; --lg-ui: 'IBM Plex Sans Arabic', sans-serif; }
+    body { margin: 0; background: #fff; }
+    /* No reserved scrollbar space on the sign-in page: the layout uses the full window width, as in the design. */
+    html { scrollbar-gutter: auto; }
+
+    /* ---------- Left: department orbit ---------- */
+    .to-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: var(--edge-y) var(--edge-x); background: var(--lg-panel); color: #fff; }
+    .to-brand::after { content: ""; position: absolute; left: 50%; top: 60%; width: 900px; height: 900px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(98, 198, 202, .10), transparent 60%); pointer-events: none; }
+    .to-brand .to-headline { position: relative; margin: 4px 0 0; font-family: var(--lg-head); font-weight: 300; font-size: clamp(34px, 3vw, 46px); line-height: 1.12; letter-spacing: -.01em; color: #fff; }
+    .to-brand .to-headline span { display: inline-block; margin-top: 2px; color: var(--lg-aqua); font-weight: 700; letter-spacing: -.015em; }
+    /* Arabic headline as in the design: taller lines, same slight negative spacing (the app sets 0 for Arabic text;
+     * a negative value only tightens the letters, the joins stay connected). */
+    [dir="rtl"] .to-brand .to-headline { line-height: 1.45; letter-spacing: -.01em !important; }
+    [dir="rtl"] .to-brand .to-headline span { letter-spacing: -.015em !important; }
+    /* Normal line breaking, as in the design (the app balances headings and paragraphs). */
+    .to-page :is(.to-headline, .to-lede, .to-by, .to-caps, .to-msg) { text-wrap: wrap; }
+    .to-lede { position: relative; max-width: 440px; margin: 20px 0 0; font-size: 16px; font-weight: 400; line-height: 1.65; color: #B4BFD3; }
+    .to-by { position: relative; height: 20px; margin: 0; font-size: 13px; line-height: 20px; color: #8E9BB5; }
+    .to-orbit { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 24px 0; }
+    .to-orbit svg { width: 100%; height: 100%; max-width: 600px; max-height: min(540px, 62vh); overflow: visible; }
+    .to-node { cursor: default; transition: opacity .2s; }
+    .to-node circle.bg { fill: #1A2B54; stroke: rgba(98, 198, 202, .28); stroke-width: 1.2; transition: fill .2s, stroke .2s; }
+    .to-node path { fill: none; stroke: #9FB3CB; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .to-node text { fill: #9FAEC6; font: 500 17px var(--lg-ui); text-anchor: middle; transition: fill .2s; }
+    .to-node:hover circle.bg { fill: #22396B; stroke: var(--lg-aqua); }
+    .to-node:hover path { stroke: #DDF1F2; }
+    .to-node:hover text { fill: var(--lg-aqua); }
+    [dir="rtl"] .to-node text { direction: rtl; unicode-bidi: normal; }
+
+    /* ---------- Right: sign in ---------- */
+    .to-auth { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 var(--edge-x); background: #fff; }
+    .to-lang { position: absolute; top: var(--edge-y); inset-inline-end: var(--edge-x); z-index: 2; }
+    .to-lang-switch { display: flex; gap: 2px; height: 40px; padding: 4px; border: 1px solid var(--lg-border); border-radius: 999px; background: #fff; }
+    .to-lang-switch button { min-width: 44px; height: 30px; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--lg-muted); font: 600 13px 'Inter', system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; transition: background-color .15s, color .15s; }
+    .to-lang-switch button[lang="ar"] { font: 600 15px 'IBM Plex Sans Arabic', sans-serif; letter-spacing: 0; }
+    [dir="rtl"] .to-lang-switch button[lang="en"] { letter-spacing: .04em !important; }   /* Latin "EN" keeps its spacing on the Arabic page */
+    .to-lang-switch button:hover { color: var(--lg-ink); }
+    .to-lang-switch button[aria-pressed="true"] { background: var(--lg-navy); color: #fff; cursor: default; }
+    .to-lang-switch button:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 1px; }
+
+    .to-auth .auth-card { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 420px; margin: 0; padding: 96px 0 24px; }
+    .to-auth .auth-card .la-panel { padding: 0; border: 0; background: none; box-shadow: none; }
+    .to-logo { display: block; width: 270px; max-width: 100%; height: auto; margin: 0 auto 36px; }
+
+    .to-field { margin-bottom: 20px; }
+    .to-field > label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--lg-ink); }
+    .to-control { position: relative; }
+    .to-control > .to-lead { position: absolute; inset-inline-start: 16px; top: 50%; z-index: 1; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--lg-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .to-control:focus-within > .to-lead { stroke: var(--lg-teal); }
+    body .to-auth .to-input { display: block; width: 100%; height: 50px; margin: 0; padding: 0; padding-inline: 46px 16px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius); background: #fff; color: var(--lg-ink); font: 400 16px var(--lg-ui); box-shadow: none; transition: border-color .15s, box-shadow .15s; }
+    body .to-auth .to-input--pw { padding-inline-end: 54px; }
+    body .to-auth .to-input::placeholder { color: var(--lg-ph); opacity: 1; }
+    body .to-auth .to-input:hover { border-color: var(--lg-border-hover); }
+    body .to-auth .to-input:focus { outline: none; border-color: var(--lg-teal); box-shadow: 0 0 0 4px var(--lg-ring); }
+    body .to-auth .to-pw { position: absolute; inset-inline-end: 6px; top: 50%; display: grid; place-items: center; width: 40px; height: 38px; margin: 0; padding: 0; transform: translateY(-50%); border: 0; border-radius: 8px; background: none; color: var(--lg-muted); cursor: pointer; }
+    body .to-auth .to-pw:hover { background: var(--lg-mist); color: var(--lg-ink); }
+    .to-pw:focus-visible { outline: 2px solid var(--lg-aqua); }
+    body .to-auth .to-pw svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* Empty field on Sign In: red border and a message under the field, as in the design. */
+    .to-msg { display: none; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13.5px; color: var(--lg-error); }
+    .to-field.has-error .to-msg { display: flex; }
+    body .to-auth .to-field.has-error .to-input { border-color: var(--lg-error); }
+    .to-caps { display: flex; align-items: center; gap: 6px; width: fit-content; margin: 8px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--lg-warn-bg); color: var(--lg-warn); font-size: 13.5px; }
+
+    .to-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 0 24px; }
+    .to-check { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--lg-ink); }
+    /* The design uses the browser's own checkbox in Tibbi Navy (the app's drawn checkbox is turned off here). */
+    body .to-auth .to-check input[type=checkbox] { -webkit-appearance: checkbox; appearance: auto; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; accent-color: var(--lg-navy); cursor: pointer; }
+    body .to-auth .to-check input[type=checkbox]::before { content: none; display: none; }
+    body .to-auth .to-check input[type=checkbox]:hover { box-shadow: none; }
+    body .to-auth .to-check input[type=checkbox]:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; box-shadow: none; }
+    .to-check label { margin: 0; font-size: 14.5px; font-weight: 400; color: var(--lg-ink); cursor: pointer; }
+    .to-tip { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--lg-muted); cursor: help; }
+    body .to-auth .to-tip > svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    .to-tip:focus-visible { outline: 2px solid var(--lg-aqua); }
+    /* --tip-shift moves the box sideways only when it would leave a narrow screen (see fitTip); the arrow stays on the icon. */
+    .to-tip__box { position: absolute; bottom: calc(100% + 10px); left: 50%; z-index: 5; width: 240px; padding: 10px 12px; transform: translateX(calc(-50% + var(--tip-shift, 0px))); border-radius: 8px; background: var(--lg-ink); color: #fff; font-size: 12.5px; font-weight: 400; line-height: 1.45; text-align: start; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; }
+    .to-tip__box::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: calc(-6px - var(--tip-shift, 0px)); border: 6px solid transparent; border-top-color: var(--lg-ink); }
+    .to-tip:hover .to-tip__box, .to-tip:focus .to-tip__box { opacity: 1; visibility: visible; }
+    body .to-auth .to-link { margin: 0; padding: 0; border: 0; background: none; color: var(--lg-teal); font: 600 14.5px var(--lg-ui); text-decoration: none; white-space: nowrap; cursor: pointer; }
+    body .to-auth .to-link:hover { text-decoration: underline; }
+    .to-link:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; border-radius: 2px; }
+
+    body .to-auth .to-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; margin: 0; padding: 0; border: 0; border-radius: var(--lg-radius); background: var(--lg-navy); color: #fff; font: 600 16px var(--lg-ui); cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+    body .to-auth .to-btn:hover:not(:disabled) { background: var(--lg-navy-hover); box-shadow: 0 6px 16px rgba(31, 53, 102, .22); }
+    .to-btn:focus-visible { outline: 3px solid var(--lg-aqua); outline-offset: 2px; }
+    body .to-auth .to-btn:disabled { opacity: .75; cursor: not-allowed; }
+    /* Signing in: spinner and busy look as in the design (the button stays disabled so it cannot be sent twice). */
+    body .to-auth .to-btn:disabled:has(.spinner) { opacity: .9; cursor: progress; }
+    body .to-auth .to-btn .spinner { flex: none; width: 16px; height: 16px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+
+    .to-divider { display: flex; align-items: center; gap: 14px; margin: 24px 0 16px; font-size: 13px; color: var(--lg-muted); }
+    .to-divider::before, .to-divider::after { content: ""; flex: 1; height: 1px; background: var(--lg-line); }
+    .to-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    body .to-auth .to-qbtn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; margin: 0; padding: 0 12px; border: 1px solid var(--lg-border); border-radius: var(--lg-radius); background: #fff; color: var(--lg-navy); font: 600 14px var(--lg-ui); text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color .15s, background-color .15s; }
+    body .to-auth .to-qbtn:hover { border-color: var(--lg-navy); background: var(--lg-mist); color: var(--lg-navy); text-decoration: none; }
+    .to-qbtn:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; }
+    body .to-auth .to-qbtn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* Toned quick buttons: icon, text and border in one colour family (same proportions as the app's outline danger
+     * button: 35% tint border), hover = full-colour border on a light tint of the same colour. */
+    .to-qbtn--danger { --q: var(--lg-danger); }
+    .to-qbtn--teal { --q: var(--lg-teal); }
+    body .to-auth :is(.to-qbtn--danger, .to-qbtn--teal) { border-color: color-mix(in srgb, var(--q) 35%, #fff); color: var(--q); }
+    body .to-auth :is(.to-qbtn--danger, .to-qbtn--teal):hover { border-color: var(--q); background: color-mix(in srgb, var(--q) 8%, #fff); color: var(--q); }
+
+    .to-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding: 16px 0 var(--edge-y); font-size: 13px; line-height: 20px; color: var(--lg-muted); }
+    .to-foot a { color: var(--lg-muted); text-decoration: none; }
+    /* Arabic: "IT Support:" reads first, then the number (the number itself is kept left-to-right by its <bdi>). */
+    [dir="rtl"] .to-foot a { direction: rtl; unicode-bidi: normal; }
+    .to-foot a:hover { color: var(--lg-teal); text-decoration: underline; text-underline-offset: auto; }
+    .to-foot .sep { opacity: .4; }
+
+    /* ---------- The other steps in the same card: new password, verification, forgot password,
+     * emergency access, reset link, device limit. Same fields and buttons as the sign-in form.
+     * Their sizes are !important because the app-wide control sizes (premium.css) are. ---------- */
+    .to-auth .auth-card h2:not(.sr) { margin: 0; font-family: var(--lg-head); font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--lg-ink); }
+    .to-auth .auth-card .sub { margin: 8px 0 24px; font-size: 14.5px; line-height: 1.6; color: var(--lg-muted); }
+    .to-auth .auth-card .callout { margin: 0 0 20px; border-radius: var(--lg-radius); }
+    /* Messages, password rules, step labels and device rows keep their comfortable line spacing (labels and links follow the design). */
+    .to-auth .auth-card :is(.callout, .rules, .steps, .dev-list) { line-height: 1.45; }
+    .to-auth .auth-card .stack > .callout, .to-auth .auth-card .lg-form > .callout { margin-bottom: 0; }
+    .to-auth .auth-card .callout .ico { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+    .to-auth .auth-card .steps { margin-bottom: 20px; }
+    .to-auth .auth-card .steps .st .ico { width: 14px; height: 14px; }
+    body .to-auth .auth-card .stack > * + * { margin-top: 18px; }
+    .to-auth .auth-card .lg-form { display: flex; flex-direction: column; gap: 18px; }
+    .to-auth .auth-card .lg-form > * + * { margin-top: 0; }
+    .to-auth .auth-card .field { margin: 0; }
+    .to-auth .auth-card .field > label { display: block; margin: 0 0 8px; font-size: 14px !important; font-weight: 600 !important; color: var(--lg-ink) !important; }
+    body .to-auth .auth-card .input { height: 50px !important; margin: 0; padding-inline: 16px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius) !important; background: #fff; color: var(--lg-ink); font: 400 16px var(--lg-ui) !important; box-shadow: none; }
+    body .to-auth .auth-card textarea.input { height: auto !important; min-height: 96px; padding-block: 12px; line-height: 1.5; }
+    body .to-auth .auth-card .input::placeholder { color: var(--lg-ph); opacity: 1; }
+    body .to-auth .auth-card .input:hover { border-color: var(--lg-border-hover); }
+    /* styles.css sets its blue focus with !important; the sign-in card keeps the teal focus of its own fields. */
+    body .to-auth .auth-card .input:focus { outline: none; border-color: var(--lg-teal) !important; box-shadow: 0 0 0 4px var(--lg-ring) !important; }
+    body .to-auth .auth-card .input-wrap .input { padding-inline-end: 54px; }
+    body .to-auth .auth-card .input-wrap .in-btn { inset-inline-end: 6px; top: 50%; width: 40px; height: 38px; transform: translateY(-50%); border-radius: 8px; color: var(--lg-muted); }
+    body .to-auth .auth-card .input-wrap .in-btn:hover { background: var(--lg-mist); color: var(--lg-ink); }
+    body .to-auth .auth-card .btn.primary, body .to-auth .auth-card .btn.destructive { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px !important; border-radius: var(--lg-radius) !important; font: 600 16px var(--lg-ui) !important; box-shadow: none; }
+    body .to-auth .auth-card .btn.primary { border: 0; background: var(--lg-navy); color: #fff; }
+    body .to-auth .auth-card .btn.primary:hover:not(:disabled) { background: var(--lg-navy-hover); }
+    body .to-auth .auth-card .btn.primary:disabled { background: var(--lg-navy) !important; color: #fff !important; opacity: .75; cursor: not-allowed; }
+    body .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #toIn, #emBack, #devBack) { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px !important; border: 1px solid var(--lg-border); border-radius: var(--lg-radius) !important; background: #fff; color: var(--lg-navy); font: 600 16px var(--lg-ui) !important; box-shadow: none; }
+    body .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #toIn, #emBack, #devBack):hover { border-color: var(--lg-navy); background: var(--lg-mist); color: var(--lg-navy); }
+    body .to-auth .auth-card :is(.btn, .link-btn):focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; box-shadow: none; }
+    body .to-auth .auth-card .link-btn { color: var(--lg-teal); font-weight: 600; }
+    body .to-auth .auth-card .link-btn:hover { text-decoration: underline; }
+    body .to-auth .auth-card .lg-forgot { align-self: center; font-size: 14.5px; }
+    .la-ico { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px; border-radius: 16px; }
+    .la-ico .ico { width: 26px; height: 26px; }
+    .la-ico.warn { background: var(--warning-bg); color: var(--warning); }
+    .la-ico.info { background: var(--info-bg); color: var(--info); }
+    .la-ico.ok { background: var(--success-bg); color: var(--success); }
+    .la-ico.err { background: var(--error-bg); color: var(--error); }
+    .la-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; font-weight: 600; }
+    .la-back .ico { width: 15px; height: 15px; }
+    .dev-list { display: grid; gap: 8px; }
+    .dev-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--lg-line); border-radius: var(--lg-radius); }
+    .dev-row small { display: block; font-size: 12px; color: var(--lg-muted); }
+    .dev-row > .ico { width: 20px; height: 20px; color: var(--lg-muted); }
+    .em-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    /* MFA code as six digit boxes. The real #otp input stays on top (transparent), so typing, paste and
+     * one-time-code autofill work exactly as before. */
+    .otp-box { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; direction: ltr; }
+    .otp-box .cell { display: grid; place-items: center; height: 50px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius); background: #fff; color: var(--lg-ink); font: 700 22px var(--mono, ui-monospace, monospace); transition: border-color .12s, box-shadow .12s; }
+    .otp-box .cell.cur { border-color: var(--lg-teal); box-shadow: 0 0 0 4px var(--lg-ring); }
+    .otp-box .cell.cur::after { content: ""; width: 2px; height: 24px; background: var(--lg-teal); animation: otp-blink 1s steps(1) infinite; }
+    .otp-box .cell.cur:not(:empty)::after { display: none; }
+    .otp-box.bad .cell { border-color: var(--error); }
+    body .to-auth .auth-card .otp-box input.la-otp { position: absolute; inset: 0; width: 100%; height: 100% !important; padding: 0; border: 0; opacity: 0; cursor: text; }
+    @keyframes otp-blink { 50% { opacity: 0; } }
+
+    /* ---------- Short screens (1366 x 768) ---------- */
+    @media (max-height: 820px) {
+      .to-page { --edge-y: 32px; --edge-x: 48px; }
+      .to-auth .auth-card { padding: 80px 0 16px; }
+      .to-logo { width: 230px; margin-bottom: 28px; }
+      .to-field { margin-bottom: 16px; }
+      .to-divider { margin: 20px 0 14px; }
+    }
+    /* ---------- Tablet and phone: the form only ---------- */
+    @media (max-width: 960px) {
+      .to-page { grid-template-columns: minmax(0, 1fr); --edge-y: 20px; --edge-x: 20px; }
+      .to-brand { display: none; }
+      .to-auth .auth-card { padding: 80px 0 16px; }
+      .to-logo { width: 240px; }
+      .to-quick { grid-template-columns: minmax(0, 1fr); }
+      .to-foot .sep { display: none; }
+    }
+    @media (max-width: 480px) {
+      .em-pair { grid-template-columns: minmax(0, 1fr); }
+      /* Narrow phones: "Forgot Password?" moves to its own line (still at the end) instead of squeezing the checkbox. */
+      .to-row { flex-wrap: wrap; row-gap: 12px; }
+      body .to-auth .to-row > .to-link { margin-inline-start: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .to-page *, .to-page *::before, .to-page *::after { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+
+<body>
+  <div class="to-page">
+    <!-- ===== Department orbit ===== -->
+    <aside class="to-brand">
+      <h2 class="to-headline no-tc">Every department<br><span>in one orbit.</span></h2>
+      <p class="to-lede">Patients, clinicians, labs, pharmacy and finance working from one live record.</p>
+      <div class="to-orbit">
+        <svg viewBox="0 0 640 560" role="img" aria-labelledby="orbitTitle">
+          <title id="orbitTitle">Departments: EMR, Laboratory, Pharmacy, Billing, Wards, Radiology</title>
+          <defs>
+            <radialGradient id="toSphere" cx="38%" cy="32%" r="75%">
+              <stop offset="0" stop-color="#5FA9B8" /><stop offset=".55" stop-color="#3B7F99" /><stop offset="1" stop-color="#2A4F86" />
+            </radialGradient>
+            <radialGradient id="toGlow"><stop offset="0" stop-color="#62C6CA" stop-opacity=".1" /><stop offset="1" stop-color="#62C6CA" stop-opacity="0" /></radialGradient>
+          </defs>
+          <g transform="translate(320 280)">
+            <!-- outer ring that carries the departments -->
+            <circle r="215" fill="none" stroke="#62C6CA" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="2 7" />
+            <!-- logo orbits -->
+            <circle r="150" fill="url(#toGlow)" />
+            <ellipse rx="150" ry="56" transform="rotate(-30)" fill="none" stroke="#62C6CA" stroke-opacity=".28" stroke-width="1.3" />
+            <ellipse rx="150" ry="56" transform="rotate(30)" fill="none" stroke="#346EBA" stroke-opacity=".45" stroke-width="1.3" />
+            <circle r="58" fill="url(#toSphere)" opacity=".7" />
+            <ellipse cx="-18" cy="-28" rx="26" ry="10" fill="#fff" fill-opacity=".08" />
+            <path d="M0 -22V22M-22 0H22" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" />
+            <g id="nodes"></g>
+          </g>
+        </svg>
+      </div>
+      <p class="to-by">A Tibbi Enterprise Solutions product</p>
+    </aside>
+
+    <!-- ===== Sign in (each step is drawn into #card) ===== -->
+    <main class="to-auth">
+      <div class="to-lang" id="authLang"></div>
+      <div class="auth-card" id="card"></div>
+      <footer class="to-foot" id="authFoot"></footer>
+    </main>
+  </div>
+
+  <script>
+    /* The sign-in screen is always shown in the light design (the saved theme preference is not changed). */
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.getElementById('authLang').innerHTML = window.I18N && I18N.switchHtml() ? `<div class="to-lang-switch" role="group" aria-label="Language"><button type="button" lang="en" aria-label="English" ${I18N.lang === 'ar' ? 'data-lang-switch="en" aria-pressed="false"' : 'aria-pressed="true"'} translate="no">EN</button><button type="button" lang="ar" aria-label="العربية" ${I18N.lang === 'ar' ? 'aria-pressed="true"' : 'data-lang-switch="ar" aria-pressed="false"'} translate="no">ع</button></div>` : '';
+    const { db, save, $, $$, icon, esc, audit, setSession, contextsFor, effectiveRule, passwordRules, pwField, bindEyes, L } = UI;
+    db.resetTokens = db.resetTokens || [];
+    /* Tibbi Orbit logo from the brand sheet; a logo set in App Settings replaces it. */
+    const LOGO = ((db.appSettings || {}).theme || {}).logo || 'assets/brand/logo-login.png';
+    /* Sign-in icons drawn exactly as in the Tibbi Orbit design. */
+    const LG_SVG = {
+      user: '<svg class="to-lead" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+      lock: '<svg class="to-lead" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+      eye: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+      eyeOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+      info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+      alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+      building: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M9 7h2M9 11h2M9 15h2"/></svg>'
+    };
+    /* Department orbit: six departments evenly spaced on one ring around the care core. */
+    {
+      const DEPT_ICONS = {
+        emr: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+        lab: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/>',
+        pha: '<path d="M10.5 20.5l-7-7a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/>',
+        bil: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        war: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
+        rad: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 12h8"/>'
+      };
+      /* Labels as in the design, in English and Arabic (the page's own wording, so "EMR" elsewhere in the app keeps its translation). */
+      const AR = window.I18N && I18N.lang === 'ar';
+      const DEPTS = AR ? [['emr', 'السجل الطبي'], ['lab', 'المختبر'], ['pha', 'الصيدلية'], ['bil', 'الفوترة'], ['war', 'الأجنحة'], ['rad', 'الأشعة']]
+        : [['emr', 'EMR'], ['lab', 'Laboratory'], ['pha', 'Pharmacy'], ['bil', 'Billing'], ['war', 'Wards'], ['rad', 'Radiology']];
+      const SVG_NS = 'http://www.w3.org/2000/svg', R = 215, ring = document.getElementById('nodes');
+      DEPTS.forEach(([id, label], i) => {
+        const g = document.createElementNS(SVG_NS, 'g'), a = -Math.PI / 2 + i * Math.PI / 3;
+        g.setAttribute('class', 'to-node');
+        g.setAttribute('transform', `translate(${(R * Math.cos(a)).toFixed(1)} ${(R * Math.sin(a)).toFixed(1)})`);
+        g.innerHTML = `<circle class="bg" r="30"/><g transform="translate(-12 -12)">${DEPT_ICONS[id]}</g><text y="54" translate="no">${esc(label)}</text>`;
+        ring.appendChild(g);
+      });
+    }
+    /* Sign-in footer: app version, IT Support phone, IT Helpdesk email, privacy policy. No hospital or account information before sign-in. */
+    { const s = db.support || {}, priv = s.privacyUrl || UI.PRIVACY_URL, sep = '<span class="sep" aria-hidden="true">|</span>';
+      $('#authFoot').innerHTML = `<span translate="no">v${esc(UI.APP_VERSION)}</span>${sep}<a href="tel:${esc(String(s.phone || '').replace(/\s+/g, ''))}">IT Support: <bdi dir="ltr" translate="no">${esc(s.phone || '')}</bdi></a>${sep}<a href="mailto:${esc(s.email || '')}" title="${esc(s.email || '')}">IT Helpdesk</a>${sep}<a href="${esc(priv)}" target="_blank" rel="noopener">Privacy Policy</a>`; }
+
+    const Q = new URLSearchParams(location.search);
+    const S = db.support;
+    /* Support information: system name and helpdesk only. No account or patient information before sign-in. */
+    /* Support contact is shown once, in the page footer: IT Support phone, email and privacy policy. */
+    const notice = (() => {
+      if (Q.get('out')) return ['ok', 'circle-check', 'You have signed out. Your session has ended.'];
+      if (Q.get('idle')) return ['warn', 'clock', 'You were signed out after a period of inactivity.'];
+      if (Q.get('ended')) return ['warn', 'lock', 'Your session has ended. Please sign in again.'];
+      if (Q.get('max')) return ['warn', 'clock', 'Your session reached its maximum length. Please sign in again.'];
+      if (Q.get('elsewhere')) return ['warn', 'monitor-smartphone', 'This session was ended from another device. Please sign in again.'];
+      if (Q.get('reset')) return ['ok', 'circle-check', 'Your password has been changed. Sign in with the new password.'];
+      return null;
+    })();
+    const isTrue = v => v === true || v === 'true' || v === 'Yes' || v === 1;
+    const randomToken = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); };
+    /* L-03: username and email are matched without regard to case on both sides. */
+    const findUser = id => { id = String(id || '').trim().toLowerCase(); return id ? db.users.find(x => String(x.login || '').toLowerCase() === id || (x.email || '').toLowerCase() === id) : undefined; };
+
+    const AUTH_ERR = 'The username or password is not correct, or the account cannot sign in right now. Try again or contact the IT Helpdesk.';
+    let pending = null;   // user who passed the password step
+    let sharedWs = false;  // LOG-12: this sign-in is on a shared workstation
+    let forced = false;   // password change is forced (first login or administrator reset)
+
+    /* Progress labels: Sign in > (New password) > (Verify) > Workspace. */
+    function stepper(now) {
+      const list = ['Sign in'].concat(forced ? ['New password'] : []).concat(pending && mfaRequired(pending) ? ['Verify'] : []).concat(['Workspace']);
+      const i = list.indexOf(now);
+      return `<div class="steps" aria-label="Sign-in steps">${list.map((t, k) => `<span class="st ${k < i ? 'done' : k === i ? 'now' : ''}">${icon(k < i ? 'circle-check' : 'circle')}${esc(t)}</span>`).join('')}</div>`;
+    }
+    const panel = html => `<div class="la-panel">${html}</div>`;
+    const backBtn = id => `<button type="button" class="link-btn la-back" id="${id}">${icon('arrow-left')}Back to sign in</button>`;
+
+    function maintHtml() {
+      const ms = UI.maintState('web');
+      if (ms.status === 'active') return `<div class="callout warn">${icon('construction')}<span><b>Under maintenance until ${esc(UI.fmtLocal(ms.m.to))}.</b> ${esc(ms.m.msgEn)} Only administrators can sign in.</span></div>`;
+      if (ms.status === 'scheduled') return `<div class="callout info">${icon('calendar-clock')}<span>Planned maintenance from ${esc(UI.fmtLocal(ms.m.from))} to ${esc(UI.fmtLocal(ms.m.to))}.</span></div>`;
+      return '';
+    }
+
+    /* Shared Workstation tooltip: above the (i) icon as in the design, kept inside the screen on narrow phones. */
+    function fitTip() {
+      const box = document.getElementById('swTip'); if (!box) return;
+      box.style.setProperty('--tip-shift', '0px');
+      const r = box.getBoundingClientRect(), m = 12, vw = document.documentElement.clientWidth;
+      const s = r.left < m ? m - r.left : r.right > vw - m ? vw - m - r.right : 0;
+      box.style.setProperty('--tip-shift', Math.round(s) + 'px');
+    }
+    window.addEventListener('resize', fitTip);
+
+    function viewLogin() {
+      pending = null; forced = false;
+      $('#card').innerHTML = panel(`
+    <img class="to-logo" src="${esc(LOGO)}" alt="${esc(UI.brandName())}: Intelligent Healthcare Management">
+    <h2 class="sr">Sign in to ${esc(UI.brandName())}</h2>
+    ${maintHtml()}
+    ${notice ? `<div class="callout ${notice[0]}" role="status">${icon(notice[1])}<span>${notice[2]}</span></div>` : ''}
+    <div class="callout err hidden" id="authErr" role="alert">${icon('circle-alert')}<span>${AUTH_ERR}</span></div>
+    <form id="f" novalidate autocomplete="on">
+      <div class="to-field"><label for="uid">Username or Email</label><div class="to-control">${LG_SVG.user}<input class="to-input" id="uid" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. name@hospital.com"></div><p class="to-msg" id="uidErr">Enter your username or email.</p></div>
+      <div class="to-field"><label for="pw">Password</label><div class="to-control">${LG_SVG.lock}<input class="to-input to-input--pw" type="password" id="pw" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="to-pw" data-eye="pw" aria-label="Show password" aria-pressed="false">${LG_SVG.eye}</button></div>
+        <p class="to-msg" id="pwErr">Enter your password.</p>
+        <p class="to-caps hidden" id="caps" role="status"><span aria-hidden="true">⇪</span><span>Caps Lock is on</span></p></div>
+      <div class="to-row"><span class="to-check"><input type="checkbox" id="sharedWs" aria-describedby="swTip"><label for="sharedWs">Shared Workstation</label><button type="button" class="to-tip" aria-label="What is a shared workstation?" aria-describedby="swTip">${LG_SVG.info}<span class="to-tip__box" role="tooltip" id="swTip">For a computer used by more than one person. You are signed out sooner when idle, can lock the screen quickly, and enter your password again for sensitive actions.</span></button></span><button type="button" class="to-link" id="forgot">Forgot Password?</button></div>
+      <button class="to-btn" id="go" type="submit">Sign In</button>
+    </form>
+    <div class="to-divider">Other options</div>
+    <div class="to-quick"><button type="button" class="to-qbtn to-qbtn--danger" id="emergBtn" title="Emergency Administrator Access">${LG_SVG.alert}<span>Emergency Access</span></button><a class="to-qbtn to-qbtn--teal" href="onboarding.html" id="onbLink" title="Onboard a New Hospital">${LG_SVG.building}<span>Onboard Hospital</span></a></div>`);
+      bindEyes($('#card'));
+      const uid = $('#uid'), pw = $('#pw'), go = $('#go');
+      fitTip(); if (document.fonts) document.fonts.ready.then(fitTip);
+      ['mouseenter', 'focus'].forEach(t => $('.to-tip').addEventListener(t, fitTip));
+      /* bindEyes shows or hides the password; the button keeps the design's eye icon, its label follows the state
+       * and the cursor stays in the password field, as in the design. */
+      const eye = $('.to-pw');
+      eye.addEventListener('click', () => { const shown = pw.type === 'text'; eye.innerHTML = shown ? LG_SVG.eyeOff : LG_SVG.eye; eye.setAttribute('aria-pressed', String(shown)); eye.setAttribute('aria-label', shown ? 'Hide password' : 'Show password'); pw.focus(); });
+      /* Caps Lock hint under the password, as in the client mockup. */
+      const capsChk = e => { if (e.getModifierState) $('#caps').classList.toggle('hidden', !e.getModifierState('CapsLock')); };
+      ['keydown', 'keyup'].forEach(t => pw.addEventListener(t, capsChk));
+      pw.addEventListener('blur', () => $('#caps').classList.add('hidden'));
+      /* Sign In stays active (solid navy, as in the design). An empty field is not sent: it is marked red with a
+       * message under it, and the cursor goes to the first empty field. Typing clears the mark. */
+      const mark = (el, bad) => { el.closest('.to-field').classList.toggle('has-error', bad); if (bad) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', el.id + 'Err'); } else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); } };
+      [uid, pw].forEach(i => i.addEventListener('input', () => mark(i, false)));
+      $('#forgot').addEventListener('click', viewForgot);
+      const eb = $('#emergBtn'); if (eb) eb.addEventListener('click', viewEmergency);
+      $('#sharedWs').addEventListener('change', e => { sharedWs = e.target.checked; });
+      $('#f').addEventListener('submit', (e) => {
+        e.preventDefault(); if (go.disabled) return;   // already signing in
+        const emptyU = !uid.value.trim(), emptyP = !pw.value;
+        mark(uid, emptyU); mark(pw, emptyP);
+        if (emptyU || emptyP) { (emptyU ? uid : pw).focus(); return; }
+        go.disabled = true; go.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="no-tc">Signing in…</span>';   // prevent duplicate submit
+        setTimeout(() => attempt(uid.value.trim().toLowerCase(), pw.value), 650);
+      });
+      uid.focus();
+    }
+
+    function homeBranch(u) {
+      const a = db.assignments.find(x => x.userId === u.id && x.isDefault) || db.assignments.find(x => x.userId === u.id);
+      return a ? a.branchId : 'br_01';
+    }
+
+    function fail(u, why) {
+      audit('Login failure', 'Session', { id: u ? u.id : 'unknown', label: u ? u.login : 'unknown' }, [], { actor: u ? u.login : 'unknown', outcome: 'Failure', reason: why });
+      // AUD-09: repeated failed sign-ins within one hour alert the security staff.
+      const hourAgo = Date.now() - 3600000;
+      const fails = db.audit.filter(e => e.action === 'Login failure' && e.ts && e.ts > hourAgo).length;
+      const lim = Number(effectiveRule('alert_failed_logins', u ? homeBranch(u) : 'br_01').value) || 10;
+      if (fails >= lim) UI.raiseAlert('Repeated failed sign-ins', `${fails} failed sign-ins within one hour on the sign-in page.`, 'High', u ? (L.branch(homeBranch(u)) || {}).companyId : null);
+      $('#authErr > span:last-child').textContent = AUTH_ERR;
+      $('#authErr').classList.remove('hidden');
+      $('#pw').value = ''; $('#go').innerHTML = 'Sign In'; $('#go').disabled = false; $('#pw').focus();
+    }
+
+    /* An administrator-initiated reset that has not been completed forces a new password, like a first login. */
+    const adminResetOpen = u => db.resetTokens.some(t => t.userId === u.id && !t.used && t.by && t.by !== 'Self');
+    /* LOG-06: MFA rule lives in UI.mfaRequired (shared with the user page). */
+    const mfaRequired = u => UI.mfaRequired(u);
+
+    /* L-07, L-13: one failure counter per account for wrong passwords and wrong MFA codes. The lock lasts exactly
+     * the configured minutes (epoch time); lockedUntil keeps the readable time for the user page. */
+    function countFailure(u, what) {
+      u.failed = (u.failed || 0) + 1;
+      const limit = Number(effectiveRule('lockout_threshold', homeBranch(u)).value) || 5;
+      let locked = false;
+      if (u.failed >= limit) {
+        const mins = Number(effectiveRule('lockout_duration', homeBranch(u)).value) || 15;
+        const d = new Date(Date.now() + mins * 60000); const p = n => String(n).padStart(2, '0');
+        u.status = 'Locked'; u.lockedUntilMs = d.getTime();
+        u.lockedUntil = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+        audit('Account locked', 'User', { id: u.id, label: u.login }, [['Status', 'Active', 'Locked']], { actor: 'System', reason: `${limit} consecutive failures (${what})` });
+        locked = true;
+      }
+      save();
+      return locked;
+    }
+    const lockOver = u => u.lockedUntilMs ? u.lockedUntilMs <= Date.now() : (u.lockedUntil && u.lockedUntil < UI.nowStamp());
+
+    /* L-04: during active maintenance only exempt roles finish signing in (checked after the password, so the
+     * message reveals nothing about accounts). */
+    function maintBlocks(u) {
+      const ms = UI.maintState('web');
+      if (ms.status !== 'active') return false;
+      const roles = contextsFor(u.id).reduce((l, c) => l.concat(c.roles || []), []);
+      return !roles.some(r => ((ms.m && ms.m.exemptRoles) || []).includes(r));
+    }
+
+    function attempt(id, pw) {
+      const u = findUser(id);
+      if (!u) return fail(null, 'Unknown identifier');
+      // Expire a temporary lock.
+      if (u.status === 'Locked' && lockOver(u)) { u.status = 'Active'; u.failed = 0; delete u.lockedUntilMs; save(); }
+      if (u.emergency) return fail(u, 'Emergency account: password sign-in not allowed');
+      if (u.blocked || ['Blocked', 'Inactive', 'Locked', 'Suspended', 'Pending approval'].includes(u.status)) return fail(u, 'Account ' + String(u.status).toLowerCase());
+      // Account validity: Active From/To, expiry and HR separation (a pending activation may still sign in to set its password).
+      const uv = UI.userUsable(u.status === 'Pending activation' ? Object.assign({}, u, { status: 'Active' }) : u);
+      if (!uv.ok) return fail(u, uv.why);
+      if (pw !== u.demoPassword) {
+        countFailure(u, 'password');
+        return fail(u, 'Invalid credentials');
+      }
+      u.failed = 0; save();
+      if (maintBlocks(u)) {
+        audit('Login refused (maintenance)', 'Session', { id: u.id, label: u.login }, [], { actor: u.login, outcome: 'Denied', reason: 'Maintenance mode is on; role not exempt' });
+        const ms = UI.maintState('web');
+        $('#authErr > span:last-child').textContent = `${UI.brandName()} is under maintenance until ${UI.fmtLocal(ms.m.to)}. Only administrators can sign in now. Please try again later.`;
+        $('#authErr').classList.remove('hidden');
+        $('#pw').value = ''; $('#go').innerHTML = 'Sign In'; $('#go').disabled = false;
+        return;
+      }
+      pending = u;
+      forced = !!(u.firstLogin || adminResetOpen(u));
+      if (forced) return viewFirstChange();                 // LOG-02
+      afterPassword();
+    }
+    function afterPassword() { if (mfaRequired(pending)) return viewMfa(); finish(); }   // LOG-06
+
+    function newPasswordForm(btnLabel) {
+      return `<div class="stack">${pwField('n1', 'New password', 'new-password')}<ul class="rules" id="rules"></ul>${pwField('n2', 'Confirm new password', 'new-password')}
+    <button class="btn primary" id="set" disabled>${btnLabel}</button></div>`;
+    }
+    function bindNewPassword(u, onSave) {
+      bindEyes($('#card'));
+      const n1 = $('#n1'), n2 = $('#n2'), b = $('#set');
+      const upd = () => {
+        const r = passwordRules(n1.value, u).concat([{ ok: !!n1.value && n1.value !== u.demoPassword, t: 'Different from your current password' }]);
+        $('#rules').innerHTML = r.map(x => `<li class="${x.ok ? 'ok' : n1.value ? 'no' : ''}">${icon(x.ok ? 'circle-check' : n1.value ? 'circle-x' : 'minus')}${x.t}</li>`).join('');
+        const mm = n2.value && n2.value !== n1.value; const e = $('[data-err=n2]'); e.textContent = mm ? 'Passwords do not match.' : ''; e.classList.toggle('hidden', !mm);
+        b.disabled = !(r.every(x => x.ok) && n2.value === n1.value);
+      };
+      [n1, n2].forEach(i => i.addEventListener('input', upd)); upd();
+      b.addEventListener('click', () => { if (b.disabled) return; b.disabled = true; onSave(n1.value); });
+      n1.focus();
+    }
+    /* Close every open reset link of the user once the password has changed. */
+    function closeTokens(u, how) {
+      db.resetTokens.filter(t => t.userId === u.id && !t.used).forEach(t => { t.used = true; t.usedAt = Date.now(); t.closedBy = how; });
+      const tr = (db.resetTrail || []).find(r => r.target === u.login && r.status === 'Pending');
+      if (tr) tr.status = 'Completed ' + UI.nowStamp().slice(11) + ', sessions revoked';
+    }
+
+    function viewFirstChange() {
+      const viaAdmin = !pending.firstLogin;
+      $('#card').innerHTML = panel(`${stepper('New password')}
+    <h2>Set a new password</h2><p class="sub">${viaAdmin ? `Your administrator reset your password. Choose a new one to continue.` : `<span>Welcome,</span> <b translate="no">${esc(pending.displayName)}</b>. <span>You signed in with a temporary password, so choose your own now.</span>`}</p>
+    ${newPasswordForm('Save and continue')}`);
+      bindNewPassword(pending, (pw) => {
+        const was = pending.status;
+        pending.demoPassword = pw; pending.firstLogin = false; if (pending.status === 'Pending activation') pending.status = 'Active';
+        pending.sessionsRevokedAt = Date.now() - 1;   // other sessions end; the new session is issued after this
+        closeTokens(pending, 'Password changed at sign-in');
+        save();
+        audit(viaAdmin ? 'Password changed after administrator reset' : 'Initial password changed', 'User', { id: pending.id, label: pending.login },
+          [['Password', '', 'Changed']].concat(was !== pending.status ? [['Status', was, pending.status]] : []), { actor: pending.displayName });
+        afterPassword();
+      });
+    }
+
+    let mfaFails = 0;
+    function viewMfa() {
+      $('#card').innerHTML = panel(`${stepper('Verify')}
+    <div class="la-ico info">${icon('smartphone')}</div>
+    <h2>Verify it is you</h2><p class="sub">Enter the 6-digit code from the verification app on your phone.</p>
+    <div class="stack"><div class="field"><label for="otp">Verification code<span class="req">*</span></label><div class="otp-box" id="otpBox">${'<span class="cell" aria-hidden="true"></span>'.repeat(6)}<input class="input mono la-otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"></div></div>
+    <div class="callout err hidden" id="otpErr" role="alert">${icon('circle-alert')}<span>The code is not correct or has expired.</span></div>
+    <button class="btn primary" id="vf" disabled>Verify</button>
+    <button type="button" class="btn lg-back" id="mfaBack">Back to sign in</button>
+    <button type="button" class="link-btn lg-forgot" id="mfaHelp" aria-expanded="false">Can't use your code?</button>
+    <div class="callout info hidden" id="mfaHelpBox">${icon('headset')}<span>Lost your phone or can't open the verification app? Call IT Support on <b translate="no">${esc(S.phone)}</b>. They check who you are and reset your verification. You set it up again at your next sign-in.</span></div></div>`);
+      const o = $('#otp'), b = $('#vf');
+      o.addEventListener('input', () => { o.value = o.value.replace(/\D/g, ''); b.disabled = o.value.length !== 6; });
+      o.addEventListener('keydown', e => { if (e.key === 'Enter' && !b.disabled) b.click(); });
+      $('#mfaBack').addEventListener('click', () => { pending = null; viewLogin(); });
+      $('#mfaHelp').addEventListener('click', e => { const open = $('#mfaHelpBox').classList.toggle('hidden') === false; e.currentTarget.setAttribute('aria-expanded', String(open)); if (open) audit('MFA help viewed', 'Session', { id: pending.id, label: pending.login }, [], { actor: pending.login }); });
+      /* Six digit boxes mirror the real input (see .otp-box). */
+      const cells = $$('#otpBox .cell');
+      const paint = () => { const v = o.value, f = document.activeElement === o; cells.forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('cur', f && i === Math.min(v.length, 5)); }); $('#otpBox').classList.toggle('bad', !$('#otpErr').classList.contains('hidden') && !v); };
+      const vd = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      Object.defineProperty(o, 'value', { configurable: true, get() { return vd.get.call(this); }, set(x) { vd.set.call(this, x); paint(); } });
+      ['input', 'focus', 'blur', 'keyup', 'click'].forEach(ev => o.addEventListener(ev, paint));
+      paint();
+      b.addEventListener('click', () => {
+        if (o.value === '000000') {
+          mfaFails++;
+          // No code values are recorded.
+          audit('MFA challenge failed', 'Session', { id: pending.id, label: pending.login }, [], { actor: pending.login, outcome: 'Failure', reason: 'Incorrect or expired code (attempt ' + mfaFails + ')' });
+          // L-13: wrong codes count toward the same account lockout as wrong passwords.
+          if (countFailure(pending, 'verification code') || mfaFails >= 5) { pending = null; mfaFails = 0; viewLogin(); $('#authErr').classList.remove('hidden'); return; }
+          $('#otpErr').classList.remove('hidden'); o.value = ''; b.disabled = true; o.focus(); return;
+        }
+        pending.failed = 0; save();
+        audit('MFA passed', 'Session', { id: pending.id, label: pending.login }, [], { actor: pending.displayName });
+        finish();
+      });
+      o.focus();
+    }
+
+    function finish() {
+      const u = pending;
+      const ctxs = contextsFor(u.id);
+      if (!ctxs.length) {                                   // LOG-04
+        audit('Login without access', 'Session', { id: u.id, label: u.login }, [], { actor: u.login, outcome: 'Denied', reason: 'No current access assignment' });
+        $('#card').innerHTML = panel(`<div class="la-ico warn">${icon('lock')}</div>
+      <h2>Access not set up yet</h2><p class="sub">Your account is valid, but you have no current access to any module. Your administrator needs to assign your company, branch, department and role. If your access starts on a later date, you can sign in from that date.</p>
+      <button class="btn primary" id="backIn">Back to sign in</button>`);
+        $('#backIn').addEventListener('click', () => { location.href = 'login.html'; });
+        return;
+      }
+      // LOG-11: too many devices already signed in.
+      const others = UI.otherDeviceSessions(u.id); const dl = UI.deviceLimit(u);
+      if (others.length >= dl.limit) return viewDevices(u, others, dl);
+      completeSignIn(u, ctxs);
+    }
+    function completeSignIn(u, ctxs) {
+      u.lastLogin = UI.nowStamp(); save();
+      const def = ctxs.find(c => c.isDefault);
+      /* MAP-12 / USR-06: a default that is inactive, expired or revoked is kept, the user is always asked to choose
+       * another context (even when only one is left) and the default is flagged for the administrator. */
+      const defAs = db.assignments.filter(x => x.userId === u.id && x.isDefault);
+      const badDef = !def && defAs.length && !defAs.some(x => UI.assignmentUsable(x).ok) ? defAs[0] : null;
+      let defaultBroken = null;
+      if (badDef) {
+        const why = UI.assignmentUsable(badDef).why, reason = badDef.status !== 'Active' ? 'revoked' : /^Expired/.test(why) ? 'expired' : 'inactive';
+        defaultBroken = { assignmentId: badDef.id, reason, detail: why };
+        const prev = u.defaultNeedsFix;
+        if (!prev || prev.assignmentId !== badDef.id) {
+          u.defaultNeedsFix = { assignmentId: badDef.id, reason, detail: why, at: UI.nowStamp() };
+          audit('Default context flagged for correction', 'Access mapping', { id: badDef.id, label: u.login + ' · ' + UI.tupleText(badDef, true) }, [['Default context', '', 'Needs correction (' + reason + ')']], { actor: u.displayName, reason: why });
+        }
+      }
+      const auto = ctxs.length === 1 && !badDef ? ctxs[0] : null;     // LOG-03 single context
+      const sid = UI.openDeviceSession(u, sharedWs);
+      UI.resetTheme();   // every sign-in starts in the light theme
+      setSession({ userId: u.id, ctx: auto ? strip(auto) : null, defaultCtx: def ? strip(def) : badDef ? strip(badDef) : null, defaultBroken, at: UI.nowStamp(), issuedAt: Date.now(), sid, shared: sharedWs });
+      audit('Login success', 'Session', { id: u.id, label: u.login }, [], { actor: u.displayName });
+      const rawNext = Q.get('next');
+      // L-17: only pages of this application: a relative path, no leading slash, no '//' and no '..'.
+      const next = rawNext && /^[a-z0-9_\-]+(\/[a-z0-9_\-]+)*\.html(\?[^#]*)?$/i.test(rawNext) && !/\.\./.test(rawNext) ? rawNext : null;
+      location.href = auto ? (next || 'home.html') : 'context.html' + (next ? '?next=' + encodeURIComponent(next) : '');
+    }
+    /* LOG-11: the new sign-in would exceed the device limit. Show the active sessions after identity verification. */
+    function viewDevices(u, others, dl) {
+      const block = /Block/.test(dl.policy);
+      audit('Device limit reached', 'Session', { id: u.id, label: u.login }, [], { actor: u.login, outcome: block ? 'Denied' : 'Success', reason: `${others.length} active of ${dl.limit} allowed` });
+      const draw = () => {
+        const list = UI.otherDeviceSessions(u.id);
+        if (list.length < dl.limit && !block) { completeSignIn(u, contextsFor(u.id)); return; }
+        $('#card').innerHTML = panel(`<div class="la-ico warn">${icon('monitor-smartphone')}</div>
+      <h2>Signed in on too many devices</h2><p class="sub">${esc(u.displayName)}, you are already signed in on ${list.length} device${list.length === 1 ? '' : 's'}. The limit is ${dl.limit}. ${block ? 'Sign out on another device first, or contact the IT Helpdesk.' : 'End a session to continue here.'}</p>
+      <div class="dev-list">${list.map(x => `<div class="dev-row">${icon(/iPad|iOS|Android/.test(x.device) ? 'tablet-smartphone' : 'monitor')}<div class="grow"><b>${esc(x.device)}</b><small>Started ${esc(new Date(x.startedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))} · last active ${Math.max(0, Math.round((Date.now() - x.lastActive) / 60000))} min ago · ${esc(x.ip || '')}</small></div>${block ? '' : `<button class="btn sm danger" data-end="${x.id}">${icon('log-out')} End session</button>`}</div>`).join('')}</div>
+      <button class="btn" id="devBack" style="width:100%;margin-top:14px">Cancel sign-in</button>`);
+        $$('[data-end]').forEach(b => b.addEventListener('click', () => {
+          UI.endDeviceSession(b.dataset.end, 'Ended at sign-in on another device (device limit)');
+          audit('Session ended at sign-in (device limit)', 'Session', { id: u.id, label: u.login }, [], { actor: u.login, reason: 'User chose the session to end' });
+          draw();
+        }));
+        $('#devBack').addEventListener('click', () => { audit('Sign-in cancelled at device limit', 'Session', { id: u.id, label: u.login }, [], { actor: u.login, outcome: 'Denied' }); location.href = 'login.html'; });
+      };
+      draw();
+    }
+
+    /* LOG-13: emergency administrator access. Two authorized custodians together, security staff alerted, post-use review. */
+    function viewEmergency() {
+      const E = db.emergency || {}; const acct = L.user(E.userId);
+      /* LOG-13: the link is always offered; until the hospital sets up the account and its two custodians, explain where. */
+      // L-25: no emergency account (or it was removed) is the same as not set up: a clear message, no error.
+      if (!(acct && E.userId && ((E.custodians || []).length || (E.custodianCreds || []).length))) {
+        $('#card').innerHTML = panel(`<div class="la-ico warn">${icon('siren')}</div>
+    <h2>Emergency administrator access</h2><p class="sub">Use only when the privileged administrator cannot sign in. Two authorized custodians sign in together, security staff are alerted at once, and a post-use review is required.</p>
+    <div class="callout warn">${icon('triangle-alert')}<span><b>Not set up yet for this hospital.</b> The Hospital Super Admin sets up the emergency account, its two custodians and the security staff to alert in <b>Access Reviews › Emergency access</b>.</span></div>
+    <div class="lg-form" style="margin-top:18px"><button type="button" class="btn lg-back" id="emBack0">Back to sign in</button></div>`);
+        $('#emBack0').addEventListener('click', viewLogin); return;
+      }
+      $('#card').innerHTML = panel(`<div class="la-ico err">${icon('siren')}</div>
+    <h2>Emergency administrator access</h2><p class="sub">Use only when the privileged administrator cannot sign in. Two authorized custodians must sign in together. Security staff are alerted at once and a post-use review is required.</p>
+    <div class="callout err hidden" id="emErr" role="alert">${icon('circle-alert')}<span id="emErrT"></span></div>
+    <div class="stack">
+      <div class="em-pair"><div class="field"><label for="c1">Custodian 1 login<span class="req">*</span></label><input class="input" id="c1" autocomplete="off" placeholder="Enter custodian 1 login"></div><div class="field"><label for="p1">Password<span class="req">*</span></label><input class="input" type="password" id="p1" autocomplete="off" placeholder="Enter password"></div></div>
+      <div class="em-pair"><div class="field"><label for="c2">Custodian 2 login<span class="req">*</span></label><input class="input" id="c2" autocomplete="off" placeholder="Enter custodian 2 login"></div><div class="field"><label for="p2">Password<span class="req">*</span></label><input class="input" type="password" id="p2" autocomplete="off" placeholder="Enter password"></div></div>
+      <div class="field"><label for="emR">Reason<span class="req">*</span></label><textarea class="input" id="emR" maxlength="500" placeholder="Describe what happened and why emergency access is needed"></textarea></div>
+      <button class="btn destructive" id="emGo" disabled>${icon('siren')} Open emergency access (${E.minutes || 60} minutes)</button>
+      <button type="button" class="btn lg-back" id="emBack">Back to sign in</button>
+    </div>`);
+      const ids = ['c1', 'p1', 'c2', 'p2', 'emR']; const go = $('#emGo');
+      ids.forEach(i => $('#' + i).addEventListener('input', () => { go.disabled = !ids.every(k => $('#' + k).value.trim()); }));
+      $('#emBack').addEventListener('click', () => { location.href = 'login.html'; });
+      go.addEventListener('click', () => {
+        const err = t => { $('#emErrT').textContent = t; $('#emErr').classList.remove('hidden'); };
+        /* A custodian is either a named user listed as custodian or a custodian credential issued at handover. */
+        const findC = id => { const cr = (E.custodianCreds || []).find(c => c.login === id); if (cr) return { id: cr.id, login: cr.login, displayName: cr.name, cred: cr }; return findUser(id); };
+        const a = findC($('#c1').value.trim().toLowerCase()), b = findC($('#c2').value.trim().toLowerCase());
+        /* L-24: a custodian must be active, not blocked and not locked; wrong passwords count toward a lockout. */
+        const rec = x => x.cred || x;
+        const usable = x => { const r = rec(x); if (r.status === 'Locked' && r.lockedUntilMs && r.lockedUntilMs <= Date.now()) { r.status = 'Active'; r.failed = 0; delete r.lockedUntilMs; } return !r.blocked && (r.status || 'Active') === 'Active'; };
+        const okC = (x, pw) => {
+          if (!x || !usable(x) || (!x.cred && !(E.custodians || []).includes(x.id))) return false;
+          const r = rec(x); if (pw === (x.cred ? x.cred.pw : x.demoPassword)) { r.failed = 0; return true; }
+          r.failed = (r.failed || 0) + 1;
+          if (r.failed >= 5) { r.status = 'Locked'; r.lockedUntilMs = Date.now() + 15 * 60000; audit('Custodian locked', 'Session', { id: x.id, label: x.login }, [['Status', 'Active', 'Locked']], { actor: 'System', reason: '5 consecutive failures (emergency access)' }); }
+          return false;
+        };
+        if (!a || !b || a.id === b.id) { audit('Emergency access refused', 'Session', { id: E.userId || 'emergency', label: (acct || {}).login || 'emergency.admin' }, [], { actor: 'Anonymous', outcome: 'Denied', reason: 'Two different custodians are required' }); return err('Two different authorized custodians are required.'); }
+        const okA = okC(a, $('#p1').value), okB = okC(b, $('#p2').value); save();
+        if (!okA || !okB) { audit('Emergency access refused', 'Session', { id: E.userId || 'emergency', label: (acct || {}).login || 'emergency.admin' }, [], { actor: (a || {}).login || 'Anonymous', outcome: 'Denied', reason: 'Custodian check failed' }); UI.raiseAlert('Emergency access attempt failed', `Custodian check failed for ${(a || {}).login || '?'} and ${(b || {}).login || '?'}.`, 'High', (acct || {}).companyId || 'co_01'); return err('The custodian check failed. Both people must be authorized custodians with their own password.'); }
+        const reason = $('#emR').value.trim();
+        const use = { id: 'em_' + Date.now().toString(36), at: UI.nowStamp(), companyId: acct.companyId, custodians: [a.displayName, b.displayName], reason, status: 'Active', review: 'Review pending', minutes: E.minutes || 60 };
+        db.emergencyUses = db.emergencyUses || []; db.emergencyUses.unshift(use); save();
+        UI.raiseAlert('Emergency administrator access', `Opened by ${a.displayName} and ${b.displayName}: ${reason}`, 'Critical', acct.companyId || 'co_01');
+        const ctx = contextsFor(acct.id)[0];
+        const sid = UI.openDeviceSession(acct, false);
+        UI.resetTheme();
+        setSession({ userId: acct.id, ctx: ctx ? strip(ctx) : null, at: UI.nowStamp(), issuedAt: Date.now(), sid, emergency: { id: use.id, by: a.displayName + ' and ' + b.displayName } });
+        audit('Emergency access opened', 'Session', { id: acct.id, label: acct.login }, [['Custodians', '', use.custodians.join(', ')]], { actor: a.displayName + ' + ' + b.displayName, reason });
+        location.href = 'home.html';
+      });
+      $('#c1').focus();
+    }
+    const strip = c => ({ companyId: c.companyId, branchId: c.branchId, deptId: c.deptId, clinicId: c.clinicId || null, warehouseId: c.warehouseId || null });
+
+    /* LOG-08: self-service reset. Same response whether or not the account exists. */
+    function viewForgot() {
+      const ttl = Number(effectiveRule('reset_token_ttl').value) || 15;
+      $('#card').innerHTML = panel(`
+    <h2>Forgot password?</h2><p class="sub">Enter your username or email. If an account matches, we send a single-use link to its verified email and mobile number. The link works for ${ttl} minutes.</p>
+    <div class="lg-form" id="fs"><div class="field"><label for="fid">Username or email</label><input class="input" id="fid" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter your username or email"></div>
+    <button class="btn primary" id="send" disabled>Send reset link</button>
+    <button type="button" class="btn lg-back" id="back">Back to sign in</button></div>`);
+      $('#back').addEventListener('click', viewLogin);
+      const f = $('#fid'), s = $('#send');
+      f.addEventListener('input', () => { s.disabled = !f.value.trim(); });
+      f.addEventListener('keydown', e => { if (e.key === 'Enter' && !s.disabled) s.click(); });
+      s.addEventListener('click', () => {
+        s.disabled = true;
+        const id = f.value.trim().toLowerCase();
+        const u = findUser(id);
+        const token = randomToken();
+        /* L-20: the link goes only to a verified email or mobile number. Without one, nothing is sent, the event is
+         * logged, and the screen shows the same generic response. */
+        const channels = u ? [u.email && u.emailVerified !== false && 'Email', u.mobile && u.mobileVerified !== false && 'SMS'].filter(Boolean) : [];
+        if (u && u.authSource === 'Local' && !u.blocked && u.status !== 'Inactive' && !channels.length) {
+          audit('Password reset not sent', 'User', { id: u.id, label: u.login }, [], { actor: 'Self-service', outcome: 'Denied', reason: 'No verified email or mobile number' });
+        }
+        if (u && u.authSource !== 'Local') audit('Password reset not available', 'User', { id: u.id, label: u.login }, [], { actor: 'Self-service', outcome: 'Denied', reason: 'Hospital network account: password managed by IT' });
+        if (u && u.authSource === 'Local' && !u.blocked && u.status !== 'Inactive' && channels.length) {
+          const now = Date.now(), channel = channels.join(' and ');
+          db.resetTokens.unshift({ id: UI.uid('rt'), token, userId: u.id, createdAt: now, expiresAt: now + ttl * 60000, used: false, channel, by: 'Self' });
+          db.resetTrail.unshift({ at: UI.nowStamp(), admin: 'Self-service', target: u.login, reason: 'Forgot password', delivery: channel + ' sent', status: 'Pending' });
+          save();
+          audit('Password reset initiated', 'User', { id: u.id, label: u.login }, [['Delivery', '', channel + ' sent']], { actor: 'Self-service', reason: 'Forgot password' });
+        }
+        $('#fs').innerHTML = `<div class="callout ok" role="status">${icon('mail')}<span>If an account matches what you entered, a reset link is on its way by email and SMS. Check your inbox, spam folder and text messages. The link expires in ${ttl} minutes and can be used once.</span></div>
+      <button type="button" class="btn lg-back" id="back2">Back to sign in</button>`;
+        $('#back2').addEventListener('click', viewLogin);
+      });
+      f.focus();
+    }
+
+    /* LOG-02, LOG-08: reset link landing page (login.html?token=...). One generic message for expired, used or unknown links. */
+    function viewToken(tok) {
+      const t = db.resetTokens.find(x => x.token === tok);
+      const u = t && L.user(t.userId);
+      const bad = !t ? 'Unknown link' : t.used ? 'Link already used' : t.expiresAt <= Date.now() ? 'Link expired' : (!u || u.blocked || u.status === 'Inactive' || u.authSource !== 'Local') ? 'Account cannot reset' : null;
+      history.replaceState(null, '', 'login.html');   // keep the token out of the address bar and history
+      if (bad) {
+        audit('Password reset link rejected', 'Session', { id: u ? u.id : 'unknown', label: u ? u.login : 'unknown' }, [], { actor: 'Anonymous', outcome: 'Failure', reason: bad });
+        $('#card').innerHTML = panel(`<div class="la-ico warn">${icon('link-2-off')}</div>
+      <h2>Link not valid</h2><p class="sub">This link is no longer valid. It may have expired or already been used. Request a new one.</p>
+      <div class="stack"><button class="btn primary" id="again">Request a new link</button><button type="button" class="btn lg-back" id="toIn">Back to sign in</button></div>`);
+        $('#again').addEventListener('click', viewForgot); $('#toIn').addEventListener('click', viewLogin);
+        return;
+      }
+      const left = Math.max(1, Math.round((t.expiresAt - Date.now()) / 60000));
+      $('#card').innerHTML = panel(`<div class="la-ico ok">${icon('key-round')}</div>
+    <h2>Choose a new password</h2><p class="sub">Set a new password for your ${esc(UI.brandName())} account. This link works once and expires in about ${left} minute${left === 1 ? '' : 's'}.</p>
+    <div class="callout info">${icon('info')}<span>After the change, every open session of this account is signed out.</span></div>
+    ${newPasswordForm('Set new password')}`);
+      bindNewPassword(u, (pw) => {
+        // Re-check at save time: the link may have expired or been used in another tab.
+        if (t.used || t.expiresAt <= Date.now()) { viewToken(tok); return; }
+        const was = u.status;
+        u.demoPassword = pw; u.firstLogin = false; u.failed = 0; if (u.status === 'Pending activation') u.status = 'Active';
+        u.sessionsRevokedAt = Date.now();
+        closeTokens(u, 'Reset link');
+        t.usedAt = Date.now(); t.closedBy = 'Completed';
+        save();
+        audit('Password reset completed', 'User', { id: u.id, label: u.login }, [['Password', '', 'Changed'], ['Sessions', '', 'Signed out']].concat(was !== u.status ? [['Status', was, u.status]] : []),
+          { actor: u.displayName, reason: (t.by === 'Self' ? 'Self-service' : 'Administrator reset by ' + t.by) + ' via ' + t.channel });
+        location.replace('login.html?reset=1');
+      });
+    }
+
+    if (Q.get('token')) viewToken(Q.get('token')); else viewLogin();
+  </script>
+</body>
+
+</html>

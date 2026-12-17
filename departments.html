@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Departments · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<link rel="stylesheet" href="assets/fix-masters.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script><script src="assets/print-list.js?v=824571a887"></script><script src="assets/orgdel.js?v=824571a887"></script>
+</head>
+<body>
+<script>
+/* Department Master (DEP-01 to DEP-13, ADM-02 to ADM-11, OPS-01). */
+const { db, save, $, $$, icon, esc, page, can, table, drawer, field, showErrors, badge, L, toast, audit, me, nowStamp, uid, CODE_RE, normCode, historyDrawer, fmtWhen } = UI;
+const OPT = 'admin.masters.dept';
+const SC = { view: UI.scopeFor(OPT, 'view'), add: UI.scopeFor(OPT, 'add'), edit: UI.scopeFor(OPT, 'edit') };
+const canAdd = can(OPT, 'add') && (SC.add.all || SC.add.branches.size > 0);
+const canEditD = d => can(OPT, 'edit') && SC.edit.branch(d.branchId);
+/* Delete needs Admin Access on the screen in the department's branch. */
+const canDelD = d => can(OPT, 'admin') && UI.scopeFor(OPT, 'admin').branch(d.branchId);
+/* DEP-11 and DEP-12: categories come from a catalogue. Only active values are offered; a value a record already holds stays shown on that record. */
+const normCat = list => list.map(t => typeof t === 'string' ? { code: t, name: t, status: 'Active' } : Object.assign({ code: t.name }, t));
+/* DEP-04: exactly two values, Admin and Clinical. */
+const TYPE_CAT = normCat([{ code: 'Admin', name: 'Admin', status: 'Active' }, { code: 'Clinical', name: 'Clinical', status: 'Active' }]);
+const SET_CAT = normCat(db.deptSettings || [{ code: 'OPD', name: 'OPD', status: 'Active' }, { code: 'IPD', name: 'IPD', status: 'Active' }, { code: 'Day Case', name: 'Day Case', status: 'Active' }]);
+const TYPES = TYPE_CAT.filter(t => t.status === 'Active').map(t => t.code);
+const SETTINGS = SET_CAT.filter(t => t.status === 'Active').map(t => t.code);
+const ACC = [['opdRev', 'OPD revenue account', 'Revenue', 'OPD'], ['opdExp', 'OPD expense account', 'Expense', 'OPD'], ['ipdRev', 'IPD revenue account', 'Revenue', 'IPD'], ['ipdExp', 'IPD expense account', 'Expense', 'IPD']];
+const accOk = id => { const a = L.account(id); return a && a.status === 'Active' && a.posting; };
+function accState(d) {
+  const need = ACC.filter(a => d.settings.includes(a[3]) || (a[3] === 'IPD' && d.settings.includes('Day Case')));
+  if (Object.values(d.acc || {}).some(id => id && id !== 'NA' && !accOk(id))) return ['err', 'Inactive account'];
+  if (need.some(a => !d.acc[a[0]] || d.acc[a[0]] === 'NA')) return ['warn', 'Missing mapping'];
+  return ['ok', 'Mapping complete'];
+}
+/* DEP-09: HR-designated HOD. HR designates by department id, or by department code in the branch before the record exists. */
+function hrHodFor(deptId, code, branchId) {
+  return db.employees.find(e => e.hrHodOf && e.hrStatus === 'Active' && (e.hrHodOf === deptId || (code && e.branchId === branchId && normCode(e.hrHodOf) === normCode(code)))) || null;
+}
+const hodBad = e => e && e.hrStatus !== 'Active';
+/* Link to the Master Data demo feed (opens in a new tab; this form keeps its values and updates its lists). */
+const MDL = (t, label) => can('admin.masters.feed', 'add') ? ` <a class="btn sm" data-mdl="${t}" target="_blank" rel="noopener" href="masterdata.html?tab=${t}">${icon('external-link')} ${label}</a>` : '';
+const srcLabel = src => src === 'HR' ? 'From HR' : src === 'Override' ? 'Manual override' : 'Not set';
+if (page({ active: 'departments.html', opt: OPT, title: 'Departments', subtitle: 'Departments per branch, with their head, clinics and finance accounts.', crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Departments']],
+  actions: `<button class="btn btn-print" id="prt">${icon('printer')} Print</button>` + (canAdd ? `<button class="btn primary" id="new">${icon('plus')} New department</button>` : ''),
+  body: `<style>
+    .cl-cell { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .cl-cell .tag { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+    .cell-user .avatar.tl { color: var(--primary); border-radius: 10px; width: 34px; height: 34px; }
+    [data-theme="dark"] .cell-user .avatar.tl, [data-theme="dark"] .dhead .avatar.tl { color: var(--ink); }
+    .dhead { display: flex; gap: 14px; align-items: center; padding-bottom: 18px; flex-wrap: wrap; }
+    .dhead .avatar.tl { width: 56px; height: 56px; border-radius: 14px; color: var(--primary); }
+    .dhead .avatar.tl .ico { width: 26px; height: 26px; }
+    .dhead .dh-t { flex: 1; min-width: 220px; }
+    .dhead .dh-t b { font-size: 18px; font-weight: 800; display: block; }
+    .dhead .dh-t .row { margin-top: 6px; flex-wrap: wrap; gap: 6px; }
+    .dhead .dh-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .scope-line { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--sub); font-size: 12.5px; }
+    .toolbar.sub { padding: 8px 14px; gap: 12px; }
+    .fgroup { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .fgroup > .lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--mute); margin-inline-end: 2px; }
+    .set-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; max-width: 210px; }
+    .nw { white-space: nowrap; }
+    .psec-h .badge, .acc .k .badge { text-transform: none; letter-spacing: 0; }
+    .set-chips .tag { font-size: 11.5px; }
+    .hod { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .hod .avatar { width: 28px; height: 28px; font-size: 11px; }
+    .hod b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+    .hod-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
+    .hod-card .avatar { width: 44px; height: 44px; font-size: 15px; }
+    .accgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .acc { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+    .acc.bad { border-color: color-mix(in srgb, var(--error) 40%, var(--line)); }
+    .acc.miss { border-color: color-mix(in srgb, var(--warning) 45%, var(--line)); }
+    .acc .k { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; }
+    .acc .k .grow { flex: 1; }
+    .acc .v { margin-top: 6px; font-weight: 700; overflow-wrap: anywhere; }
+    .mini-list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .mini-list .tbl td { padding: 10px 12px; }
+    .preview-tbl td, .preview-tbl th { font-size: 12.5px; }
+    .ack { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; }
+    .act-list .tl-item { padding-bottom: 12px; }
+    /* Filters in one row on desktop: Search takes the free width, the dropdowns keep a compact width. */
+  #list .filters.toolbar { flex-wrap: nowrap; gap: 8px; align-items: center; }
+  #list .filters.toolbar > .search { flex: 1 1 220px; max-width: none !important; min-width: 180px; }
+  #list .filters.toolbar #chips1:empty { display: none; }
+  #list .filters.toolbar #chips2 { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; flex: 0 1 auto; min-width: 0; margin: 0; }
+  #list #chips2 .fsel { flex: 0 0 auto; margin: 0; }
+  #list #chips2 .fsel .lbl { display: none; }
+  #list #chips2 .fsel .cbx { width: auto; min-width: 150px; }
+  #list #chips2 .fsel .cbx .cbx-v { overflow: visible; text-overflow: clip; }
+  #list #chips2 .fsel.on .cbx { border-color: var(--primary-light); background-color: var(--sel); color: var(--sel-ink); }
+  #list #chips2 .dm-clear { white-space: nowrap; flex: none; }
+  /* wide screens: the dropdown filters follow the search and wrap to a second row when they do not fit (none cut off) */
+  @media (min-width: 1181px) { #list .filters.toolbar { flex-wrap: wrap; row-gap: 10px; } #list .filters.toolbar #chips2 { display: contents; } }
+  @media (max-width: 1180px) { #list .filters.toolbar { flex-wrap: wrap; } #list .filters.toolbar > .search { flex-basis: 100%; } #list .filters.toolbar #chips2 { flex-wrap: wrap; flex: 1 1 100%; } #list #chips2 .fsel { flex: 1 1 160px; } }
+  /* Table: compact cells, no column squeezed into three lines. */
+  #list td .set-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 110px; }
+  #list th { white-space: normal; }
+  #list td:nth-child(2) { min-width: 110px; }
+  #list td .cell-user > .avatar { display: none; }
+  #list.one-br :is(th, td):nth-child(2) { display: none; }
+</style>
+  <div class="stats" id="stats"></div>
+  <div class="scope-line">${icon('shield-check')}<span>Your scope: <b>${esc(SC.view.label)}</b></span></div>
+  <div id="list"></div>` })) {
+  /* ---- Shared page helpers: scope, concurrency, saving state, status changes ---- */
+  const clone = o => JSON.parse(JSON.stringify(o || {}));
+  const s = v => (v == null ? '' : String(v));
+  const outOfScope = () => toast('This record is outside your organizational scope. Nothing was changed.', 'err');
+  function staleBlock(list, id, v0) {
+    const m = UI.staleCheck(list, id, v0);
+    if (m) { UI.confirm({ title: 'This record has changed', body: esc(m), tone: 'warn', icon: 'triangle-alert', confirm: 'OK' }); return true; }
+    return false;
+  }
+  /* OPS-01: the save button is disabled while saving, so a retry can never create a duplicate. */
+  function busySave(btn, fn) {
+    if (!btn || btn.dataset.busy) return;
+    const t = btn.innerHTML; btn.dataset.busy = '1'; btn.disabled = true; btn.innerHTML = 'Saving…';
+    setTimeout(() => { try { fn(); } finally { if (document.body.contains(btn)) { delete btn.dataset.busy; btn.innerHTML = t; btn.disabled = false; btn.dispatchEvent(new Event('regate', { bubbles: true })); } } }, 250);
+  }
+  /* Buttons stay disabled until the required fields have values. */
+  function gate(el, btn, test) { const run = () => { if (!btn.dataset.busy) btn.disabled = !test(); }; el.addEventListener('input', run); el.addEventListener('change', run); el.addEventListener('regate', run); run(); return run; }
+  /* Activate or deactivate with guard, scope, concurrency, last-admin and failure handling. */
+  function setStatus(o) {
+    const r0 = db[o.list].find(x => x.id === o.id); if (!r0) return;
+    if (!UI.guard(OPT, o.action || 'edit', o.label)) return;
+    if (!o.inScope()) { outOfScope(); return; }
+    const v0 = r0.version, deact = r0.status === 'Active';
+    const keeps = () => !deact || UI.keepsAdmin(d => { d[o.list].find(x => x.id === o.id).status = 'Inactive'; });
+    const blocked = () => { UI.confirm({ title: 'Deactivation blocked', body: esc(UI.LAST_ADMIN_MSG), tone: 'warn', icon: 'shield-alert', confirm: 'OK' }); audit('Deactivation blocked', o.entity, { id: o.id, label: o.label }, [], { outcome: 'Denied', reason: UI.LAST_ADMIN_MSG }); };
+    if (!keeps()) { blocked(); return; }
+    UI.confirm({ title: (deact ? 'Deactivate ' : 'Activate ') + o.label + '?', wide: !!o.extra,
+      body: deact ? 'The record stays in history but cannot be used for new assignments. Access that depends on it stops on the next request.' : 'The record becomes available for new selections. Records below it that were deactivated on their own stay inactive.',
+      impact: deact ? o.impact : null, extra: deact ? (o.extra || '') : '', reason: true, tone: deact ? 'danger' : 'primary', confirm: deact ? 'Deactivate' : 'Activate',
+      onConfirm: reason => apply(reason) });
+    function apply(reason) {
+      if (!UI.guard(OPT, o.action || 'edit', o.label)) return;
+      if (!o.inScope()) { outOfScope(); return; }
+      if (staleBlock(o.list, o.id, v0)) return;
+      if (!keeps()) { blocked(); return; }
+      if (UI.simulatedFailure()) { UI.failure('The status change was not saved.', () => apply(reason)); return; }
+      const rec = db[o.list].find(x => x.id === o.id); const before = rec.status;
+      rec.status = deact ? 'Inactive' : 'Active';
+      if (deact) { rec.deactivationReason = reason; rec.deactivatedAt = nowStamp(); } else { delete rec.deactivationReason; delete rec.deactivatedAt; }
+      UI.stampEdit(rec); save();
+      audit((deact ? 'Deactivated ' : 'Reactivated ') + o.entity.toLowerCase(), o.entity, { id: rec.id, label: o.label }, [['Status', before, rec.status]], { reason });
+      toast(`${o.label} ${deact ? 'deactivated' : 'activated'} (version ${rec.version})`);
+      o.done && o.done();
+    }
+  }
+  /* Assignment timing for impact lists. */
+  function asgWhen(a) {
+    const t = UI.today();
+    if (a.from > t) return ['future', 'Future', 'b-info'];
+    if (a.to && a.to < t) return ['ended', 'Ended', 'b-neutral'];
+    return UI.assignmentUsable(a).ok ? ['current', 'Current', 'b-ok'] : ['current', 'Current, not usable', 'b-warn'];
+  }
+  function asgTable(list, empty) {
+    return `<div class="card" style="margin-top:12px;max-height:260px;overflow:auto"><table class="tbl preview-tbl"><thead><tr><th>User</th><th>Role</th><th>Context</th><th>Dates</th><th>Timing</th></tr></thead><tbody>${list.map(a => { const w = asgWhen(a); return `<tr><td><b>${esc(L.uName(a.userId))}</b></td><td>${esc(L.rName(a.roleId))}</td><td class="small">${esc(UI.tupleText(a, true))}</td><td class="small">${esc(UI.fmtDate(a.from))} to ${a.to ? esc(UI.fmtDate(a.to)) : 'open-ended'}</td><td><span class="badge ${w[2]}">${w[1]}</span></td></tr>`; }).join('') || `<tr><td colspan="5" class="muted">${esc(empty)}</td></tr>`}</tbody></table></div>`;
+  }
+
+  /* ---- View helpers ---- */
+  const visCos = () => db.companies.filter(c => SC.view.company(c.id));
+  const visBrs = co => db.branches.filter(b => SC.view.branch(b.id) && (!co || b.companyId === co));
+  const typeIcon = t => t === 'Clinical' ? 'stethoscope' : 'briefcase';
+  const typeTile = t => t === 'Clinical' ? 't-mint' : 't-lilac';
+  const mark = d => `<span class="avatar sq tl ${typeTile(d.type)}">${icon(typeIcon(d.type))}</span>`;
+  const srcPill = src => `<span class="inherit ${src === 'HR' ? 'inh-co' : 'inh-br'}">${srcLabel(src)}</span>`;
+  const accBadge = d => { const x = accState(d); return `<span class="badge b-${x[0]}">${x[1]}</span>`; };
+  const missingHod = d => !d.hodEmpId || hodBad(L.emp(d.hodEmpId));
+  const hodCell = d => { const e = L.emp(d.hodEmpId); return e ? `<div class="hod"><span class="avatar">${esc(UI.initials(e.name))}</span><div style="min-width:0"><b>${esc(e.name)}</b>${hodBad(e) ? badge(e.hrStatus) : srcPill(d.hodSource)}</div></div>` : '<span class="badge b-warn">Not set</span>'; };
+  const rowActs = d => `<div class="row-acts"><button class="icon-btn" data-h="${d.id}" aria-label="History" title="History">${icon('history')}</button>${canEditD(d) ? `<button class="icon-btn" data-e="${d.id}" aria-label="Edit" title="Edit">${icon('pencil')}</button>` : ''}${canDelD(d) ? OrgDel.delBtn(d.id) : ''}</div>`;
+
+  /* ---- List: stats, chips and table ---- */
+  const F = { stat: 'all', company: '', branch: '', type: '', setting: '', status: '' };
+  /* Deep links from the Admin page: ?acc=inactive opens with the inactive finance account filter; ?hod=missing with missing HOD. */
+  { const qp = new URLSearchParams(location.search); if (qp.get('acc') === 'inactive') F.stat = 'acc'; else if (qp.get('hod') === 'missing') F.stat = 'hod'; }
+  const STAT = { all: () => true, Clinical: d => d.type === 'Clinical', Admin: d => d.type === 'Admin', hod: missingHod, acc: d => accState(d)[0] === 'err', cl: d => d.type !== 'Admin' && d.status === 'Active' && !d.clinicIds.length };
+  const base = () => db.departments.filter(d => SC.view.branch(d.branchId));
+  const passes = (d, skip) => STAT[F.stat](d) && (skip === 'company' || !F.company || d.companyId === F.company) && (skip === 'branch' || !F.branch || d.branchId === F.branch)
+    && (skip === 'type' || !F.type || d.type === F.type) && (skip === 'setting' || !F.setting || d.settings.includes(F.setting)) && (skip === 'status' || !F.status || d.status === F.status);
+  function drawStats() {
+    const all = base(); const n = q => all.filter(STAT[q]).length;
+    const st = (q, ico, tone, l) => `<button class="stat ${F.stat === q ? 'on' : ''}" data-q="${q}" aria-pressed="${F.stat === q}"><span class="st-ico ${tone}">${icon(ico)}</span><div><div class="st-v">${n(q)}</div><div class="st-l">${l}</div></div></button>`;
+    /* Type already has its own filter chips; the cards show only what needs attention. */
+    $('#stats').innerHTML = st('all', 'layers', 'info', 'Departments') + st('hod', 'user-x', 'warn', 'No head of department')
+      + st('cl', 'stethoscope', 'ok', 'Clinical, no clinic linked') + st('acc', 'circle-alert', 'err', 'Accounts to fix');
+    $$('#stats [data-q]').forEach(b => b.addEventListener('click', () => { F.stat = F.stat === b.dataset.q ? 'all' : b.dataset.q; refresh(); }));
+  }
+  function drawChips() {
+    const rows = base();
+    const chip = (g, v, l) => { const n = rows.filter(d => passes(d, g) && (!v || (g === 'company' ? d.companyId === v : g === 'branch' ? d.branchId === v : g === 'setting' ? d.settings.includes(v) : d[g] === v))).length;
+      return `<button class="fchip ${F[g] === v ? 'on' : ''}" data-g="${g}" data-v="${esc(v)}" aria-pressed="${F[g] === v}">${esc(l)} <span class="n">${n}</span></button>`; };
+    const grp = (label, html) => `<span class="fgroup"><span class="lbl">${label}</span>${html}</span>`;
+    $('#chips1').innerHTML = '';
+    const cos = visCos();
+    /* One row: Search, (Company,) Branch, Type, Care Setting, Status and Clear Filters, as compact dropdowns with counts. */
+    const cnt = (g, v) => rows.filter(d => passes(d, g) && (!v || (g === 'company' ? d.companyId === v : g === 'branch' ? d.branchId === v : g === 'setting' ? d.settings.includes(v) : d[g] === v))).length;
+    const sel = (g, label, opts) => `<label class="fsel${F[g] ? ' on' : ''}"><span class="lbl">${label}</span><select class="input" data-gs="${g}" aria-label="${label}"><option value="">${label}: All (${cnt(g, '')})</option>${opts.map(([v, l]) => `<option value="${esc(v)}" ${F[g] === v ? 'selected' : ''}>${esc(l)} (${cnt(g, v)})</option>`).join('')}</select></label>`;
+    const any = ['company', 'branch', 'type', 'setting', 'status'].some(g => F[g]) || F.stat !== 'all' || ($('#list .search input') || {}).value;
+    $('#chips2').innerHTML = (cos.length > 1 ? sel('company', 'Company', cos.map(c => [c.id, c.name + ' · ' + c.code])) : '')
+      + (visBrs(F.company).length > 1 ? sel('branch', 'Branch', visBrs(F.company).map(b => [b.id, b.name])) : '')
+      + sel('type', 'Department Type', TYPES.map(t => [t, t]))
+      + sel('setting', 'Care Setting', SETTINGS.map(x => [x, (UI.settingName ? UI.settingName(x) : x)]))
+      + sel('status', 'Status', [['Active', 'Active'], ['Inactive', 'Inactive']])
+      + `<button type="button" class="btn ghost sm dm-clear" id="dmClear" ${any ? '' : 'disabled'}>${icon('x')} Clear Filters</button>`;
+    const clr = $('#dmClear'); if (clr) clr.addEventListener('click', () => { ['company', 'branch', 'type', 'setting', 'status'].forEach(g => F[g] = ''); F.stat = 'all'; const si = $('#list .search input'); if (si && si.value) { si.value = ''; si.dispatchEvent(new Event('input', { bubbles: true })); } refresh(); });
+    $$('#chips2 select[data-gs]').forEach(s => s.addEventListener('change', () => {
+      const g = s.dataset.gs; F[g] = s.value;
+      if (g === 'company' && F.company && F.branch && (L.branch(F.branch) || {}).companyId !== F.company) F.branch = '';
+      refresh();
+    }));
+    $$('#chips1 [data-g]').forEach(b => b.addEventListener('click', () => {
+      const g = b.dataset.g, v = b.dataset.v; F[g] = F[g] === v ? '' : v;
+      /* ADM-08: the branch filter lists only branches of the selected company. */
+      if (g === 'company' && F.branch && (L.branch(F.branch) || {}).companyId !== F.company && F.company) F.branch = '';
+      refresh();
+    }));
+  }
+  function refresh() { drawStats(); drawChips(); tbl.redraw(); }
+  const tbl = table($('#list'), {
+    searchPlaceholder: 'Search code, name or head', search: d => d.code + ' ' + d.name + ' ' + (d.nameAr || '') + ' ' + L.bName(d.branchId) + ' ' + ((L.emp(d.hodEmpId) || {}).name || ''),
+    rows: () => base().filter(d => passes(d)), emptyIcon: 'layers', empty: 'No departments match',
+    columns: [
+      { label: 'Department', render: d => `<div class="cell-user">${mark(d)}<div style="min-width:0"><b>${esc(d.name)}</b><span class="mono">${esc(d.code)}</span></div></div>`, sort: d => d.name },
+      { label: 'Branch', render: d => esc(L.bName(d.branchId)), sort: d => L.bName(d.branchId) },
+      { label: 'Type', render: d => `<span class="small"><b>${esc(d.type)}</b></span>`, sort: d => d.type },
+      { label: 'Care Setting', render: d => `<span class="set-chips">${d.settings.map(x => `<span class="tag">${esc(x)}</span>`).join('') || '<span class="small muted">Not Applicable</span>'}</span>` },
+      { label: 'Head of Department', render: hodCell, sort: d => (L.emp(d.hodEmpId) || {}).name || '~' },
+      { label: 'Clinics and Specialties', render: d => { const cs = d.clinicIds.map(id => L.clinic(id)).filter(Boolean); if (!cs.length) return d.type === 'Admin' ? '<span class="small muted">Not needed</span>' : '<span class="small" style="color:var(--warning);font-weight:700">None linked</span>'; return `<div class="cl-cell">${cs.slice(0, 2).map(c => `<span class="tag" title="${esc(c.code)}">${esc(c.name)}</span>`).join('')}${cs.length > 2 ? `<span class="small muted">+${cs.length - 2}</span>` : ''}</div>`; } },
+      { label: 'Accounts', render: accBadge, sort: d => accState(d)[1] },
+      { label: 'Status', render: x => badge(x.status), sort: x => x.status },
+      { label: '', cls: 'actions', render: rowActs },
+    ],
+    onRow: d => openDept(d),
+    afterDraw: tb => {
+      $$('[data-h]', tb).forEach(b => b.addEventListener('click', () => { const d = L.dept(b.dataset.h); historyDrawer(d.id, d.code + ' ' + d.name); }));
+      $$('[data-e]', tb).forEach(b => b.addEventListener('click', () => edit(L.dept(b.dataset.e))));
+      $$('[data-del]', tb).forEach(b => b.addEventListener('click', () => delDept(L.dept(b.dataset.del))));
+    },
+  });
+  (() => { const f = $('#list .filters'); f.classList.add('toolbar'); $('.search', f).insertAdjacentHTML('afterend', '<div class="fchips" id="chips1"></div>'); $('#chips1', f).insertAdjacentHTML('afterend', '<div class="fchips" id="chips2"></div>'); })();
+  drawStats(); drawChips();
+  /* One branch in scope: the Branch column would repeat the same name on every row. */
+  $('#list').classList.toggle('one-br', visBrs('').length <= 1);
+
+  /* ---- Detail panel ---- */
+  const asgOf = d => db.assignments.filter(a => a.deptId === d.id && a.status === 'Active' && asgWhen(a)[0] !== 'ended');
+  const kv = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  function activity(r) {
+    const ev = UI.canViewAudit() ? db.audit.filter(e => e.recordId === r.id).slice(0, 4) : [];
+    return `<div class="psec"><div class="psec-h">History<span class="grow"></span>${UI.canViewAudit() ? `<button class="btn sm ghost" data-hist>${icon('history')} Full history</button>` : ''}</div>
+      ${ev.length ? `<div class="timeline act-list">${ev.map(e => `<div class="tl-item ${e.outcome === 'Success' ? 'ok' : 'warn'}"><b>${esc(e.action)}</b><div class="meta">${esc(fmtWhen(e.at))} · ${esc(e.actor)}</div></div>`).join('')}</div>` : ''}
+      <div class="small muted">${UI.createdLine(r)}</div></div>`;
+  }
+  function openDept(d) {
+    d = L.dept(d.id);
+    const hod = L.emp(d.hodEmpId);
+    const hr = hrHodFor(d.id, d.code, d.branchId);
+    const asg = asgOf(d);
+    const cur = asg.filter(a => asgWhen(a)[0] === 'current'), fut = asg.filter(a => asgWhen(a)[0] === 'future');
+    const past = (d.clinicHistory || []).filter(h => h.unlinkedAt);
+    const need = a => d.settings.includes(a[3]) || (a[3] === 'IPD' && d.settings.includes('Day Case'));
+    const accCard = a => { const id = d.acc[a[0]]; const acc = L.account(id); const bad = acc && !accOk(id); const miss = need(a) && (!id || id === 'NA');
+      return `<div class="acc ${bad ? 'bad' : miss ? 'miss' : ''}"><div class="k">${icon(a[2] === 'Revenue' ? 'trending-up' : 'trending-down')} ${esc(a[1])}<span class="grow"></span>${bad ? '<span class="badge b-err">Inactive</span>' : miss ? '<span class="badge b-warn">Missing</span>' : acc ? '<span class="badge b-ok">Active</span>' : '<span class="badge b-neutral">Not applicable</span>'}</div>
+        <div class="v">${id === 'NA' || (!id && !need(a)) ? '<span class="muted">Not applicable</span>' : acc ? `${esc(acc.name)} · <span class="mono">${esc(acc.code)}</span>` : '<span class="muted">Not mapped</span>'}</div>${bad ? '<div class="small" style="color:var(--error);margin-top:2px">Inactive or non-posting. Choose another account.</div>' : ''}</div>`; };
+    const acts = (canDelD(d) ? `<button class="btn danger" id="del">${icon('trash-2')} Delete</button>` : '') + (canEditD(d) ? `<button class="btn ${d.status === 'Active' ? 'danger' : ''}" id="tog">${d.status === 'Active' ? icon('ban') + ' Deactivate' : icon('circle-check') + ' Activate'}</button><button class="btn primary" id="ed">${icon('pencil')} Edit</button>` : '');
+    drawer({ title: d.name, sub: `Department · <span class="mono">${esc(d.code)}</span> · version ${d.version}`, wide: true,
+      body: `<div class="dhead">${mark(d)}<div class="dh-t"><b>${esc(d.name)}</b><div class="row"><span class="mono">${esc(d.code)}</span>${badge(d.status)}<span class="tag">${esc(d.type)}</span>${d.settings.map(x => `<span class="tag">${esc(x)}</span>`).join('')}<span class="small muted">${esc(L.bName(d.branchId))}</span></div></div><div class="dh-acts">${acts}</div></div>
+      ${d.deactivationReason ? `<div class="callout warn" style="margin-bottom:14px">${icon('ban')}<span>Deactivated ${esc(fmtWhen(d.deactivatedAt))}. Reason: ${esc(d.deactivationReason)}</span></div>` : ''}
+      <div class="psec"><div class="psec-h">Organization</div><dl class="kv2">
+        ${db.companies.length > 1 ? `<div style="grid-column:1/-1"><dt>Company</dt><dd>${esc(L.cName(d.companyId))}</dd></div>` : ''}${kv('Branch', esc(L.bName(d.branchId)) + (L.branch(d.branchId) && L.branch(d.branchId).status !== 'Active' ? ' ' + badge('Inactive') : ''))}${kv('Department code', `<span class="mono">${esc(d.code)}</span>`)}</dl></div>
+      <div class="psec"><div class="psec-h">Department</div><dl class="kv2">
+        ${kv('Name (English)', esc(d.name))}${kv('Name (Arabic)', d.nameAr ? `<span dir="rtl">${esc(d.nameAr)}</span>` : '<span class="muted">Not set</span>')}
+        ${kv('Department type', esc(d.type))}${kv('Care setting', esc(d.settings.join(', ') || 'None'))}</dl></div>
+      <div class="psec"><div class="psec-h">Head of department</div>
+        ${hod ? `<div class="hod-card"><span class="avatar">${esc(UI.initials(hod.name))}</span><div class="grow" style="min-width:0"><b>${esc(hod.name)}</b><div class="small muted">${esc(hod.empNo)} · ${esc(hod.designation)}</div></div>${srcPill(d.hodSource)}</div>
+          ${hodBad(hod) ? `<div class="callout warn" style="margin-top:10px">${icon('triangle-alert')}<span>HR status is ${esc(hod.hrStatus)}. Choose another head of department.</span></div>` : ''}` : `<div class="callout warn">${icon('user-x')}<span>No head of department is linked.</span></div>`}
+        ${hr && hr.id !== d.hodEmpId ? `<div class="callout info" style="margin-top:10px">${icon('info')}<span>HR designates <b>${esc(hr.name)}</b> (${esc(hr.empNo)}) as head of this department.</span>${canEditD(d) && d.status === 'Active' ? `<button class="btn sm" id="useHr">${icon('refresh-cw')} Use HR value</button>` : ''}</div>` : ''}
+        <div class="small muted" style="margin-top:8px">Being head of department does not grant access or approval rights.</div></div>
+      <div class="psec"><div class="psec-h">Clinics <span class="tag">${d.clinicIds.length}</span></div>
+        ${d.clinicIds.length ? `<div class="chips">${d.clinicIds.map(id => { const c = L.clinic(id) || {}; return `<span class="chip">${esc(c.name)} <span class="mono">${esc(c.code)}</span> ${c.status !== 'Active' ? badge(c.status) : ''}</span>`; }).join('')}</div>` : '<div class="muted">No clinics linked.</div>'}
+        ${past.length ? `<div class="small muted" style="margin:12px 0 6px;font-weight:700">Previously linked</div><div class="mini-list"><table class="tbl preview-tbl"><tbody>${past.map(h => { const c = L.clinic(h.clinicId) || {}; return `<tr><td class="mono">${esc(c.code)}</td><td>${esc(c.name)}</td><td class="small muted">${h.linkedAt ? 'Linked ' + esc(fmtWhen(h.linkedAt)) + ' · ' : ''}Removed ${esc(fmtWhen(h.unlinkedAt))} by ${esc(h.unlinkedBy || '')}</td></tr>`; }).join('')}</tbody></table></div>` : ''}</div>
+      <div class="psec"><div class="psec-h">Finance accounts<span class="grow"></span>${accBadge(d)}</div><div class="accgrid">${ACC.map(accCard).join('')}</div>
+        <div class="small muted" style="margin-top:8px">Account changes apply to future transactions only.</div></div>
+      <div class="psec"><div class="psec-h">Other</div><dl class="kv2">
+        ${kv('Flag A', d.flags.a ? 'Yes' : 'No')}${kv('Flag B', d.flags.b ? 'Yes' : 'No')}${kv('Flag C', esc(d.flags.c || '—'))}${kv('Status', badge(d.status))}
+        <div style="grid-column:1/-1"><dt>Description</dt><dd>${d.description ? esc(d.description) : '<span class="muted">—</span>'}</dd></div></dl></div>
+      <div class="psec"><div class="psec-h">Assignments impact</div><dl class="kv2">${kv('Current assignments', cur.length)}${kv('Future assignments', fut.length)}${kv('Users', new Set(asg.map(a => a.userId)).size)}</dl>
+        ${asg.length ? asgTable(cur.concat(fut), '') : ''}<div class="small muted" style="margin-top:8px">Deactivating the department stops these assignments on the next request.</div></div>
+      ${UI.customView('department', d)}
+      ${activity(d)}`,
+      onMount: (el, close) => {
+        const h = $('[data-hist]', el); if (h) h.addEventListener('click', () => historyDrawer(d.id, d.code + ' ' + d.name));
+        const ed = $('#ed', el); if (ed) ed.addEventListener('click', () => { close(); edit(L.dept(d.id)); });
+        const dl = $('#del', el); if (dl) dl.addEventListener('click', () => { close(); delDept(d); });
+        const tg = $('#tog', el); if (tg) tg.addEventListener('click', () => { close(); togDept(d); });
+        const uh = $('#useHr', el); if (uh) uh.addEventListener('click', () => { close(); useHrHod(d); });
+      } });
+  }
+  /* DEP-09: take the HR-designated head of department for an existing department. */
+  function useHrHod(d) {
+    d = L.dept(d.id); const hr = hrHodFor(d.id, d.code, d.branchId);
+    if (!d || !hr || !UI.guard(OPT, 'edit', 'department')) return;
+    if (!UI.scopeFor(OPT, 'edit').branch(d.branchId)) { outOfScope(); return; }
+    const before = d.hodEmpId ? `${(L.emp(d.hodEmpId) || {}).name || d.hodEmpId} (${srcLabel(d.hodSource)})` : '';
+    d.hodEmpId = hr.id; d.hodSource = 'HR'; UI.stampEdit(d); save();
+    audit('Department edited', 'Department', { id: d.id, label: d.code + ' - ' + d.name }, [['Head of department', before, `${hr.name} (${srcLabel('HR')})`]]);
+    toast(`Head of department set from HR: ${hr.name}`); refresh(); openDept(d);
+  }
+
+  function togDept(d) {
+    d = L.dept(d.id); if (!d) return;
+    const br = L.branch(d.branchId) || {}, co = L.company(d.companyId) || {};
+    if (d.status !== 'Active' && (br.status !== 'Active' || co.status !== 'Active')) { UI.confirm({ title: 'Branch or company is inactive', body: 'Activate the parent branch and company first.', tone: 'warn', confirm: 'OK' }); return; }
+    const asg = asgOf(d); const cur = asg.filter(a => asgWhen(a)[0] === 'current'), fut = asg.filter(a => asgWhen(a)[0] === 'future');
+    setStatus({ list: 'departments', id: d.id, entity: 'Department', label: d.code + ' ' + d.name, action: 'edit', inScope: () => UI.scopeFor(OPT, 'edit').branch(d.branchId), done: refresh,
+      impact: [`${cur.length} current assignment${cur.length === 1 ? '' : 's'} stop working on the next request`, `${fut.length} future assignment${fut.length === 1 ? '' : 's'} will not start`, 'History, clinic links and audit events are kept'],
+      extra: asgTable(cur.concat(fut), 'No current or future assignments use this department.') });
+  }
+  /* ADM-05: only a department that nothing uses can be deleted; otherwise offer Deactivate. */
+  function delDept(d) {
+    OrgDel.remove({ list: 'departments', id: d.id, entity: 'Department', label: d.code + ' ' + d.name, opt: OPT, action: 'admin', inScope: () => UI.scopeFor(OPT, 'admin').branch(d.branchId), deactivate: canEditD(d) ? () => togDept(d) : null, done: refresh });
+  }
+  /* Show a saved record in the list: clear filters that hide it, go to its page and highlight it. */
+  function reveal(r) { if (!passes(r)) { Object.assign(F, { stat: 'all', company: '', branch: '', type: '', setting: '', status: '' }); refresh(); } tbl.reveal(x => x.id === r.id); }
+
+  function edit(d, preCo) {
+    const isNew = !d; const referenced = d && db.assignments.some(a => a.deptId === d.id);
+    const v0 = d ? d.version : 0;
+    const scA = UI.scopeFor(OPT, isNew ? 'add' : 'edit');
+    const st = { clinics: d ? d.clinicIds.slice() : [], hodSource: d ? (d.hodEmpId ? d.hodSource || 'Override' : null) : null, hodTouched: !!(d && d.hodEmpId) };
+    const cos = db.companies.filter(c => (c.status === 'Active' && scA.company(c.id)) || (d && c.id === d.companyId));
+    const defCo = d ? d.companyId : preCo && cos.some(c => c.id === preCo) ? preCo : (cos.some(c => c.id === UI.session().ctx.companyId) ? UI.session().ctx.companyId : (cos[0] || {}).id);
+    const typeOpts = TYPE_CAT.filter(t => t.status === 'Active' || (d && d.type === t.code)).map(t => [t.code, t.status === 'Active' ? t.name : `${t.name} (inactive)`, t.status !== 'Active']);
+    drawer({ title: isNew ? 'New department' : 'Edit ' + d.name, sub: isNew ? 'Fields marked * are required.' : `Department · <span class="mono">${esc(d.code)}</span> · version ${d.version}`, wide: true,
+      body: `<div class="err-summary hidden" style="margin-bottom:14px"></div><div class="form-grid c2" data-tabs-min="2">
+        <div class="section-t">Department</div>
+        ${field({ id: 'fCo', label: 'Company', type: 'select', full: true, req: true, value: defCo, options: cos.map(c => [c.id, c.name + ' · ' + c.code]), disabled: referenced })}
+        <div class="field" id="brWrap"><label for="fBr">Branch<span class="req">*</span></label><select class="input" id="fBr" ${referenced ? 'disabled' : ''}><option value="">Select</option></select><div class="hint">${referenced ? 'A department in use cannot move to another branch.' : 'Active branches in your scope.'}</div><div class="err hidden" data-err="fBr"></div></div>
+        ${field({ id: 'fType', label: 'Department type', type: 'select', req: true, value: d ? d.type : '', options: typeOpts, hint: 'Admin or Clinical.' })}
+        ${field({ id: 'fName', label: 'Department name (English)', req: true, value: d ? d.name : '', max: 150 })}
+        ${field({ id: 'fNameAr', label: 'Department name (Arabic)', value: d ? d.nameAr || '' : '', max: 150, attrs: 'dir="rtl"' })}
+        ${field({ id: 'fCode', label: 'Department code', req: true, value: d ? d.code : '', max: 30, readonly: referenced, hint: referenced ? 'The code cannot change once it is used.' : 'Unique within the branch.' })}
+        <div class="field"><label for="fHod">Head of department</label><div class="row"><select class="input grow" id="fHod"></select><button type="button" class="btn sm" id="hrHod">${icon('refresh-cw')} Use HR value</button></div><div class="hint" id="hodSrc"></div><div class="err hidden" data-err="fHod"></div></div>
+        <div class="field" id="fSet" data-fb-field><label>Care Setting</label><div class="row" style="gap:8px;align-items:flex-start"><div class="row wrap mpick grow" data-removable="cat:deptSettings">${SET_CAT.filter(x => x.status === 'Active' || (d && d.settings.includes(x.code))).map(x => `<label class="check"><input type="checkbox" data-set="${esc(x.code)}" ${d && d.settings.includes(x.code) ? 'checked' : ''} ${x.status !== 'Active' && !(d && d.settings.includes(x.code)) ? 'disabled' : ''}> ${esc(x.name)}</label>`).join('')}</div>${UI.addKinds.cat.can() ? `<button type="button" class="btn sm" id="csAdd" style="height:40px;flex:none" title="Add Care Setting" aria-label="Add Care Setting">${icon('plus')} Add</button>` : ''}</div><div class="hint">Sets which accounts are required.</div><div class="err hidden" data-err="fSet"></div></div>
+        <div class="field"><label for="clAdd">Clinics and specialties</label><div class="row"><select class="input grow" id="clAdd" aria-label="Clinic or specialty"></select></div><div class="chips" id="clChips" style="margin-top:6px"></div><div class="hint">This company's clinics only.</div><div class="err hidden" data-err="clAdd"></div></div>
+        <div class="full callout warn hidden" id="clNone">${icon('triangle-alert')}<span>This company has no active clinics yet.${MDL('clinics', 'Add clinics in Master Data')}</span></div>
+        ${field({ id: 'fDesc', label: 'Description', type: 'textarea', value: d ? d.description : '', full: true, max: 500 })}
+        ${UI.statusField({ id: 'fStatus', value: d ? d.status : 'Active', disabled: !isNew })}
+        <div class="section-t">Finance accounts</div>
+        <div class="full callout info">${icon('info')}<span>Revenue fields list revenue accounts and expense fields list expense accounts of the owning company. Changes apply to future transactions only.</span></div>
+        <div class="full callout warn hidden" id="accNone">${icon('triangle-alert')}<span>This company has no active posting accounts yet. Choose Not applicable, or leave OPD and IPD unticked until Finance adds the accounts.${MDL('accounts', 'Add accounts in Master Data')}</span></div>
+        ${ACC.map(a => `<div class="field"><label for="a_${a[0]}">${a[1][0].toUpperCase() + a[1].slice(1)}<span class="req" data-reqm="${a[3]}"></span></label><select class="input" id="a_${a[0]}"></select><div class="err hidden" data-err="a_${a[0]}"></div></div>`).join('')}
+        <div class="section-t sub">Future flags</div>
+        <div class="field"><label>Future flags</label><div class="sw-group inline"><label class="sw-row"><span class="sw-t"><b>Flag A</b></span><span class="switch"><input type="checkbox" id="fA" ${d && d.flags.a ? 'checked' : ''}><span></span></span></label><label class="sw-row"><span class="sw-t"><b>Flag B</b></span><span class="switch"><input type="checkbox" id="fB" ${d && d.flags.b ? 'checked' : ''}><span></span></span></label></div><div class="hint">Reserved for future use. They do not change anything yet.</div></div>
+        ${field({ id: 'fC', label: 'Flag C', value: d ? d.flags.c : '', max: 100, hint: 'Free text, reserved for future use.' })}
+      </div>`,
+      foot: `<span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="sv">${isNew ? 'Create department' : 'Save changes'}</button>`,
+      onClose: () => UI.clearDirty(),
+      onMount: (el, close) => {
+        UI.applyForm(el, 'department', d);
+        const coSel = $('#fCo', el);
+        const brId = () => ($('#fBr', el) || {}).value || '';
+        if (isNew) UI.autoCode(el, { taken: () => db.departments.filter(x => x.branchId === brId()).map(x => x.code), deps: ['#fName', '#fBr', '#fCo'], make: () => UI.suggestCode($('#fName', el).value, db.departments.filter(x => x.branchId === brId()).map(x => x.code), { len: 4 }) });
+        function drawBranch() {
+          const brs = db.branches.filter(b => b.companyId === coSel.value && ((b.status === 'Active' && scA.branch(b.id)) || (d && b.id === d.branchId)));
+          /* The branch box stays in place (the form builder arranges it); only its choices change with the company. */
+          const fBr = $('#fBr', el), keepBr = brs.some(x => x.id === fBr.value) ? fBr.value : '';
+          fBr.innerHTML = `<option value="">Select</option>${brs.map(b => `<option value="${b.id}" ${(keepBr ? keepBr === b.id : d ? d.branchId === b.id : brs.length === 1) ? 'selected' : ''}>${esc(b.name)}${b.status !== 'Active' ? ' (inactive)' : ''}</option>`).join('')}`;
+          const emps = db.employees.filter(e => (L.branch(e.branchId) || {}).companyId === coSel.value);
+          const curHod = $('#fHod', el).value || (d && d.hodEmpId) || '';
+          $('#fHod', el).innerHTML = `<option value="">None</option>` + emps.map(e => `<option value="${e.id}" ${curHod === e.id ? 'selected' : ''} ${e.hrStatus !== 'Active' && curHod !== e.id ? 'disabled' : ''}>${esc(e.name)} · ${esc(e.empNo)} · ${esc(e.designation)}${e.hrStatus !== 'Active' ? ' (' + e.hrStatus + ')' : ''}</option>`).join('');
+          drawAcc(a => d && d.companyId === coSel.value ? d.acc[a[0]] : '');
+          drawClinics(); autoHod();
+        }
+        function drawAcc(curOf) {
+          ACC.forEach(a => { const x = $('#a_' + a[0], el); const cur = curOf(a) || ''; const list = db.accounts.filter(y => y.companyId === coSel.value && y.kind === a[2]);
+            x.innerHTML = `<option value="">Select ${a[2].toLowerCase()} account</option><option value="NA" ${cur === 'NA' ? 'selected' : ''}>Not applicable</option>` + list.map(y => `<option value="${y.id}" ${cur === y.id ? 'selected' : ''} ${!(y.posting && y.status === 'Active') ? 'disabled' : ''}>${esc(y.name)} · ${esc(y.code)}${!y.posting ? ' (header, non-posting)' : y.status !== 'Active' ? ' (inactive)' : ''}</option>`).join(''); });
+          $('#accNone', el).classList.toggle('hidden', !coSel.value || db.accounts.some(y => y.companyId === coSel.value && y.posting && y.status === 'Active'));
+          $$('[data-mdl]', el).forEach(a => { a.href = `masterdata.html?tab=${a.dataset.mdl}&co=${encodeURIComponent(coSel.value)}&from=dept`; });
+        }
+        /* Master Data saved in another tab: show the new accounts and clinics and keep what is already chosen. */
+        const onSync = () => {
+          if (!document.body.contains(el)) { document.removeEventListener('orbit:dbsync', onSync); return; }
+          const keep = {}; ACC.forEach(a => { keep[a[0]] = $('#a_' + a[0], el).value; });
+          drawAcc(a => keep[a[0]]); drawClinics();
+        };
+        document.addEventListener('orbit:dbsync', onSync);
+        function hodHint() {
+          const e = L.emp($('#fHod', el).value);
+          if (!$('#fHod', el).value) st.hodSource = null;
+          $('#hodSrc', el).innerHTML = !st.hodSource ? 'No head of department selected.' : (st.hodSource === 'HR' ? 'Source: HR-designated head of department.' : 'Source: manual override of the HR value.') + (hodBad(e) ? ` <span class="badge b-warn">HR status ${esc(e.hrStatus)}</span>` : '');
+        }
+        /* DEP-09: on create, fill the HR-designated HOD automatically until the user picks one. */
+        function autoHod() {
+          if (st.hodTouched) { hodHint(); return; }
+          const e = hrHodFor(d ? d.id : null, $('#fCode', el).value, brId());
+          if (e && $('#fHod option[value="' + e.id + '"]', el)) { $('#fHod', el).value = e.id; st.hodSource = 'HR'; } else { $('#fHod', el).value = ''; st.hodSource = null; }
+          hodHint();
+        }
+        $('#fCode', el).addEventListener('change', autoHod);
+        $('#fBr', el).addEventListener('change', autoHod);
+        $('#fHod', el).addEventListener('change', () => { st.hodTouched = true; st.hodSource = $('#fHod', el).value ? 'Override' : null; const e = hrHodFor(d ? d.id : null, $('#fCode', el).value, brId()); if (e && e.id === $('#fHod', el).value) st.hodSource = 'HR'; hodHint(); });
+        $('#hrHod', el).addEventListener('click', () => {
+          const e = hrHodFor(d ? d.id : null, $('#fCode', el).value, brId());
+          if (!e) { toast('HR has no designated head for this department. Select one manually.', 'err'); return; }
+          $('#fHod', el).value = e.id; st.hodSource = 'HR'; st.hodTouched = true; hodHint(); toast('Fetched from HR: ' + e.name);
+        });
+        function drawClinics() {
+          $('#clChips', el).innerHTML = st.clinics.length ? st.clinics.map(id => { const c = L.clinic(id) || {}; return `<span class="chip">${esc(c.name)} <span class="mono">${esc(c.code)}</span>${badge(c.status)}<button type="button" data-rm="${id}" aria-label="Remove ${esc(c.name)}">${icon('x')}</button></span>`; }).join('') : '<span class="muted small">No clinic linked yet.</span>';
+          $('#clAdd', el).dataset.addable = 'clinic:' + coSel.value; $('#clAdd', el).dataset.addLabel = 'clinic or specialty';
+          $('#clAdd', el).innerHTML = '<option value="">Select clinic or specialty</option>' + db.clinics.filter(c => c.companyId === coSel.value && !st.clinics.includes(c.id)).map(c => `<option value="${c.id}" ${c.status !== 'Active' ? 'disabled' : ''}>${esc(c.name)} · ${esc(c.code)}${c.status !== 'Active' ? ' (inactive)' : ''}</option>`).join('');
+          $('#clNone', el).classList.toggle('hidden', !coSel.value || db.clinics.some(c => c.companyId === coSel.value && c.status === 'Active'));
+          $$('[data-rm]', el).forEach(b => b.addEventListener('click', () => { st.clinics = st.clinics.filter(x => x !== b.dataset.rm); drawClinics(); }));
+        }
+        /* Choosing a clinic links it at once (no separate Link button); the list then offers only the clinics not linked yet. */
+        $('#clAdd', el).addEventListener('change', e => { const v = e.target.dataset.added || e.target.value; if (v && !st.clinics.includes(v)) { st.clinics.push(v); drawClinics(); } });
+        const markReq = () => { const set = $$('[data-set]', el).filter(c => c.checked).map(c => c.dataset.set); $$('[data-reqm]', el).forEach(x => x.textContent = set.includes(x.dataset.reqm) || (x.dataset.reqm === 'IPD' && set.includes('Day Case')) ? '*' : ''); };
+        $$('[data-set]', el).forEach(c => c.addEventListener('change', markReq));
+        const csAdd = $('#csAdd', el);
+        if (csAdd) csAdd.addEventListener('click', () => UI.promptText({ title: 'Add Care Setting', label: 'Care Setting', body: 'It is added to the Care Setting list for every department, and selected here.', onOk: t => {
+          const r = UI.addKinds.cat(null, t, 'deptSettings'); if (!r) return; if (!SET_CAT.some(x => x.code === r.value)) { SET_CAT.push({ code: r.value, name: r.label, status: 'Active' }); SETTINGS.push(r.value); }
+          let box = $$('[data-set]', el).find(c => c.dataset.set === r.value);
+          if (!box) { const lab = document.createElement('label'); lab.className = 'check'; lab.innerHTML = `<input type="checkbox" data-set="${esc(r.value)}"> ${esc(r.label)}`; $('#fSet .mpick', el).appendChild(lab); box = lab.querySelector('input'); box.addEventListener('change', markReq); }
+          box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
+        } }));
+        coSel.addEventListener('change', () => { st.clinics = []; drawBranch(); });   // ADM-08: clear incompatible children
+        drawBranch(); markReq();
+        const sv = $('#sv', el);
+        gate(el, sv, () => coSel.value && brId() && $('#fCode', el).value.trim() && $('#fName', el).value.trim() && $('#fType', el).value);
+        sv.addEventListener('click', () => busySave(sv, plan));
+        function plan() {
+          if (!UI.guard(OPT, isNew ? 'add' : 'edit', 'department')) return;
+          const errs = {}; const b = brId(); const code = normCode($('#fCode', el).value); const name = $('#fName', el).value.trim(); const type = $('#fType', el).value;
+          const scN = UI.scopeFor(OPT, isNew ? 'add' : 'edit');
+          if (b && (!scN.branch(b) || (d && !scN.branch(d.branchId)))) { outOfScope(); return; }
+          const settings = $$('[data-set]', el).filter(c => c.checked).map(c => c.dataset.set);
+          if (!b) errs.fBr = 'Select the branch.';
+          else if (L.branch(b).companyId !== coSel.value) errs.fBr = 'The branch must belong to the selected company.';
+          else if (isNew && L.branch(b).status !== 'Active') errs.fBr = 'New departments need an active branch.';
+          if (!code) errs.fCode = 'Department code is required.'; else if (!CODE_RE.test(code)) errs.fCode = 'Use up to 30 letters, digits, hyphens or underscores.';
+          else if (db.departments.some(x => x.id !== (d && d.id) && x.branchId === b && normCode(x.code) === code)) errs.fCode = `Code ${code} already exists in this branch.`;
+          if (!name) errs.fName = 'Department name is required.';
+          else if (db.departments.some(x => x.id !== (d && d.id) && x.branchId === b && String(x.name || '').replace(/\s+/g, ' ').trim().toLowerCase() === String(name || '').replace(/\s+/g, ' ').trim().toLowerCase())) errs.fName = 'A department with this name already exists in this branch.';
+          if (!TYPES.includes(type)) errs.fType = 'Select the department type.';
+          if (st.clinics.some(id => (L.clinic(id) || {}).companyId !== coSel.value)) errs.clAdd = 'Every linked clinic must belong to the department company.';
+          const acc = {};
+          ACC.forEach(a => { const v = $('#a_' + a[0], el).value; acc[a[0]] = v;
+            const needed = settings.includes(a[3]) || (a[3] === 'IPD' && settings.includes('Day Case'));
+            if (needed && (!v || v === 'NA')) errs['a_' + a[0]] = `The ${a[1]} is required because the department takes part in ${a[3]}.`;
+            if (v && v !== 'NA') { const x = L.account(v); if (!x || x.companyId !== coSel.value || x.kind !== a[2] || !accOk(v)) errs['a_' + a[0]] = 'Choose an active posting ' + a[2].toLowerCase() + ' account of this company.'; }
+            if (!v && !needed) acc[a[0]] = 'NA'; });
+          { const hv = $('#fHod', el).value; const he = hv && L.emp(hv); if (he && he.hrStatus !== 'Active' && !(d && d.hodEmpId === hv)) errs.fHod = 'Choose an active employee. Separated employees cannot be head of department.'; }
+          if (!showErrors(el, errs)) return;
+          if (!isNew && staleBlock('departments', d.id, v0)) return;
+          const hodId = $('#fHod', el).value || null;
+          const nv = { companyId: coSel.value, branchId: b, code, name, nameAr: $('#fNameAr', el).value.trim(), type, settings, hodEmpId: hodId, hodSource: hodId ? st.hodSource || 'Override' : null, clinicIds: st.clinics.slice(), acc,
+            flags: { a: $('#fA', el).checked, b: $('#fB', el).checked, c: $('#fC', el).value.trim() }, description: $('#fDesc', el).value.trim() };
+          /* DEP-04: a type change needs an acknowledged review of the four account mappings. */
+          if (!isNew && d.type !== type) {
+            UI.confirm({ title: `Change type from ${d.type} to ${type}?`, tone: 'primary', icon: 'clipboard-check', wide: true, confirm: 'Save type change',
+              body: 'Review the four finance accounts and the care settings before you save. The change is audited.',
+              extra: `<div class="card" style="margin-top:12px"><table class="tbl preview-tbl"><thead><tr><th>Account</th><th>Current</th><th>After save</th></tr></thead><tbody>${ACC.map(a => { const lab = id => id === 'NA' ? 'Not applicable' : (L.account(id) ? L.account(id).name + ' · ' + L.account(id).code : 'Not mapped'); return `<tr><td><b>${a[1]}</b></td><td>${esc(lab(d.acc[a[0]]))}</td><td>${esc(lab(acc[a[0]]))}</td></tr>`; }).join('')}</tbody></table></div>
+                <label class="ack"><input type="checkbox" data-ack> <span>I have reviewed the four finance accounts and care settings for the new department type.</span></label>`,
+              onMount: (m) => { const ok = $('[data-ok]', m); ok.disabled = true; $('[data-ack]', m).addEventListener('change', e => { ok.disabled = !e.target.checked; }); },
+              onConfirm: () => commit(nv, true) });
+            return;
+          }
+          commit(nv, false);
+        }
+        function commit(nv, reviewed) {
+          if (!UI.guard(OPT, isNew ? 'add' : 'edit', 'department')) return;
+          const scN = UI.scopeFor(OPT, isNew ? 'add' : 'edit');
+          if (!scN.branch(nv.branchId) || (d && !scN.branch(d.branchId))) { outOfScope(); return; }
+          if (!isNew && staleBlock('departments', d.id, v0)) return;
+          if (UI.simulatedFailure()) { UI.failure('The department was not saved.', () => commit(nv, reviewed)); return; }
+          const rec = isNew ? UI.stampNew({ id: uid('dp'), status: ($('#fStatus', el) || {}).value || 'Active', clinicIds: [], acc: {}, settings: [], flags: {} }) : L.dept(d.id);
+          const before = clone(rec);
+          /* DEP-10: removed links stay in the history. */
+          const hist = rec.clinicHistory = (rec.clinicHistory || []).slice(); const now = nowStamp(), who = me().displayName;
+          (before.clinicIds || []).filter(id => !nv.clinicIds.includes(id)).forEach(id => { const h = hist.find(x => x.clinicId === id && !x.unlinkedAt); if (h) { h.unlinkedAt = now; h.unlinkedBy = who; } else hist.push({ clinicId: id, linkedAt: null, unlinkedAt: now, unlinkedBy: who }); });
+          nv.clinicIds.filter(id => !(before.clinicIds || []).includes(id)).forEach(id => hist.push({ clinicId: id, linkedAt: now, linkedBy: who }));
+          Object.assign(rec, nv);
+          if (isNew) db.departments.push(rec); else UI.stampEdit(rec);
+          const ch = [];
+          [['companyId', 'Company', id => (L.company(id) || {}).code], ['branchId', 'Branch', id => (L.branch(id) || {}).code], ['code', 'Code'], ['name', 'Name'], ['nameAr', 'Arabic name'], ['type', 'Type'], ['description', 'Description']].forEach(([k, l, f]) => { if (s(before[k]) !== s(rec[k])) ch.push([l, f ? s(f(before[k])) : s(before[k]), f ? s(f(rec[k])) : s(rec[k])]); });
+          if ((before.settings || []).join(', ') !== rec.settings.join(', ')) ch.push(['Care setting', (before.settings || []).join(', '), rec.settings.join(', ')]);
+          const hodTxt = (id, src) => id ? `${(L.emp(id) || {}).name || id} (${srcLabel(src)})` : '';
+          if (s(before.hodEmpId) !== s(rec.hodEmpId) || (rec.hodEmpId && before.hodSource !== rec.hodSource)) ch.push(['Head of department', hodTxt(before.hodEmpId, before.hodSource), hodTxt(rec.hodEmpId, rec.hodSource) || 'None']);
+          if (JSON.stringify(before.clinicIds || []) !== JSON.stringify(rec.clinicIds)) ch.push(['Clinic links', (before.clinicIds || []).map(L.clName).join(', '), rec.clinicIds.map(L.clName).join(', ')]);
+          ACC.forEach(a => { if ((before.acc || {})[a[0]] !== rec.acc[a[0]]) ch.push([a[1][0].toUpperCase() + a[1].slice(1), ((L.account((before.acc || {})[a[0]]) || {}).code || (before.acc || {})[a[0]] || ''), (L.account(rec.acc[a[0]]) || {}).code || rec.acc[a[0]]]); });
+          ['a', 'b', 'c'].forEach(k => { if (s((before.flags || {})[k]) !== s(rec.flags[k])) ch.push(['Flag ' + k.toUpperCase(), s((before.flags || {})[k]), s(rec.flags[k])]); });
+          if (reviewed) ch.push(['Account review', '', 'Acknowledged by ' + me().displayName]);
+          if (isNew && !ch.some(c => c[0] === 'Status')) ch.unshift(['Status', '', rec.status]);
+          save(); audit(isNew ? 'Department created' : 'Department edited', 'Department', { id: rec.id, label: rec.code + ' - ' + rec.name }, ch);
+          UI.clearDirty(); close(); toast(`Department ${rec.code} ${isNew ? 'created' : 'saved'} (version ${rec.version})`); refresh(); reveal(rec);
+        }
+      } });
+  }
+  const nb = $('#new'); if (nb) nb.addEventListener('click', () => edit(null));
+  /* Print the list as filtered on screen. */
+  $('#prt').addEventListener('click', () => PrintList.open({ title: 'Departments', sub: SC.view.label, rows: base().filter(d => passes(d)).sort((a, b) => a.name.localeCompare(b.name)),
+    cols: [['Department', d => d.name], ['Code', d => d.code], ['Branch', d => L.bName(d.branchId)], ['Type', d => d.type], ['Care setting', d => d.settings.join(', ')],
+      ['Head of department', d => (L.emp(d.hodEmpId) || {}).name || ''], ['Clinics', d => d.clinicIds.map(L.clName).join(', ')], ['Accounts', d => accState(d)[1]], ['Status', d => d.status]] }));
+  { const q = new URLSearchParams(location.search); if (q.get('new') === '1' && canAdd) edit(null, q.get('co')); }
+}
+</script>
+</body>
+</html>

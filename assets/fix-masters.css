@@ -1,0 +1,15 @@
+/* Company, branch, department, warehouse, Master Data and Entity rules screens. */
+
+/* Form step tabs in drawers: compact, and they wrap to a second line instead of cutting off the last step. */
+.drawer .sec-tabs { flex-wrap: wrap; overflow-x: visible; gap: 0 2px; }
+.drawer .sec-tabs button { padding: 8px 9px 10px; gap: 6px; font-size: 12.5px; }
+.drawer .sec-tabs .n { width: 18px; height: 18px; font-size: 10.5px; }
+
+/* Duplicate code: the message under the code box. */
+.field > .code-dup { color: var(--error); font-weight: 600; }
+
+/* Print button next to the page actions. */
+.page-actions .btn-print .ico, .btn-print .ico { width: 16px; height: 16px; }
+
+/* Entity rules: column headings never break inside a word. */
+.rules-tbl th { overflow-wrap: normal; word-break: normal; white-space: nowrap; }

@@ -1,0 +1,47 @@
+/* Shell fixes: current context in the top bar, menu scroll cue. */
+.top-cx { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: min(520px, 46vw); height: 34px; padding: 0 6px 0 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; flex: 0 1 auto; }
+[dir="rtl"] .top-cx { padding: 0 10px 0 6px; }
+.top-cx:hover { border-color: var(--outline, var(--line-strong)); background: var(--soft); }
+.top-cx:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.top-cx > .ico { width: 15px; height: 15px; color: var(--primary); flex: none; }
+.top-cx-t { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.top-cx-t > bdi { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.top-cx-t > bdi:last-of-type { flex: 0 1 auto; }
+.top-cx-t .ico { width: 12px; height: 12px; flex: none; }
+.top-cx-wh { color: var(--sub); flex: none; }
+.top-cx-ch { flex: none; font-size: 11.5px; font-weight: 700; color: var(--primary); background: var(--sel, #E6F4F5); border-radius: 999px; padding: 3px 9px; }
+.shell.v3 .top .crumbs { min-width: 0; }
+/* 1366 and smaller: the company name is left out (it is in the tooltip and the menu), names shorten. */
+@media (max-width: 1440px) { .top-cx { max-width: 380px; } .top-cx .top-cx-co { display: none; } }
+@media (max-width: 1100px) { .top-cx-wh, .top-cx-ch { display: none; } .top-cx { max-width: 240px; } }
+@media (max-width: 720px) { .top-cx { display: none; } }
+@media print { .top-cx { display: none !important; } }
+
+/* Menu: a fade at the bottom while more entries are hidden below the footer. */
+.sb-nav.more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent); }
+.sb-nav.more-below + .sb-foot { box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, .45); }
+
+/* Top bar: one clean row, equal 8px gaps, 36px controls, vertically centred. */
+.shell.v3 .top { gap: 8px; align-items: center; }
+.shell.v3 .top > * { margin-block: 0; }
+.shell.v3 .top .top-cx { height: 36px; }
+.shell.v3 .top .icon-btn.top-ib, .shell.v3 .top > .icon-btn { width: 36px; height: 36px; min-width: 36px; display: inline-grid; place-items: center; margin: 0; }
+.shell.v3 .top .top-ctx { height: 36px; display: inline-flex; align-items: center; }
+/* Simulated hospital activity is outside the administration scope (FRD §3). */
+body:not(.live-on) .live-toasts, body:not(.live-on) .live-pill { display: none !important; }
+
+/* Collapsed menu: footer tools stacked. */
+@media (min-width: 1101px) {
+  body.sb-mini .sb-foot { height: auto !important; }
+  body.sb-mini .sb-foot .sb-tools { height: auto !important; min-height: 0; gap: 4px; padding: 0; }
+  body.sb-mini .sb-foot .sb-tools .sb-tool { width: 34px; height: 34px; min-height: 34px; flex: none; margin: 0; }
+}
+
+/* Collapsed menu: the page card grows by the width the menu freed (264px open, 88px collapsed), so the outer
+   gutters stay the same as with the menu open. */
+@media (min-width: 1101px) { body.sb-mini .shell.v3 .content:not(.full) { max-width: calc(1560px + 176px); } }
+
+/* one context: the header shows it, without Change */
+.top-cx.is-single { cursor: default; }
+.top-cx.is-single:hover { background: inherit; border-color: inherit; }

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roles · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script>
+<style>
+/* Layout glue only. Visual components come from the Design v2 section of styles.css. */
+.role-tile { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--primary); flex: none; }
+.role-tile .ico { width: 17px; height: 17px; }
+[data-theme="dark"] .role-tile { color: #fff; }
+.role-tile.t-slate { background: var(--soft); color: var(--sub); }
+.cell-user .tags { display: inline-flex; gap: 4px; margin-inline-start: 6px; vertical-align: middle; }
+.cell-user > div { min-width: 0; }
+.tbl td.num, .tbl th.num { text-align: end; }
+.fsep { width: 1px; height: 20px; background: var(--line-strong); margin: 0 4px; }
+.toolbar .grow { flex: 1; }
+.rp-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.rp-head .role-tile { width: 46px; height: 46px; border-radius: 12px; }
+.rp-head .role-tile .ico { width: 22px; height: 22px; }
+.rp-head h3 { font-size: 17px; font-weight: 800; }
+.rp-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.mod-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 90px; gap: 10px; align-items: center; padding: 7px 0; }
+.mod-row .tile { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--primary); }
+.mod-row .tile .ico { width: 14px; height: 14px; }
+[data-theme="dark"] .mod-row .tile { color: #fff; }
+.mod-row .meter { margin-top: 0; }
+.ulist { display: flex; flex-direction: column; gap: 8px; }
+.tbl-foot { padding: 10px 14px; border-top: 1px solid var(--line); }
+/* Row actions sit in fixed slots so the icons line up in every row; an action a row does not have keeps an empty slot. */
+.row-acts.ra-fixed { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 34px; justify-items: center; align-items: center; }
+.row-acts.ra-fixed .ra-ph { width: 30px; height: 1px; }
+@media (max-width: 640px) { .row-acts.ra-fixed .ra-ph { display: none; } .row-acts.ra-fixed { grid-auto-columns: 36px; } }
+.tbl td.actions { white-space: nowrap; text-align: end; }
+</style>
+</head>
+<body>
+<script>
+const { db, save, $, $$, icon, esc, page, can, drawer, field, showErrors, badge, L, toast, audit, uid, CODE_RE, normCode, historyDrawer, confirm, session, permsFor } = UI;
+const OPT = 'admin.security.roles';
+const clone = x => JSON.parse(JSON.stringify(x));
+/* ADM-07 / ROL-09: scope comes from the assignment, never from Admin Access alone. */
+const viewScope = UI.scopeFor(OPT, 'view'), addScope = UI.scopeFor(OPT, 'add'), editScope = UI.scopeFor(OPT, 'edit');
+const canAdd = can(OPT, 'add'), canEdit = can(OPT, 'edit');
+const canAudit = can('admin.reports.audit', 'view') || can('admin.security.users', 'admin') || can('admin.org.company', 'admin');
+const roleVisible = r => UI.roleVisible(r, viewScope);
+const roleEditable = r => canEdit && !r.protected && (r.scope === 'System' ? editScope.all : r.scope === 'Branch' ? editScope.branch(r.branchId) : editScope.wholeCompany(r.companyId));
+/* ROL-03 grant authority (same rule as the role editor). */
+const mine = session() && session().ctx ? permsFor(session().userId, session().ctx) : {};
+const sysAuthority = UI.scopeFor(OPT, 'admin').all, grantAuthority = can(OPT, 'admin');
+const isPriv = (opt, act) => act === 'admin' || act === 'approve' || opt.indexOf('admin.security.') === 0;
+const mayGrant = (opt, act, target) => sysAuthority || (target && target.companyId && addScope.wholeCompany(target.companyId)) || UI.branchGrant(target, opt, act) || (!(target && target.scope === 'Branch' && /^admin\./.test(opt)) && (mine[opt] || []).includes(act) && (!isPriv(opt, act) || grantAuthority));
+/* Branch roles: a branch manager keeps the roles of their own branch; company roles stay with the company administrator. */
+const brChoices = () => db.branches.filter(b => b.status === 'Active' && addScope.branch(b.id) && (addScope.all || addScope.company(b.companyId)));
+const permCount = r => Object.values(r.perms || {}).reduce((a, x) => a + x.length, 0);
+const screenCount = r => Object.values(r.perms || {}).filter(a => a.length).length;
+const usersOf = r => db.assignments.filter(a => a.roleId === r.id && a.status === 'Active');
+const viewBranches = db.branches.filter(b => viewScope.branch(b.id) && (viewScope.all || viewScope.company(b.companyId)));
+/* Roles are shown one branch at a time: the company's roles, or the branch's own version of them, and the branch's own roles. */
+const ownCo = viewBranches.filter(b => editScope.wholeCompany(b.companyId)).map(b => b.companyId);
+const VB = { id: (viewBranches.find(b => b.id === (UI.session().ctx || {}).branchId) || viewBranches[0] || {}).id || '' };
+/* With a branch picked, a role counts only the people of that branch. */
+const usersIn = r => usersOf(r).filter(a => !atBranch() || a.branchId === atBranch());
+const userCount = r => new Set(usersIn(r).map(a => a.userId)).size;
+/* The roles a branch works with: System roles, its company's shared roles and its own branch roles. */
+const inBranch = (r, id) => { if (id === 'company') return r.scope === 'Company' && ownCo.includes(r.companyId); const b = L.branch(id); return !b || r.scope === 'System' || (r.scope === 'Company' && r.companyId === b.companyId && !UI.roleVersion(r, id)) || (r.scope === 'Branch' && r.branchId === id); };
+const atBranch = () => VB.id && VB.id !== 'company' ? VB.id : '';
+/* Editing a company role inside a branch list changes it for that branch only. */
+const branchEdit = r => r.scope === 'Company' && atBranch() && canEdit && !r.protected && editScope.branch(atBranch()) && (!UI.isAdminRole(r) || editScope.wholeCompany(r.companyId));
+const editHref = r => 'role-editor.html?id=' + encodeURIComponent(r.id) + (branchEdit(r) ? '&branch=' + atBranch() : '');
+/* Administrator roles (such as the branch manager's role) stay with the company administrator. */
+const adminLocked = r => UI.isAdminRole(r) && r.scope !== 'System' && !editScope.wholeCompany(r.companyId);
+const rowEditable = r => atBranch() && r.scope === 'Company' ? branchEdit(r) : roleEditable(r);
+/* In a branch list every role of that branch can be switched off for that branch; a company role is switched off for that branch only. */
+const rowToggle = r => atBranch() && r.scope === 'Company' ? branchEdit(r) : roleEditable(r);
+const pendingOf = r => UI.pendingFor(c => (c.ops || []).some(op => op.list === 'roles' && op.id === r.id));
+const coChoices = () => db.companies.filter(c => c.status === 'Active' && addScope.wholeCompany(c.id));
+const mayCreate = canAdd && (addScope.all || coChoices().length || brChoices().length);
+/* ROL-03: privileged = marked privileged, or holds a privileged right (one shared rule, UI.isPrivilegedRole). */
+const privOf = r => UI.isPrivilegedRole(r);
+const tileOf = r => r.status !== 'Active' ? ['t-slate', 'circle-pause'] : r.protected ? ['t-rose', 'lock'] : privOf(r) ? ['t-lilac', 'shield-check'] : ['t-sky', 'key-round'];
+/* ADM-05, ROL-06: a role that was ever assigned keeps its grant history and can only be deactivated.
+ * Delete needs Admin Access on Role Master and the right to maintain the role. */
+/* A branch manager switches off or deletes a branch role only with the company administrator's approval. */
+const needsOwner = r => r.scope === 'Branch' && !editScope.wholeCompany(r.companyId);
+const toOwner = (req, r) => { req.companyAdmin = r.companyId; req.branchId = r.branchId || ''; save(); return req; };
+const canDelete = r => roleEditable(r) && (can(OPT, 'admin') || r.scope === 'Branch');
+function deleteBlockers(r) {
+  const out = [];
+  if (r.protected) out.push('It is a protected system role');
+  const asg = db.assignments.filter(a => a.roleId === r.id);
+  if (asg.length) out.push(`It has been assigned ${asg.length} time${asg.length === 1 ? '' : 's'} (${new Set(asg.map(a => a.userId)).size} user${new Set(asg.map(a => a.userId)).size === 1 ? '' : 's'}), so its grant history is kept`);
+  if (pendingOf(r).length || UI.pendingFor(c => (c.ops || []).some(op => op.add && op.add.roleId === r.id)).length) out.push('A change that uses it is waiting for approval');
+  if ((((db.appSettings || {}).maintenance || {}).exemptRoles || []).includes(r.id)) out.push('It is exempt from maintenance mode in App Settings');
+  return out;
+}
+/* "JAPAN · 2 branches": the company code stays as written, the count part translates. */
+const scopeLabel = t => String(t || '').split(' · ').map((x, i) => i ? `<span>${esc(x)}</span>` : `<span translate="no">${esc(x)}</span>`).join(' · ');
+const roleTile = r => { const [t, i] = tileOf(r); return `<span class="role-tile tile ${t}">${icon(i)}</span>`; };
+
+if (page({ active: 'roles.html', opt: OPT, title: 'Roles', crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Roles']],
+  subtitle: 'Reusable sets of screen and action rights, given to users through access assignments.',
+  actions: mayCreate ? `<button class="btn" id="copy">${icon('copy')} Copy role</button><button class="btn primary" id="new">${icon('plus')} New role</button>` : '',
+  body: `${viewScope.all ? '' : `<div class="callout info" style="margin-bottom:14px">${icon('info')}<span>Each branch keeps its own list of roles. Changing a role in a branch changes it for that branch only. Your scope: <b>${scopeLabel(viewScope.label)}</b></span></div>`}
+  <div class="stats" id="stats"></div>
+  <div class="card"><div class="toolbar" id="tbar"></div><div class="table-wrap"><table class="tbl"><thead><tr>
+    <th>Role</th><th>Scope</th><th>Admin reach</th><th class="num">Users</th><th class="num">Screens</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tbl-foot small muted" id="cnt"></div></div>` })) {
+
+  const st = { q: '', scope: '', priv: false, status: '', pending: false };
+  { const qb = UI.param('branch'); if (qb && viewBranches.some(b => b.id === qb)) VB.id = qb; }
+  const all = () => db.roles.filter(r => roleVisible(r) && inBranch(r, VB.id));
+  const pass = (r, skip) => (skip === 'scope' || !st.scope || r.scope === st.scope) && (skip === 'priv' || !st.priv || privOf(r)) && (skip === 'status' || !st.status || r.status === st.status)
+    && (skip === 'pending' || !st.pending || pendingOf(r).length > 0)
+    && (!st.q || (r.code + ' ' + r.name + ' ' + (r.owner || '')).toLowerCase().includes(st.q));
+
+  function stats() {
+    const v = all(); const n = f => v.filter(f).length;
+    const S = [['active', 'ok', 'circle-check', n(r => r.status === 'Active'), 'Active', st.status === 'Active' && !st.pending],
+      ['priv', 'violet', 'shield-check', n(privOf), 'Privileged', st.priv],
+      ['pending', 'info', 'clock', n(r => pendingOf(r).length), 'Pending approval', st.pending],
+      ['inactive', 'warn', 'circle-pause', n(r => r.status !== 'Active'), 'Inactive', st.status === 'Inactive']];
+    $('#stats').innerHTML = S.map(([k, c, i, val, l, on]) => `<button class="stat ${on ? 'on' : ''}" data-q="${k}" aria-pressed="${!!on}"><span class="st-ico ${c}">${icon(i)}</span><div><div class="st-v">${val}</div><div class="st-l">${l}</div></div></button>`).join('');
+    $$('#stats [data-q]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.q, on = b.classList.contains('on');
+      if (k === 'active') { st.status = on ? '' : 'Active'; st.pending = false; }
+      if (k === 'inactive') { st.status = on ? '' : 'Inactive'; st.pending = false; }
+      if (k === 'priv') st.priv = !on;
+      if (k === 'pending') { st.pending = !on; if (!on) st.status = ''; }
+      draw();
+    }));
+  }
+  function toolbar() {
+    const chip = (attr, val, label, on, count) => `<button class="fchip ${on ? 'on' : ''}" data-${attr}="${val}" aria-pressed="${!!on}">${label} <span class="n">${count}</span></button>`;
+    const cnt = (skip, f) => all().filter(r => pass(r, skip) && f(r)).length;
+    const brPick = viewBranches.length > 1 ? `<select class="input" id="vb" aria-label="Branch" style="width:auto;min-width:200px">${viewBranches.map(b => `<option value="${b.id}" ${VB.id === b.id ? 'selected' : ''}>${esc((L.company(b.companyId) || {}).code + ' / ' + b.name)}</option>`).join('')}</select>` : '';
+    $('#tbar').innerHTML = brPick + `<div class="search">${icon('search')}<input class="input" id="q" placeholder="Search code, name or owner" aria-label="Search roles" value="${esc(st.q)}"></div>
+      <div class="fchips" role="group" aria-label="Filters">
+        ${chip('scope', 'System', 'System', st.scope === 'System', cnt('scope', r => r.scope === 'System'))}${chip('scope', 'Company', 'Company', st.scope === 'Company', cnt('scope', r => r.scope === 'Company'))}${chip('scope', 'Branch', 'Branch', st.scope === 'Branch', cnt('scope', r => r.scope === 'Branch'))}
+        <span class="fsep" aria-hidden="true"></span>${chip('priv', '1', 'Privileged', st.priv, cnt('priv', privOf))}
+        <span class="fsep" aria-hidden="true"></span>${chip('status', 'Active', 'Active', st.status === 'Active', cnt('status', r => r.status === 'Active'))}${chip('status', 'Inactive', 'Inactive', st.status === 'Inactive', cnt('status', r => r.status === 'Inactive'))}
+      </div><div class="grow"></div>
+      ${st.scope || st.priv || st.status || st.pending || st.q ? `<button class="btn sm ghost" id="clr">${icon('x')} Clear filters</button>` : ''}`;
+    const vb = $('#vb'); if (vb) vb.addEventListener('change', () => { VB.id = vb.value; history.replaceState(null, '', '?branch=' + VB.id); draw(); });
+    const q = $('#q'); q.addEventListener('input', () => { st.q = q.value.trim().toLowerCase(); rows(); stats(); });
+    $$('[data-scope]', $('#tbar')).forEach(b => b.addEventListener('click', () => { st.scope = st.scope === b.dataset.scope ? '' : b.dataset.scope; draw(); }));
+    $$('[data-priv]', $('#tbar')).forEach(b => b.addEventListener('click', () => { st.priv = !st.priv; draw(); }));
+    $$('[data-status]', $('#tbar')).forEach(b => b.addEventListener('click', () => { st.status = st.status === b.dataset.status ? '' : b.dataset.status; draw(); }));
+    const c = $('#clr'); if (c) c.addEventListener('click', () => { Object.assign(st, { q: '', scope: '', priv: false, status: '', pending: false }); draw(); });
+  }
+  const PH = '<span class="ra-ph" aria-hidden="true"></span>';
+  function rows() {
+    const list = all().filter(r => pass(r)).reverse();   // latest added first
+    $('#rows').innerHTML = list.length ? list.map(r => { const p = pendingOf(r);
+      return `<tr class="click" tabindex="0" data-id="${r.id}" aria-label="Open ${esc(r.name)}">
+        <td><div class="cell-user">${roleTile(r)}<div><b>${esc(r.name)}${r.protected ? `<span class="tags"><span class="tag" title="Protected">${icon('lock')}</span></span>` : ''}</b><span class="mono">${esc(r.code)}</span>${r.baseRoleId ? `<span class="small muted"> · <span>own version of</span> <span translate="no">${esc((L.role(r.baseRoleId) || {}).name || '')}</span></span>` : ''}</div></div></td>
+        <td>${r.scope === 'System' ? '<span class="inherit inh-sys">System</span>' : r.scope === 'Branch' ? `<span class="inherit inh-br">Branch</span> <span class="small muted">${esc(((L.company(r.companyId) || {}).code || '') + ' / ' + ((L.branch(r.branchId) || {}).name || ''))}</span>` : `<span class="inherit inh-co">${atBranch() ? 'Company default' : 'Company'}</span> <span class="small muted">${esc((L.company(r.companyId) || {}).code || '')}</span>`}</td>
+        <td>${esc(UI.adminLevel(r))}${privOf(r) ? ' <span class="tag">Privileged</span>' : ''}${adminLocked(r) ? ` <span class="tag" title="Only the company administrator changes this role">${icon('lock')} Company administrator</span>` : ''}</td>
+        <td class="num"><b>${userCount(r)}</b></td>
+        <td class="num">${screenCount(r)}</td>
+        <td>${badge(r.status)}${p.length ? ` <span class="badge b-info" title="${esc(p[0].no)}">${icon('clock')} Pending</span>` : ''}</td>
+        <td class="actions"><span class="row-acts ra-fixed">
+          <a class="btn sm ghost" href="${editHref(r)}" title="${rowEditable(r) ? 'Edit permissions' : 'View permissions'}" aria-label="Edit permissions of ${esc(r.code)}">${icon(rowEditable(r) ? 'pencil' : 'eye')}</a>
+          ${canAudit ? `<button class="btn sm ghost" data-h="${r.id}" title="History" aria-label="History of ${esc(r.code)}">${icon('history')}</button>` : ''}
+          ${rowToggle(r) ? `<button class="btn sm ghost ${r.status === 'Active' ? 'danger' : ''}" data-t="${r.id}" title="${r.status === 'Active' ? 'Deactivate' : 'Activate'}" aria-label="${r.status === 'Active' ? 'Deactivate' : 'Activate'} ${esc(r.code)}">${icon(r.status === 'Active' ? 'ban' : 'circle-check')}</button>` : PH}
+          ${canDelete(r) && !(atBranch() && r.scope === 'Company') ? `<button class="btn sm ghost danger" data-del="${r.id}" title="Delete" aria-label="Delete ${esc(r.code)}">${icon('trash-2')}</button>` : PH}</span></td></tr>`; }).join('')
+      : `<tr><td colspan="7"><div class="empty">${icon('key-round')}<b>No roles match</b><span>Try another search or clear the filters.</span>${mayCreate ? `<div style="margin-top:12px"><button class="btn primary" id="emptyNew">${icon('plus')} New role</button></div>` : ''}</div></td></tr>`;
+    $('#cnt').innerHTML = `<span>${list.length} of ${all().length} roles</span>` + (atBranch() ? ` <span>in</span> <span translate="no">${esc(L.bName(atBranch()))}</span> · <span>users counted in this branch only</span>` : VB.id === 'company' ? ' · <span>the starting roles of every branch</span>' : '');
+    $$('#rows tr.click').forEach(tr => {
+      tr.addEventListener('click', (e) => { if (e.target.closest('button,a')) return; panel(tr.dataset.id); });
+      tr.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === tr) { e.preventDefault(); panel(tr.dataset.id); } });
+    });
+    $$('#rows [data-h]').forEach(b => b.addEventListener('click', () => { const r = L.role(b.dataset.h); historyDrawer(r.id, r.code); }));
+    $$('#rows [data-t]').forEach(b => b.addEventListener('click', () => toggle(b.dataset.t)));
+    $$('#rows [data-del]').forEach(b => b.addEventListener('click', () => removeRole(b.dataset.del)));
+    const en = $('#emptyNew'); if (en) en.addEventListener('click', () => create());
+  }
+  function draw() { stats(); toolbar(); rows(); }
+
+  /* ---------- Side panel summary ---------- */
+  function panel(id) {
+    const r = L.role(id); if (!r) return;
+    const p = pendingOf(r); const asg = usersOf(r); const uids = [...new Set(asg.map(a => a.userId))];
+    const mods = db.modules.map(m => { const opts = m.subs.flatMap(s => s.opts); return [m, opts.filter(o => (r.perms[o.id] || []).length).length, opts.length]; }).filter(x => x[1]);
+    drawer({ title: r.name, sub: `<span class="mono">${esc(r.code)}</span>`,
+      body: `<div class="rp-head">${roleTile(r)}<div class="grow"><div class="row wrap" style="gap:6px">${badge(r.status)}${privOf(r) ? '<span class="tag">Privileged</span>' : ''}${r.protected ? `<span class="tag">${icon('lock')} Protected</span>` : ''}</div><div class="small muted" style="margin-top:4px">${userCount(r)} users · ${screenCount(r)} screens</div></div>
+        <div class="rp-acts"><a class="btn primary" href="${editHref(r)}">${icon(rowEditable(r) ? 'pencil' : 'eye')} ${rowEditable(r) ? (branchEdit(r) ? 'Edit for ' + esc(L.bName(atBranch())) : 'Edit permissions') : 'View permissions'}</a></div></div>
+        ${p.length ? `<div class="callout info" style="margin-bottom:6px">${icon('clock')}<span>${esc(p[0].no)} is waiting for approval.</span></div>` : ''}
+        ${r.status !== 'Active' && r.deactivationReason ? `<div class="callout warn" style="margin-bottom:6px">${icon('circle-pause')}<span>Deactivated: ${esc(r.deactivationReason)}</span></div>` : ''}
+        <div class="psec"><div class="psec-h">Details</div><dl class="kv2">
+          <div><dt>Code</dt><dd class="mono">${esc(r.code)}</dd></div>
+          <div><dt>Scope</dt><dd>${esc(r.scope)}${r.companyId ? ' · ' + esc(L.cName(r.companyId)) : ''}${r.branchId ? ' / ' + esc(L.bName(r.branchId)) : ''}</dd></div>
+          <div><dt>Admin reach</dt><dd>${esc(UI.adminLevel(r))}</dd></div>
+          <div><dt>Owner</dt><dd>${esc(r.owner || '—')}</dd></div></dl>
+          ${r.description ? `<p class="muted" style="margin-top:12px">${esc(r.description)}</p>` : ''}</div>
+        <div class="psec"><div class="psec-h">Permissions<span class="grow"></span><span style="text-transform:none;letter-spacing:0">${screenCount(r)} screens · ${permCount(r)} actions</span></div>
+          ${mods.length ? mods.map(([m, n, t]) => `<div class="mod-row"><span class="tile ${m.tile}">${icon(m.icon)}</span><div><b class="small">${esc(m.name)}</b><div class="meter"><i style="width:${Math.round(n / t * 100)}%"></i></div></div><span class="small muted" style="text-align:end">${n}/${t} screens</span></div>`).join('')
+            : `<div class="callout">${icon('info')}<span>No permissions yet. Open the editor to add screens.</span></div>`}</div>
+        ${(() => { const per = {}; asg.forEach(a => { per[a.branchId] = per[a.branchId] || new Set(); per[a.branchId].add(a.userId); }); const ids = Object.keys(per).filter(id => viewScope.branch(id)); return ids.length ? `<div class="psec"><div class="psec-h">Users by branch</div><div class="list-rows">${ids.map(id => `<div><span class="grow">${esc(L.bName(id))}</span><b>${per[id].size}</b></div>`).join('')}</div></div>` : ''; })()}
+        <div class="psec"><div class="psec-h">Assigned users<span class="grow"></span><span style="text-transform:none;letter-spacing:0">${uids.length} users · ${asg.length} assignments</span></div>
+          ${uids.length ? `<div class="ulist">${uids.slice(0, 8).map(id => { const u = L.user(id) || { displayName: id, login: '' }; return `<a class="cell-user" href="user.html?id=${encodeURIComponent(id)}" style="color:inherit;text-decoration:none"><span class="avatar">${UI.initials(u.displayName)}</span><div><b>${esc(u.displayName)}</b><span class="mono">${esc(u.login)}</span></div></a>`; }).join('')}${uids.length > 8 ? `<span class="small muted">and ${uids.length - 8} more</span>` : ''}</div>`
+            : `<div class="callout">${icon('users')}<span>Nobody has this role yet.</span></div>`}</div>
+        <div class="psec small muted">${UI.createdLine(UI.roleStamp(r))}</div>`,
+      foot: `${canAudit ? `<button class="btn ghost" id="pHist">${icon('history')} History</button>` : ''}${mayCreate && !r.protected && r.status === 'Active' && !adminLocked(r) ? `<button class="btn ghost" id="pCopy">${icon('copy')} Copy</button>` : ''}<span class="grow"></span>
+        ${canDelete(r) ? `<button class="btn danger" id="pDel">${icon('trash-2')} Delete</button>` : ''}
+        ${rowToggle(r) ? `<button class="btn ${r.status === 'Active' ? 'danger' : ''}" id="pTog">${icon(r.status === 'Active' ? 'ban' : 'circle-check')} ${r.status === 'Active' ? 'Deactivate' : 'Activate'}</button>` : ''}`,
+      onMount: (el, close) => {
+        const h = $('#pHist', el); if (h) h.addEventListener('click', () => { close(); historyDrawer(r.id, r.code); });
+        const c = $('#pCopy', el); if (c) c.addEventListener('click', () => { close(); create(r); });
+        const t = $('#pTog', el); if (t) t.addEventListener('click', () => { close(); toggle(r.id); });
+        const dl = $('#pDel', el); if (dl) dl.addEventListener('click', () => { close(); removeRole(r.id); });
+      } });
+  }
+
+  /* ROL-05 / ROL-06: deactivate keeps grants; reactivation needs a review. Never remove the last usable privileged administrator. */
+  function toggle(id) {
+    const r = L.role(id); const a = usersOf(r); const v0 = r.version || 1;
+    if (r.scope === 'Company' && atBranch()) {
+      const br = atBranch(), bn = L.bName(br), n = new Set(usersOf(r).filter(x => x.branchId === br).map(x => x.userId)).size;
+      confirm({ title: `Deactivate ${r.code} in ${bn}?`, body: `The role stops working in ${bn} only. Other branches keep using it.`, impact: [`${n} users of ${bn} lose these rights on their next request`, 'Assignments stay in history'], reason: true, confirm: 'Deactivate',
+        onConfirm: (reason) => {
+          if (!UI.guard(OPT, 'edit', 'role status') || !branchEdit(L.role(id))) { toast('This role is outside your administrative scope.', 'err'); return; }
+          const v = UI.makeRoleVersion(L.role(id), br, null, reason);
+          if (needsOwner(v)) {
+            const req = toOwner(UI.requestChange({ type: 'Role deactivation', opt: OPT, entity: 'Role', label: v.code, summary: [['Status', 'Active', 'Inactive'], ['Branch', '', bn]], reason, ops: [{ list: 'roles', id: v.id, patch: { status: 'Inactive', deactivationReason: reason, deactivatedAt: UI.today() } }] }), v);
+            toast(`Sent ${req.no} to the company administrator. The role stays active until it is approved.`); draw(); return;
+          }
+          v.status = 'Inactive'; v.deactivationReason = reason; v.deactivatedAt = UI.today(); UI.stampEdit(v); save();
+          audit('Role deactivated', 'Role', { id: v.id, label: v.code }, [['Status', 'Active', 'Inactive'], ['Branch', '', bn]], { reason });
+          toast(`${r.name} deactivated in ${bn}.`); draw();
+        } });
+      return;
+    }
+    const go = (reason, act) => {
+      if (!UI.guard(OPT, 'edit', 'role status')) return;
+      if (!roleEditable(L.role(id))) { toast('This role is outside your administrative scope.', 'err'); return; }
+      const stale = UI.staleCheck('roles', id, v0); if (stale) { toast(stale, 'err'); return; }
+      if (!act && !UI.keepsAdmin(d => { d.roles.find(x => x.id === id).status = 'Inactive'; })) { toast(UI.LAST_ADMIN_MSG, 'err'); return; }
+      if (UI.simulatedFailure()) { UI.failure('The role status was not changed.', () => go(reason, act)); return; }
+      const rr = L.role(id); const before = rr.status;
+      /* ADM-12: activating or deactivating a role is a critical action; where approval is enabled a second administrator decides. */
+      if (UI.approvalRequired() || (!act && needsOwner(rr))) {
+        const patch = act ? { status: 'Active', deactivationReason: '', deactivatedAt: '' } : { status: 'Inactive', deactivationReason: reason, deactivatedAt: UI.today() };
+        const req = UI.requestChange({ type: act ? 'Role activation' : 'Role deactivation', opt: OPT, entity: 'Role', label: rr.code, summary: [['Status', before, patch.status]].concat(rr.branchId ? [['Branch', '', L.bName(rr.branchId)]] : []), reason, ops: [{ list: 'roles', id: rr.id, patch }] });
+        if (needsOwner(rr)) { toOwner(req, rr); toast(`Sent ${req.no} to the company administrator. The role stays active until it is approved.`); draw(); return; }
+        toast(`Submitted ${req.no} for approval. Nothing changes until another administrator approves it.`); draw(); return;
+      }
+      rr.status = act ? 'Active' : 'Inactive';
+      if (act) { delete rr.deactivationReason; delete rr.deactivatedAt; } else { rr.deactivationReason = reason; rr.deactivatedAt = UI.today(); }
+      UI.stampEdit(rr); save();
+      audit(act ? 'Role reactivated' : 'Role deactivated', 'Role', { id: rr.id, label: rr.code }, [['Status', before, rr.status]], { reason });
+      toast(`Role ${rr.code} ${act ? 'activated' : 'deactivated'}.`); draw();
+    };
+    if (r.status !== 'Active') {
+      confirm({ title: `Activate ${r.code}?`, tone: 'primary', icon: 'circle-check', confirm: 'Review and activate', body: 'Check the permissions and assignments before the role authorizes again.', impact: [`${screenCount(r)} screens, ${permCount(r)} actions`, `${a.filter(x => !x.to || x.to >= UI.today()).length} unexpired assignments authorize again`], reason: true, onConfirm: (reason) => go(reason, true) });
+      return;
+    }
+    confirm({ title: `Deactivate ${r.code}?`, body: 'The role stays in history but cannot be newly assigned.', impact: [`${userCount(r)} users lose these rights on their next request`, `${a.length} assignments stop authorizing but stay in history`, 'Historical grants are not deleted'], reason: true, confirm: 'Deactivate', onConfirm: (reason) => go(reason, false) });
+  }
+
+  function removeRole(id) {
+    const r = L.role(id); if (!r) return;
+    const why = deleteBlockers(r);
+    if (why.length) {
+      const canTog = roleEditable(r) && r.status === 'Active' && !r.protected;
+      confirm({ title: 'Cannot delete this role', tone: 'warn', icon: 'triangle-alert', body: `${esc(r.code)} · ${esc(r.name)} is referenced, so it is kept.`,
+        impact: why.map(esc).concat([canTog ? 'Deactivate it instead: it stops authorizing and cannot be newly assigned' : 'It stays in history']),
+        confirm: canTog ? 'Deactivate instead' : 'OK', cancel: 'Close', onConfirm: () => { if (canTog) toggle(r.id); } });
+      return;
+    }
+    confirm({ title: `Delete ${r.code}?`, icon: 'trash-2', body: `${esc(r.name)} has never been assigned to anyone, so it can be removed.`,
+      impact: [`${screenCount(r)} screens and ${permCount(r)} actions are removed with it`, 'The audit log keeps the deletion'], reason: true, confirm: 'Delete role',
+      onConfirm: (reason) => {
+        if (!UI.guard(OPT, needsOwner(L.role(id) || {}) ? 'edit' : 'admin', 'deleting a role')) return;
+        const rr = L.role(id); if (!rr || !canDelete(rr) || deleteBlockers(rr).length) { toast('This role can no longer be deleted.', 'err'); return; }
+        if (UI.simulatedFailure()) { UI.failure('The role was not deleted.', () => removeRole(id)); return; }
+        if (needsOwner(rr)) {
+          const req = toOwner(UI.requestChange({ type: 'Role deletion', opt: OPT, entity: 'Role', label: rr.code, summary: [['Role', rr.code + ' · ' + rr.name, 'Deleted'], ['Branch', '', L.bName(rr.branchId)]], reason, ops: [{ list: 'roles', id: rr.id, remove: true }] }), rr);
+          toast(`Sent ${req.no} to the company administrator. The role stays until it is approved.`); draw(); return;
+        }
+        db.roles.splice(db.roles.indexOf(rr), 1); save();
+        audit('Role deleted (never assigned)', 'Role', { id: rr.id, label: rr.code }, [['Role', rr.code + ' · ' + rr.name, ''], ['Rights', permCount(rr) + ' actions', '']], { reason });
+        toast(`Role ${rr.code} deleted`); draw();
+      } });
+  }
+
+  /* ---------- New role / copy role ---------- */
+  /* A company's role takes rights only from the modules of its package (chosen at onboarding). */
+  const inPackage = (opt, coId) => { const mods = coId && (L.company(coId) || {}).modules, o = mods && mods.length && UI.optionById(opt); return !o || mods.includes(o.moduleId); };
+  function create(src) {
+    const copying = src !== undefined;
+    const sources = db.roles.filter(r => r.status === 'Active' && !r.protected && roleVisible(r) && !adminLocked(r));
+    const scopeOpts = (addScope.all ? [['System', 'System (reusable across companies)']] : []).concat(coChoices().length ? [['Company', 'Company (every branch)']] : []).concat(brChoices().length ? [['Branch', 'Branch (one branch)']] : []);
+    drawer({ title: copying ? 'Copy role' : 'New role', sub: copying ? 'Copies permissions only. Assignments are never copied.' : 'A new role starts with no permissions.', wide: copying,
+      body: `<div class="err-summary hidden" style="margin-bottom:14px"></div>
+        ${copying ? `<div class="psec"><div class="psec-h">Source</div><div class="field"><label for="fSrc">Source role<span class="req">*</span></label><select class="input" id="fSrc"><option value="">Select a role</option>${sources.map(r => `<option value="${r.id}" ${src && src.id === r.id ? 'selected' : ''}>${esc(r.code)} · ${esc(r.name)}</option>`).join('')}</select><div class="err hidden" data-err="fSrc"></div></div><div id="preview" style="margin-top:12px"></div></div>` : ''}
+        <div class="psec">${copying ? '<div class="psec-h">New role</div>' : ''}<div class="form-grid c2">
+        ${field({ id: 'fName', label: 'Role name', req: true, max: 150, attrs: 'data-bil-en' })}
+        ${field({ id: 'fRoleAr', label: 'Role name (Arabic)', max: 150, attrs: 'dir="rtl" data-bil-ar' })}
+        ${field({ id: 'fCode', label: 'Role code', req: true, max: 30, hint: 'Unique within its scope · A–Z, 0–9, - _ · max 30' })}
+        ${field({ id: 'fOwner', label: 'Business owner', max: 150 })}
+        ${field({ id: 'fScope', label: 'Scope', type: 'select', req: true, value: atBranch() && scopeOpts.some(o => o[0] === 'Branch') ? 'Branch' : scopeOpts.some(o => o[0] === 'Company') ? 'Company' : scopeOpts.some(o => o[0] === 'Branch') ? 'Branch' : 'System', options: scopeOpts, placeholder: false, hint: addScope.all ? '' : 'Only System-level administrators can create System roles.' })}
+        ${field({ id: 'fCo', label: 'Owning company', type: 'select', req: true, value: coChoices().some(c => c.id === UI.session().ctx.companyId) ? UI.session().ctx.companyId : '', options: coChoices().map(c => [c.id, c.code + ' · ' + c.name]) })}
+        ${field({ id: 'fBr', label: 'Branch', type: 'select', req: true, placeholder: false, value: brChoices().some(b => b.id === atBranch()) ? atBranch() : brChoices().some(b => b.id === UI.session().ctx.branchId) ? UI.session().ctx.branchId : (brChoices()[0] || {}).id, options: brChoices().map(b => [b.id, (L.company(b.companyId) || {}).code + ' / ' + b.name]) })}
+        ${field({ id: 'fDesc', label: 'Description', type: 'textarea', full: true, max: 500 })}</div></div>
+        <div class="callout info">${icon('info')}<span>The role is created as inactive and not privileged. Review its permissions, then activate it.</span></div>`,
+      foot: `<span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="sv" disabled>${copying ? 'Create copy' : 'Create role'}</button>`,
+      onMount: (el, close) => {
+        const sc = $('#fScope', el); const togCo = () => { $('#fCo', el).closest('.field').classList.toggle('hidden', sc.value !== 'Company'); $('#fBr', el).closest('.field').classList.toggle('hidden', sc.value !== 'Branch'); if (srcSel) prev(); }; sc.addEventListener('change', togCo);
+        const target = () => sc.value === 'Branch' ? { scope: 'Branch', companyId: (L.branch($('#fBr', el).value) || {}).companyId, branchId: $('#fBr', el).value } : sc.value === 'Company' ? { scope: 'Company', companyId: $('#fCo', el).value } : { scope: 'System' };
+        /* A branch role code may not repeat a company role code or another role of the same branch. */
+        const roleTaken = () => { const t = target(); return db.roles.filter(r => t.scope === 'System' ? r.scope === 'System' : r.companyId === t.companyId && (r.scope === 'Company' || (t.scope === 'Branch' ? r.branchId === t.branchId : r.scope === 'Branch'))).map(r => r.code); };
+        UI.autoCode(el, { taken: roleTaken, deps: ['#fName', '#fScope', '#fCo', '#fBr'], make: () => UI.suggestCode($('#fName', el).value, roleTaken(), { len: 4 }) });
+        const srcSel = $('#fSrc', el); let kept = {}, dropped = [];
+        const prev = () => { const r = srcSel && L.role(srcSel.value); kept = {}; dropped = [];
+          if (r) Object.entries(r.perms || {}).filter(([o]) => inPackage(o, target().companyId)).forEach(([o, acts]) => { const ok = acts.filter(k => mayGrant(o, k, target())); acts.filter(k => !mayGrant(o, k, target())).forEach(k => dropped.push([o, k])); if (ok.length) kept[o] = ok; });
+          if (!srcSel) return;
+          $('#preview', el).innerHTML = r ? `<div class="callout ok">${icon('copy')}<span><b>${Object.keys(kept).length} screens, ${Object.values(kept).reduce((a, x) => a + x.length, 0)} actions</b> will be copied. ${usersOf(r).length} assignments are not copied.</span></div>
+            <div class="list-rows" style="margin-top:8px;max-height:220px;overflow:auto">${Object.entries(kept).map(([o, a]) => `<div><span class="grow">${esc((UI.optionById(o) || {}).name || o)}</span><span class="tpills">${a.map(x => `<span class="tpill on">${esc(x === 'admin' ? 'Admin access' : db.ACTIONS[x])}</span>`).join('')}</span></div>`).join('')}</div>
+            ${dropped.length ? `<div class="callout warn" style="margin-top:10px">${icon('triangle-alert')}<span><b>${dropped.length} right${dropped.length === 1 ? '' : 's'} beyond your grant authority will not be copied:</b> ${dropped.map(([o, k]) => esc(((UI.optionById(o) || {}).name || o) + ' · ' + db.ACTIONS[k])).join(', ')}</span></div>` : ''}` : '';
+          if (r && !$('#fName', el).value) $('#fName', el).value = r.name + ' (copy)'; upd(); };
+        const upd = () => { $('#sv', el).disabled = !$('#fCode', el).value.trim() || !$('#fName', el).value.trim() || (sc.value === 'Company' && !$('#fCo', el).value) || (sc.value === 'Branch' && !$('#fBr', el).value) || (srcSel && !srcSel.value); };
+        el.addEventListener('input', upd); el.addEventListener('change', upd);
+        if (srcSel) { srcSel.addEventListener('change', prev); $('#fCo', el).addEventListener('change', prev); $('#fBr', el).addEventListener('change', prev); } togCo(); upd();
+        const doCreate = () => {
+          if (!UI.guard(OPT, 'add', 'role')) return;
+          const errs = {}; const code = normCode($('#fCode', el).value); const scope = sc.value; const tg = target(); const coId = scope === 'System' ? null : tg.companyId; const brId = scope === 'Branch' ? tg.branchId : null;
+          if (srcSel && !srcSel.value) errs.fSrc = 'Select the source role.';
+          { const s0 = srcSel && L.role(srcSel.value); if (s0 && scope === 'Branch' && s0.scope === 'Company' && s0.companyId === coId) errs.fSrc = `${s0.name} is already in ${L.bName(brId)}'s list. Edit it there to change it for this branch.`;
+            if (s0 && scope === 'Branch' && s0.baseRoleId && s0.branchId === brId) errs.fSrc = `${s0.name} is already in this branch. Edit it instead.`; }
+          if (scope === 'Branch' && db.roles.some(r => r.companyId === coId && (r.branchId === brId || (r.scope === 'Company' && !UI.roleVersion(r, brId))) && r.name.trim().toLowerCase() === $('#fName', el).value.trim().toLowerCase())) errs.fName = 'This branch already has a role with this name.';
+          if (!code) errs.fCode = 'Role code is required.'; else if (!CODE_RE.test(code)) errs.fCode = 'Use up to 30 letters, digits, hyphens or underscores.';
+          else if (roleTaken().some(c => normCode(c) === code)) errs.fCode = `Role code ${code} already exists in this ${scope === 'Branch' ? 'branch or company' : 'scope'}.`;
+          if (!$('#fName', el).value.trim()) errs.fName = 'Role name is required.';
+          if (scope === 'System' && !addScope.all) errs.fScope = 'Only System-level administrators can create System roles.';
+          if (scope === 'Company' && (!coId || !addScope.wholeCompany(coId))) errs.fCo = 'Select a company within your administrative scope.';
+          if (scope === 'Branch' && (!brId || !addScope.branch(brId))) errs.fBr = 'Select a branch within your administrative scope.';
+          if (!showErrors(el, errs)) return;
+          if (UI.simulatedFailure()) { UI.failure('The role was not created.', doCreate); return; }
+          const from = srcSel ? L.role(srcSel.value) : null;
+          const r = UI.stampNew({ id: uid('ro'), code, name: $('#fName', el).value.trim(), nameAr: $('#fRoleAr', el).value.trim(), scope, companyId: coId, branchId: brId, adminLevel: 'Branch', status: 'Inactive', protected: false, privileged: false, owner: $('#fOwner', el).value.trim(), description: $('#fDesc', el).value.trim(), perms: from ? clone(kept) : {} });
+          db.roles.push(r); save();
+          audit(from ? 'Role copied' : 'Role created', 'Role', { id: r.id, label: r.code }, [['Source', '', from ? from.code : '(blank)'], ['Name', '', r.name], ['Ownership scope', '', scope + (coId ? ' · ' + (L.company(coId) || {}).code : '') + (brId ? ' / ' + L.bName(brId) : '')], ['Status', '', 'Inactive']].concat(from ? [['Copied rights', '', permCount(r) + ' actions on ' + Object.keys(r.perms).length + ' screens'], ['Not copied (beyond authority)', '', String(dropped.length)]] : []));
+          UI.clearDirty(); close(); toast(`Role ${r.code} created as inactive. Review its permissions.`); location.href = 'role-editor.html?id=' + r.id;
+        };
+        $('#sv', el).addEventListener('click', doCreate);
+      } });
+  }
+  const n = $('#new'); if (n) n.addEventListener('click', () => create());
+  const c = $('#copy'); if (c) c.addEventListener('click', () => create(null));
+  draw();
+  /* Deep links: ?copy=<role id> from the role editor, ?id=<role id> opens the summary. */
+  const cp = UI.param('copy'), op = UI.param('id');
+  if (UI.param('new') === '1' && mayCreate) create();
+  else if (cp && mayCreate) { const r = L.role(cp); create(r && !r.protected && roleVisible(r) ? r : null); }
+  else if (op && L.role(op) && roleVisible(L.role(op))) panel(op);
+  { const ac = UI.param('activate'); const ar = ac && L.role(ac); if (ar && ar.status !== 'Active' && roleEditable(ar)) setTimeout(() => toggle(ac), 50); }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Reviews and Reminders · Tibbi Orbit</title><link rel="icon" type="image/png" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script>
+<style>
+.ar-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.ar-kpi { padding: 14px 16px; display: flex; gap: 12px; align-items: center; cursor: pointer; text-align: start; font: inherit; color: var(--ink); }
+.ar-kpi.on { border-color: var(--primary-light); box-shadow: 0 0 0 3px var(--focus); }
+.ar-kpi .tile { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--primary); flex: none; }
+.ar-kpi b { font-size: 20px; font-weight: 800; display: block; line-height: 1.1; }
+.ar-kpi span { font-size: 12px; color: var(--sub); font-weight: 600; }
+.ar-to { display: flex; gap: 4px; flex-wrap: wrap; }
+.ar-to .tag { font-size: 11px; }
+@media (max-width: 1100px) { .ar-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ar-tbl th { white-space: nowrap; }
+  .ar-tbl td.small { white-space: nowrap; }
+  .ar-tbl .ar-why { display: inline-flex; gap: 6px; align-items: flex-start; min-width: 190px; max-width: 240px; white-space: normal; text-align: start; line-height: 1.4; }
+  .ar-tbl .ar-why .ico { flex: none; margin-top: 2px; }
+  .tabs > button, .tabs > a { padding-inline: 11px; }
+</style>
+</head>
+<body>
+<script>
+/* RPT-18 recurring access reviews, RPT-17 reminders, USR-27 sponsors, USR-28 unused accounts, USR-29 licences, LOG-13 post-use review. */
+const { db, save, $, $$, icon, esc, page, badge, fmtDate, toast, audit, confirm, L } = UI;
+const OPT = 'admin.security.reviews';
+if (page({ active: 'access-reviews.html', opt: OPT, title: 'Access Reviews', crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Access Reviews']],
+  subtitle: 'Recurring access reviews, reminders before access ends, sponsors, licences, unused accounts and emergency access reviews.', body: '' })) {
+  const SC = UI.scopeFor(OPT, 'view');
+  const inSc = (u, a) => a ? SC.branch(a.branchId) : UI.userInScope(u, SC);
+  const canEdit = UI.can(OPT, 'edit'), canApprove = UI.can(OPT, 'approve');
+  /* RPT-18: the company administrator reviews everything in the company (and takes over escalations); a branch
+   * manager reviews standard staff access in their own branch. Your own access is always reviewed by someone else. */
+  const mayReview = x => {
+    if (!canEdit) return { ok: false, why: '' };
+    if (x.a.userId === (UI.me() || {}).id) return { ok: false, why: 'Another administrator reviews your own access.' };
+    const me = (UI.me() || {}).id;
+    /* Staff access of a branch is confirmed by that branch's manager. The company administrator steps in only when
+     * the review is escalated (overdue) or the branch has no manager. */
+    if (x.kind === 'branch' && x.reviewerId) {
+      if (x.reviewerId === me) return { ok: true };
+      if (x.status === 'Escalated' && SC.wholeCompany(x.a.companyId)) return { ok: true };
+      return { ok: false, why: 'Reviewed by ' + ((L.user(x.reviewerId) || {}).displayName || 'the branch manager') + '.' };
+    }
+    if (SC.wholeCompany(x.a.companyId)) return { ok: true };
+    if (x.kind === 'branch' && SC.branch(x.a.branchId)) return { ok: true };
+    return { ok: false, why: 'The company administrator reviews this access.' };
+  };
+  let tab = UI.param('tab') || 'reviews';
+  const fmtTo = list => `<div class="ar-to">${list.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>`;
+  const userCell = u => `<div class="cell-user"><span class="avatar sm ${UI.avatarTone ? UI.avatarTone(u.displayName) : ''}" translate="no">${esc(UI.initials(u.displayName))}</span><div><b>${esc(u.displayName)}</b><span class="mono">${esc(u.login)}</span></div></div>`;
+  const users = () => db.users.filter(u => !u.emergency && u.login !== 'demo' && inSc(u));
+
+  function data() {
+    /* REP-03: a branch manager sees the access of their branch's staff, not the hospital owner's own access. */
+    const companyLevel = u => db.assignments.some(a => a.userId === u.id && a.status === 'Active' && ['System', 'Company'].includes(UI.adminLevel(L.role(a.roleId) || {})));
+    const rv = UI.reviewItems(inSc).filter(x => SC.wholeCompany(x.a.companyId) || !companyLevel(x.u));
+    const rm = UI.reminders(inSc);
+    const sp = users().map(u => ({ u, s: UI.sponsorState(u) })).filter(x => x.s && x.u.status !== 'Inactive');
+    const lc = users().map(u => ({ u, s: UI.licenseState(u) })).filter(x => x.s);
+    const ia = users().map(u => ({ u, s: UI.inactivity(u) })).filter(x => (x.s && x.s.flagged) || x.u.status === 'Suspended');
+    const em = (db.emergencyUses || []).filter(x => SC.all || SC.company(x.companyId || 'co_01'));
+    return { rv, rm, sp, lc, ia, em };
+  }
+  function draw() {
+    const d = data();
+    const due = d.rv.filter(x => x.status !== 'Up to date').length;
+    const tabs = [
+      ['reviews', 'Access reviews', 'list-checks', 't-lilac', due, 'due or overdue'],
+      ['reminders', 'Reminders', 'alarm-clock', 't-peach', d.rm.filter(r => !r.sent).length, 'to send'],
+      ['sponsors', 'Non Employee sponsors', 'user-check', 't-sky', d.sp.filter(x => x.s.issues.length).length, 'need review'],
+      ['licences', 'Licences', 'file-badge', 't-mint', d.lc.filter(x => x.s.state !== 'Valid').length, 'need attention'],
+      ['unused', 'Unused accounts', 'clock', 't-rose', d.ia.length, 'flagged or suspended'],
+      ['emergency', 'Emergency access', 'siren', 't-rose', d.em.filter(x => x.review !== 'Reviewed').length, 'reviews pending'],
+    ];
+    $('#page').innerHTML = `<div class="tabs" role="tablist" style="margin-bottom:16px">${tabs.map(t => `<button role="tab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}" aria-selected="${tab === t[0]}">${icon(t[2])} ${t[1]} <span class="count">${t[4]}</span></button>`).join('')}</div><div id="tb"></div>`;
+    $$('[data-t]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; history.replaceState(null, '', '?tab=' + tab); draw(); }));
+    ({ reviews, reminders, sponsors, licences, unused, emergency })[tab](d);
+  }
+  const card = (title, sub, inner, actions) => `<div class="card"><div class="card-head"><h3>${title}</h3>${sub ? `<span class="small muted">${sub}</span>` : ''}<div class="actions">${actions || ''}</div></div>${inner}</div>`;
+  const empty = (ico, t, s) => `<div class="empty">${icon(ico)}<b>${t}</b><span>${s}</span></div>`;
+
+  /* RPT-18: department heads and company administrators confirm or remove access on a schedule. */
+  function reviews(d) {
+    const hi = UI.effectiveRule('review_high_months', UI.session().ctx.branchId).value, st = UI.effectiveRule('review_std_months', UI.session().ctx.branchId).value, od = UI.effectiveRule('review_overdue_action', UI.session().ctx.branchId).value;
+    const rows = d.rv.filter(x => x.status !== 'Up to date').concat(d.rv.filter(x => x.status === 'Up to date').slice(0, 15));
+    $('#tb').innerHTML = card(`${icon('list-checks')} Access reviews`, `Privileged roles every ${hi} months, standard roles every ${st} months. Overdue by more than 14 days: ${esc(od)}.`,
+      rows.length ? `<div class="table-wrap"><table class="tbl ar-tbl"><thead><tr><th>User</th><th>Role and context</th><th>Risk</th><th>Last reviewed</th><th>Review due</th><th class="col-wide">Reviewer</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(x => `<tr>
+        <td>${userCell(x.u)}</td><td class="ar-role"><b>${esc(x.r.name || '')}</b><div class="small muted ar-ctx" title="${esc(UI.tupleText(x.a, true))}">${esc(UI.tupleText(x.a, true))}</div></td>
+        <td>${x.high ? '<span class="tag-high">High</span>' : '<span class="tag">Standard</span>'}</td><td class="small">${x.a.reviewedAt ? fmtDate(x.last) : `<span class="muted">Not reviewed yet</span><div class="muted"><span>Assigned</span> ${fmtDate(x.last)}</div>`}</td>
+        <td class="small">${fmtDate(x.due)}<div class="muted">${x.left < 0 ? Math.abs(x.left) + ' days overdue' : x.left + ' days left'}</div></td>
+        <td class="small col-wide">${esc(x.status === 'Escalated' ? 'Company administrator (escalated)' : x.reviewer)}</td><td>${x.a.reviewedAt && x.status === 'Up to date' ? `${badge('Reviewed')}<div class="small muted">${esc(UI.nameFor(x.a.reviewedBy || '', SC))}</div>` : badge(x.status)}</td>
+        <td class="actions">${(m => !canEdit ? '' : !m.ok ? `<span class="small muted ar-why">${icon('lock')} ${(w => { const x = String(w || '').match(/^Reviewed by (.+)\.$/); return x ? `<span>Reviewed by</span> <span translate="no">${esc(x[1])}</span>.` : esc(w); })(m.why)}</span>`
+          : (x.a.reviewedAt === UI.today() ? `<span class="small muted" style="margin-inline-end:10px;white-space:nowrap">${icon('circle-check')} Confirmed today</span>` : `<button class="btn sm" data-ok="${x.a.id}">${icon('check')} Confirm</button> `)
+            + `<button class="btn sm danger" data-rm="${x.a.id}">${icon('x')} Remove</button>`)(mayReview(x))}</td></tr>`).join('')}</tbody></table></div>`
+        : empty('list-checks', 'No assignments to review', 'Every assignment in your scope is up to date.'))
+      + recentDecisions();
+    $$('[data-ok]').forEach(b => b.addEventListener('click', () => decide(b.dataset.ok, true)));
+    $$('[data-rm]').forEach(b => b.addEventListener('click', () => decide(b.dataset.rm, false)));
+  }
+  /* The latest review decisions in scope, so a confirmation or removal is visible straight after it is made. */
+  function recentDecisions() {
+    const list = (db.accessReviews || []).filter(r => { const u = L.user(r.userId); const a = db.assignments.find(x => x.id === r.assignmentId); return u && inSc(u, a); }).slice(0, 10);
+    if (!list.length) return '';
+    return `<div style="margin-top:16px">${card(`${icon('history')} Recent decisions`, 'The latest confirmations and removals, newest first.',
+      `<div class="table-wrap"><table class="tbl"><thead><tr><th>When</th><th>User</th><th>Role and context</th><th>Decision</th><th>Reason</th><th>Reviewed by</th></tr></thead><tbody>${list.map(r => { const u = L.user(r.userId), a = db.assignments.find(x => x.id === r.assignmentId); return `<tr>
+        <td class="small">${esc(UI.fmtWhen(r.at))}</td><td>${userCell(u)}</td>
+        <td><b>${esc(a ? L.rName(a.roleId) : '')}</b><div class="small muted">${a ? esc(UI.tupleText(a, true)) : ''}</div></td>
+        <td>${badge(r.decision === 'Confirmed' ? 'Reviewed' : 'Revoked')}<div class="small muted">${esc(r.decision)}</div></td>
+        <td class="small">${esc(r.reason || '')}</td><td class="small">${esc(UI.nameFor(r.by || '', SC))}</td></tr>`; }).join('')}</tbody></table></div>`)}</div>`;
+  }
+  function decide(aid, keep) {
+    const a = db.assignments.find(x => x.id === aid); const u = L.user(a.userId);
+    /* ROL-05 and segregation of duties: a reviewer cannot remove their own access, and a removal may not leave the
+     * hospital without a usable privileged administrator. */
+    const item = UI.reviewItems(inSc).find(x => x.a.id === aid); const may = item ? mayReview(item) : { ok: false, why: 'This access is not in your review list.' };
+    if (!may.ok) { toast(may.why || 'You cannot review this access.', 'err'); return; }
+    if (!keep && !UI.keepsAdmin(d => { const x = d.assignments.find(y => y.id === aid); x.status = 'Revoked'; x.to = UI.today(); })) { toast(UI.LAST_ADMIN_MSG, 'err'); return; }
+    confirm({ title: keep ? 'Confirm this access?' : 'Remove this access?', tone: keep ? 'primary' : 'danger', icon: keep ? 'circle-check' : 'user-x', reason: true, sensitive: !keep,
+      body: `${esc(u.displayName)} · ${esc(L.rName(a.roleId))} · ${esc(UI.tupleText(a, true))}`,
+      impact: keep ? ['The next review is scheduled from today', 'Your decision is recorded in the audit log'] : ['The assignment ends today and its permissions stop at the next request', 'History is kept'],
+      confirm: keep ? 'Confirm access' : 'Remove access',
+      onConfirm: (reason) => {
+        if (!UI.guard(OPT, 'edit', 'access review')) return;
+        db.accessReviews = db.accessReviews || [];
+        db.accessReviews.unshift({ id: UI.uid('rv'), at: UI.nowStamp(), assignmentId: a.id, userId: u.id, decision: keep ? 'Confirmed' : 'Removed', reason, by: (UI.me() || {}).displayName });
+        if (keep) { a.reviewedAt = UI.today(); a.reviewedBy = (UI.me() || {}).displayName; }
+        else { a.to = UI.today(); a.status = 'Revoked'; a.revokedAt = UI.nowStamp(); a.revokeReason = 'Access review: ' + reason; }
+        UI.stampEdit(a); save();
+        audit(keep ? 'Access confirmed in review' : 'Access removed in review', 'Assignment', { id: a.id, label: u.login + ' · ' + L.rName(a.roleId) }, [['Review', '', keep ? 'Confirmed' : 'Removed']], { reason });
+        toast(keep ? 'Access confirmed. Next review scheduled.' : 'Access removed.'); draw();
+      } });
+  }
+
+  /* RPT-17: reminders at the approved intervals to the user, the supervisor or head of department and the access administrator. */
+  function reminders(d) {
+    const iv = UI.reminderDays(UI.session().ctx.branchId).join(', ');
+    $('#tb').innerHTML = card(`${icon('alarm-clock')} Reminders before a cutoff`, `Sent ${esc(iv)} days before account, sponsorship, role assignment and licence end dates, and before inactivity suspension.`,
+      d.rm.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>What ends</th><th>Who</th><th>Cutoff</th><th>Stage</th><th>Recipients</th><th>Status</th><th></th></tr></thead><tbody>${d.rm.map(r => `<tr>
+        <td><b>${esc(r.kind)}</b></td><td>${esc(r.subject)}</td><td class="small">${fmtDate(r.cutoff)}<div class="muted">${r.daysLeft} day${r.daysLeft === 1 ? '' : 's'} left</div></td>
+        <td><span class="tag">${r.stage}-day reminder</span></td><td>${fmtTo(r.to)}</td><td>${r.sent ? badge('Closed', 'Sent') : badge('Due soon', 'To send')}</td>
+        <td class="actions">${!r.sent && canEdit ? `<button class="btn sm" data-send="${esc(r.key)}" data-stage="${r.stage}">${icon('send')} Send now</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+        : empty('alarm-clock', 'No reminders due', 'Nothing ends within the reminder window.'),
+      canEdit && d.rm.some(r => !r.sent) ? `<button class="btn sm primary" id="sendAll">${icon('send')} Send all due</button>` : '');
+    const send = (list) => { db.reminderLog = db.reminderLog || []; list.forEach(r => db.reminderLog.unshift({ key: r.key + '@' + r.stage, at: UI.nowStamp(), kind: r.kind, subject: r.subject, to: r.to, cutoff: r.cutoff })); save();
+      audit('Reminders sent', 'Reminder', { id: 'reminders', label: list.length + ' reminder' + (list.length === 1 ? '' : 's') }, list.map(r => [r.kind, r.subject, r.stage + '-day reminder to ' + r.to.join(', ')])); toast(`${list.length} reminder${list.length === 1 ? '' : 's'} sent.`); draw(); };
+    $$('[data-send]').forEach(b => b.addEventListener('click', () => send(d.rm.filter(r => r.key === b.dataset.send && String(r.stage) === b.dataset.stage))));
+    const sa = $('#sendAll'); if (sa) sa.addEventListener('click', () => send(d.rm.filter(r => !r.sent)));
+  }
+  /* USR-27 */
+  function sponsors(d) {
+    $('#tb').innerHTML = card(`${icon('user-check')} Non Employee accounts and sponsors`, 'Every Non Employee account needs an active employee sponsor and an Active To date within the maximum validity.',
+      d.sp.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Account</th><th>Sponsor</th><th>Active to</th><th>Review</th><th></th></tr></thead><tbody>${d.sp.map(x => `<tr class="click" data-u="${x.u.id}">
+        <td>${userCell(x.u)}</td><td>${x.s.sponsor ? esc(x.s.sponsor.name) + (x.s.sponsor.hrStatus !== 'Active' ? ' ' + badge(x.s.sponsor.hrStatus) : '') : '<span style="color:var(--error)">None</span>'}</td>
+        <td class="small">${x.u.activeTo ? fmtDate(x.u.activeTo) : '—'}</td><td>${x.s.issues.length ? x.s.issues.map(i => `<div class="small" style="color:var(--warning)">${esc(i)}</div>`).join('') : badge('Up to date')}</td>
+        <td class="actions">${icon('chevron-right', 'mute')}</td></tr>`).join('')}</tbody></table></div>` : empty('user-check', 'No Non Employee accounts', 'Nothing to review.'));
+    $$('tr[data-u]').forEach(r => r.addEventListener('click', () => { location.href = 'user.html?id=' + r.dataset.u + '&tab=account'; }));
+  }
+  /* USR-29 */
+  function licences(d) {
+    const tone = s => s === 'Valid' ? 'Up to date' : s === 'Expiring' ? 'Due soon' : s === 'Missing' ? 'Review pending' : 'Expired';
+    $('#tb').innerHTML = card(`${icon('file-badge')} Professional licences`, 'On expiry or suspension, clinical Verify and Approve rights and admitting rights are suspended; records are kept.',
+      d.lc.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>User</th><th>Licence</th><th>Authority</th><th>Expiry</th><th>State</th><th></th></tr></thead><tbody>${d.lc.map(x => `<tr class="click" data-u="${x.u.id}">
+        <td>${userCell(x.u)}</td><td class="mono">${esc((x.u.license || {}).no || '—')}</td><td class="small">${esc((x.u.license || {}).authority || '—')}</td>
+        <td class="small">${(x.u.license || {}).expiry ? fmtDate(x.u.license.expiry) : '—'}${x.s.text ? `<div class="muted">${esc(x.s.text)}</div>` : ''}</td><td>${badge(tone(x.s.state), x.s.state === 'Missing' ? 'Not recorded' : x.s.state)}</td>
+        <td class="actions">${icon('chevron-right', 'mute')}</td></tr>`).join('')}</tbody></table></div>` : empty('file-badge', 'No clinical users', 'Doctors, nurses and technicians appear here.'));
+    $$('tr[data-u]').forEach(r => r.addEventListener('click', () => { location.href = 'user.html?id=' + r.dataset.u + '&tab=account'; }));
+  }
+  /* USR-28 */
+  function unused(d) {
+    $('#tb').innerHTML = card(`${icon('clock')} Unused accounts`, 'Flagged after the approved number of days without sign-in and suspended at the limit. Reactivation needs an access review.',
+      d.ia.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>User</th><th>Last sign-in</th><th>Days unused</th><th>Status</th><th></th></tr></thead><tbody>${d.ia.map(x => `<tr class="click" data-u="${x.u.id}">
+        <td>${userCell(x.u)}</td><td class="small">${x.u.lastLogin ? UI.fmtWhen(x.u.lastLogin) : 'Never'}</td><td>${x.s ? x.s.days + ' days' : '—'}${x.s && !x.s.suspend ? `<div class="small muted">Suspension on ${fmtDate(x.s.suspendOn)}</div>` : ''}</td>
+        <td>${x.u.status === 'Suspended' ? badge('Suspended') : badge('Due soon', 'Flagged')}${x.u.suspendReason ? `<div class="small muted">${esc(x.u.suspendReason)}</div>` : ''}</td><td class="actions">${icon('chevron-right', 'mute')}</td></tr>`).join('')}</tbody></table></div>`
+        : empty('clock', 'No unused accounts', 'Every account in your scope was used recently.'));
+    $$('tr[data-u]').forEach(r => r.addEventListener('click', () => { location.href = 'user.html?id=' + r.dataset.u; }));
+  }
+  /* LOG-13: post-use review of emergency access. */
+  /* LOG-13 set-up: the hospital creates its own break-glass account, two custodians, the session length and the security
+   * staff who are alerted. Nothing is pre-filled; every change is audited. */
+  function emSetupCard() {
+    const E = db.emergency || {}; const acct = E.userId ? L.user(E.userId) : null; const on = !!(acct && (E.custodianCreds || []).length >= 2);
+    const asg = acct ? db.assignments.find(a => a.userId === acct.id) : null;
+    const staff = (E.securityStaff || []).map(id => L.user(id)).filter(Boolean);
+    const acts = canEdit ? `${on ? `<button class="btn sm destructive" id="emOff">${icon('power')} Turn off</button>` : ''}<button class="btn sm ${on ? '' : 'primary'}" id="emSet">${icon(on ? 'pencil' : 'plus')} ${on ? 'Edit set-up' : 'Set up emergency access'}</button>` : '';
+    return `<div style="margin-bottom:16px">` + card(`${icon('shield-alert')} Emergency access set-up`, on ? 'Ready. Two custodians must sign in together from the sign-in page.' : 'Not set up yet. Until it is set up, the sign-in page shows no emergency access.',
+      on ? `<dl class="kv2" style="padding:14px 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+        <div><dt class="small muted">Break-glass account</dt><dd><b>${esc(acct.displayName)}</b><div class="mono small">${esc(acct.login)}</div></dd></div>
+        <div><dt class="small muted">Works as</dt><dd>${asg ? `${esc(L.bName(asg.branchId))} · ${esc(L.dName(asg.deptId))}<div class="small muted">${esc((L.role(asg.roleId) || {}).name || '')}</div>` : '–'}</dd></div>
+        <div><dt class="small muted">Custodians</dt><dd>${(E.custodianCreds || []).map(c => `${esc(c.name)} <span class="mono small muted">${esc(c.login)}</span>`).join('<br>')}</dd></div>
+        <div><dt class="small muted">Session and alerts</dt><dd>${E.minutes || 60} minutes<div class="small muted">${staff.length ? esc(staff.map(u => u.displayName).join(', ')) : 'No security staff'}</div></dd></div></dl>`
+      : `<div style="padding:14px 18px" class="small muted">Create a break-glass account, name two custodians and choose who is alerted.</div>`, acts) + `</div>`;
+  }
+  function emSetup() {
+    const E = db.emergency || {}; const acct = E.userId ? L.user(E.userId) : null; const asg = acct ? db.assignments.find(a => a.userId === acct.id) : null;
+    const cr = E.custodianCreds || [];
+    const cos = db.companies.filter(c => c.status === 'Active' && SC.company(c.id));
+    const coId = asg ? asg.companyId : (cos[0] || {}).id;
+    const brs = co => db.branches.filter(b => b.companyId === co && b.status === 'Active' && SC.branch(b.id));
+    const dps = br => db.departments.filter(x => x.branchId === br && x.status === 'Active');
+    const rls = co => db.roles.filter(r => r.status === 'Active' && (!r.companyId || r.companyId === co));
+    const people = db.users.filter(u => !u.emergency && u.status === 'Active' && u.login !== 'demo' && inSc(u));
+    const staffSel = new Set(E.securityStaff || [(UI.me() || {}).id]);
+    const F = UI.field;
+    UI.drawer({ title: acct ? 'Edit emergency access set-up' : 'Set up emergency access', sub: 'Two custodians together, security staff alerted, post-use review.', wide: true,
+      body: `<div class="err-summary hidden" style="margin-bottom:14px"></div><div class="form-grid c2">
+        <div class="section-t">Break-glass account</div>
+        ${F({ id: 'eLogin', label: 'Username', req: true, value: acct ? acct.login : '', max: 60, readonly: !!acct, hint: acct ? 'The login cannot change.' : 'For example hospital.emergency. It cannot sign in with a password.' })}
+        ${F({ id: 'eName', label: 'Display name', req: true, value: acct ? acct.displayName : '', max: 100 })}
+        ${F({ id: 'eCo', label: 'Company', type: 'select', req: true, value: coId, options: cos.map(c => [c.id, c.code + ' · ' + c.name]) })}
+        ${F({ id: 'eBr', label: 'Branch', type: 'select', req: true, value: asg ? asg.branchId : '', options: [] })}
+        ${F({ id: 'eDp', label: 'Department', type: 'select', req: true, value: asg ? asg.deptId : '', options: [] })}
+        ${F({ id: 'eRole', label: 'Role', type: 'select', req: true, value: asg ? asg.roleId : '', options: [], hint: 'Usually the Hospital Super Admin role.' })}
+        <div class="section-t">Custodians</div>
+        <div class="full small muted">Two different people, for example the Medical Director and the IT Head. They hold an emergency credential only and get no other access.</div>
+        ${F({ id: 'c1n', label: 'Custodian 1 name', req: true, value: cr[0] ? cr[0].name : '', max: 100 })}
+        ${F({ id: 'c1l', label: 'Custodian 1 username', req: true, value: cr[0] ? cr[0].login : '', max: 60 })}
+        ${F({ id: 'c1p', label: 'Custodian 1 password', type: 'password', req: !cr[0], value: '', max: 64, hint: cr[0] ? 'Leave empty to keep the current password.' : 'At least 8 characters.' })}<div></div>
+        ${F({ id: 'c2n', label: 'Custodian 2 name', req: true, value: cr[1] ? cr[1].name : '', max: 100 })}
+        ${F({ id: 'c2l', label: 'Custodian 2 username', req: true, value: cr[1] ? cr[1].login : '', max: 60 })}
+        ${F({ id: 'c2p', label: 'Custodian 2 password', type: 'password', req: !cr[1], value: '', max: 64, hint: cr[1] ? 'Leave empty to keep the current password.' : 'At least 8 characters.' })}<div></div>
+        <div class="section-t">Session and alerts</div>
+        ${F({ id: 'eMin', label: 'Session length (minutes)', type: 'number', req: true, value: E.minutes || 60, hint: '15 to 240 minutes.' })}<div></div>
+        <div class="field full"><label>Security staff alerted on use<span class="req">*</span></label><div class="em-staff" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${people.map(u => `<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" value="${u.id}" ${staffSel.has(u.id) ? 'checked' : ''}> ${esc(u.displayName)} <span class="mono muted">${esc(u.login)}</span></label>`).join('')}</div><div class="err hidden" data-err="eStaff"></div></div>
+      </div>`,
+      foot: `<span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="emSave">${icon('check')} Save set-up</button>`,
+      onMount: (el, close) => {
+        const opt = (sel, list, val, lab) => { const v = val || sel.value; sel.innerHTML = '<option value="">Select</option>' + list.map(x => `<option value="${x.id}">${esc(lab(x))}</option>`).join(''); if (list.some(x => x.id === v)) sel.value = v; else if (list.length === 1) sel.value = list[0].id; };
+        const fill = () => { opt($('#eBr', el), brs($('#eCo', el).value), asg && asg.branchId, b => b.name); opt($('#eDp', el), dps($('#eBr', el).value), asg && asg.deptId, x => x.name);
+          const r = rls($('#eCo', el).value); opt($('#eRole', el), r, (asg && asg.roleId) || ((r.find(x => x.code === 'HOSP_SUPER_ADMIN') || {}).id), x => x.name); };
+        fill(); $('#eCo', el).addEventListener('change', fill); $('#eBr', el).addEventListener('change', fill);
+        $('#emSave', el).addEventListener('click', () => {
+          const v = id => $('#' + id, el).value.trim(); const errs = {};
+          const login = v('eLogin').toLowerCase();
+          if (!/^[a-z0-9._-]{3,60}$/.test(login)) errs.eLogin = 'Username: 3 to 60 letters, digits, dot, dash or underscore.';
+          else if (!acct && db.users.some(u => u.login === login)) errs.eLogin = 'This login is already used.';
+          if (!v('eName')) errs.eName = 'Display name is required.';
+          ['eCo', 'eBr', 'eDp', 'eRole'].forEach(k => { if (!v(k)) errs[k] = $('label[for=' + k + ']', el).textContent.replace('*', '') + ' is required.'; });
+          [1, 2].forEach(i => { if (!v('c' + i + 'n')) errs['c' + i + 'n'] = `Custodian ${i} name is required.`; if (!/^[a-z0-9._-]{3,60}$/i.test(v('c' + i + 'l'))) errs['c' + i + 'l'] = `Custodian ${i} login: 3 to 60 letters, digits, dot, dash or underscore.`;
+            const pw = $('#c' + i + 'p', el).value; if ((!cr[i - 1] || pw) && pw.length < 8) errs['c' + i + 'p'] = `Custodian ${i} password needs at least 8 characters.`; });
+          if (v('c1l') && v('c1l').toLowerCase() === v('c2l').toLowerCase()) errs.c2l = 'The two custodians must be different people.';
+          if ([v('c1l'), v('c2l')].some(x => x && db.users.some(u => u.login === x.toLowerCase()))) errs.c1l = errs.c1l || 'A custodian login must not be a user login.';
+          const min = +v('eMin'); if (!(min >= 15 && min <= 240)) errs.eMin = 'Session length must be 15 to 240 minutes.';
+          const staff = $$('.em-staff input:checked', el).map(x => x.value); if (!staff.length) errs.eStaff = 'Choose at least one person to alert.';
+          UI.showErrors(el, errs); if (Object.keys(errs).length) return;
+          const now = UI.nowStamp(), who = (UI.me() || {}).displayName || 'Administrator', today = now.slice(0, 10);
+          let u = acct;
+          if (!u) { u = { id: 'us_em_' + Date.now().toString(36), login, displayName: v('eName'), type: 'Non Employee', empId: null, companyId: v('eCo'), branchId: v('eBr'), email: '', mobile: '', authSource: 'Local', status: 'Active', activeFrom: today, activeTo: '', classification: 'Administrator', isDoctor: false, isNurse: false, isTech: false, admitting: false, mobileDisplay: false, blocked: false, blockReason: '', expiry: '', languages: [], services: [], details: 'Break-glass account. Cannot sign in with a password; opened only through emergency access by two custodians together.', emergency: true, demoPassword: null, failed: 0, createdAt: now, createdBy: who, updatedAt: now, updatedBy: who, version: 1 }; db.users.push(u); }
+          else { u.displayName = v('eName'); u.companyId = v('eCo'); u.branchId = v('eBr'); u.updatedAt = now; u.updatedBy = who; u.version = (u.version || 1) + 1; }
+          let a = db.assignments.find(x => x.userId === u.id);
+          if (!a) { a = { id: 'as_em_' + Date.now().toString(36), userId: u.id, clinicId: null, warehouseId: null, from: today, to: '', status: 'Active', grantor: who, reason: 'Break-glass account', isDefault: true, createdAt: now, createdBy: who }; db.assignments.push(a); }
+          Object.assign(a, { companyId: v('eCo'), branchId: v('eBr'), deptId: v('eDp'), roleId: v('eRole') });
+          const creds = [1, 2].map(i => { const old = cr[i - 1] || {}; const pw = $('#c' + i + 'p', el).value; return { id: old.id || 'cu_' + i + '_' + Date.now().toString(36), login: v('c' + i + 'l').toLowerCase(), name: v('c' + i + 'n'), pw: pw || old.pw }; });
+          db.emergency = { userId: u.id, custodians: [], minutes: min, securityStaff: staff, custodianCreds: creds };
+          save();
+          audit(acct ? 'Emergency access set-up changed' : 'Emergency access set up', 'Security', { id: u.id, label: u.login },
+            [['Custodians', '', creds.map(c => c.name).join(', ')], ['Session minutes', '', String(min)], ['Security staff', '', staff.map(id => (L.user(id) || {}).displayName).join(', ')]]);
+          toast('Emergency access set-up saved'); close(); draw();
+        });
+      } });
+  }
+  function emergency(d) {
+    $('#tb').innerHTML = emSetupCard() + card(`${icon('siren')} Emergency administrator access`, 'Opened only by two custodians together. Security staff are alerted at once and every use needs a post-use review.',
+      d.em.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Opened</th><th>Custodians</th><th>Reason</th><th>Session</th><th>Review</th><th></th></tr></thead><tbody>${d.em.map(x => `<tr>
+        <td class="small">${UI.fmtWhen(x.at)}</td><td>${esc(x.custodians.join(' + '))}</td><td class="small">${esc(x.reason)}</td><td>${badge(x.status === 'Active' ? 'Active' : 'Closed', x.status)}</td>
+        <td>${badge(x.review === 'Reviewed' ? 'Reviewed' : 'Review pending')}${x.reviewNote ? `<div class="small muted">${esc(x.reviewBy)}: ${esc(x.reviewNote)}</div>` : ''}</td>
+        <td class="actions">${x.review !== 'Reviewed' && canApprove ? `<button class="btn sm primary" data-rev="${x.id}">${icon('clipboard-check')} Complete review</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+        : empty('siren', 'No emergency access used', 'Uses of emergency administrator access appear here for review.'));
+    $$('[data-rev]').forEach(b => b.addEventListener('click', () => { const x = db.emergencyUses.find(y => y.id === b.dataset.rev);
+      confirm({ title: 'Complete the post-use review', tone: 'primary', icon: 'clipboard-check', reason: true, confirm: 'Complete review', body: `Check the audit log of the emergency session opened by ${esc(x.custodians.join(' and '))}.`,
+        onConfirm: (reason) => { x.review = 'Reviewed'; x.reviewNote = reason; x.reviewBy = (UI.me() || {}).displayName; x.reviewedAt = UI.nowStamp(); save(); audit('Emergency access reviewed', 'Session', { id: x.id, label: 'Emergency access ' + x.at }, [['Review', 'Review pending', 'Reviewed']], { reason }); toast('Review completed.'); draw(); } }); }));
+    const st = $('#emSet'); if (st) st.addEventListener('click', emSetup);
+    const off = $('#emOff'); if (off) off.addEventListener('click', () => confirm({ title: 'Turn off emergency access?', tone: 'danger', icon: 'power', reason: true, confirm: 'Turn off',
+      body: 'The break-glass account is deactivated and the sign-in page no longer offers emergency access. Past uses and their reviews stay.',
+      onConfirm: (reason) => { const E = db.emergency || {}; const u = L.user(E.userId); if (u) { u.status = 'Inactive'; u.updatedAt = UI.nowStamp(); }
+        db.assignments.filter(a => u && a.userId === u.id).forEach(a => { a.status = 'Inactive'; });
+        db.emergency = {}; save(); audit('Emergency access turned off', 'Security', { id: (u || {}).id || 'emergency', label: (u || {}).login || 'emergency' }, [], { reason }); toast('Emergency access turned off'); draw(); } }));
+  }
+  draw();
+}
+</script>
+</body>
+</html>

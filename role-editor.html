@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role editor · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script>
+<style>
+/* Layout glue only. Visual components come from the Design v2 section of styles.css. */
+.re-head { display: flex; gap: 16px; align-items: flex-start; }
+.re-head > .tile { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--primary); flex: none; }
+[data-theme="dark"] .re-head > .tile, [data-theme="dark"] .tp-item .tile, [data-theme="dark"] .mod-h .tile { color: #fff; }
+.re-head .kv2 { flex: 1; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.re-desc { margin-top: 12px; color: var(--sub); }
+.re-stamp { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.tp-nav .tp-search { padding: 12px; border-bottom: 1px solid var(--line); }
+.tp-nav .tp-search .search { max-width: none; }
+.tp-item .tp-n { display: flex; align-items: center; gap: 6px; }
+.tp-item .tile .ico { width: 16px; height: 16px; }
+.tp-item .tp-t span.dot { margin-inline-start: 2px; }
+.mod-card { min-width: 0; }
+.mod-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.mod-h .tile { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: var(--primary); flex: none; }
+.mod-h .mh-t { flex: 1; min-width: 200px; }
+.mod-h h2 { font-size: 16px; font-weight: 800; }
+.mod-body { padding: 8px 18px 18px; }
+.scr-card .scr-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--soft); color: var(--sub); display: grid; place-items: center; flex: none; }
+.scr-card.has .scr-ico { background: var(--sel); color: var(--primary-light); }
+.scr-card .scr-ico .ico { width: 17px; height: 17px; }
+.scr-card .tpills { justify-content: flex-end; max-width: 60%; }
+.tpill .mc { opacity: .75; }
+.chg-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--raised); }
+.chg-card + .chg-card { margin-top: 10px; }
+.chg-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.re-notes { display: grid; gap: 6px; margin-bottom: 10px; }
+.re-notes .callout { padding: 6px 12px; font-size: 12.5px; min-height: 0; }
+.re-notes:empty { display: none; }
+/* The role's state sits beside its name. */
+.page-head h1 .re-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-inline-start: 10px; vertical-align: middle; font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
+.changebar .cb-txt { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.changebar .cb-txt .muted { font-weight: 600; }
+@media (max-width: 1280px) { .re-head .kv2 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .scr-card .tpills { max-width: 55%; } }
+@media (max-width: 900px) { .scr-card { flex-wrap: wrap; } .scr-card .tpills { max-width: none; justify-content: flex-start; } }
+
+/* Permission table */
+.pm-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; }
+.pm { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.pm thead th { position: sticky; top: 0; z-index: 1; background: var(--raised); color: var(--sub); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; padding: 10px 4px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.pm thead th:first-child { text-align: start; padding-inline-start: 16px; min-width: 220px; }
+.pm thead th .ico { width: 12px; height: 12px; vertical-align: -1px; }
+.pm td { text-align: center; padding: 8px 4px; border-bottom: 1px solid var(--line); width: 70px; }
+.pm th[scope=row], .pm th[scope=rowgroup] { text-align: start; padding: 9px 16px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.pm tbody:last-child tr:last-child > * { border-bottom: 0; }
+.pm-sub > * { background: var(--soft); }
+.pm-sub b { font-weight: 800; color: var(--ink); }
+.pm-grp > * { background: color-mix(in srgb, var(--soft) 45%, transparent); }
+.pm-grp b { font-weight: 700; font-size: 12.5px; color: var(--sub); }
+/* Main and group rows: box, name, count, then a chevron that folds the rows under them (like the sidebar groups).
+   Each level steps in by 20px and a screen's name lines up with its group's name. */
+.pm-sub > th { padding-inline-start: 12px !important; }
+.pm-grp > th { padding-inline-start: 32px !important; }
+.pm-row > th { padding-inline-start: 40px !important; }
+.pm-row.in-grp > th { padding-inline-start: 60px !important; }
+.pm-gh { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pm-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.pm-tog:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; border-radius: 6px; }
+.pm-chev { margin-inline-start: auto; flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; color: var(--sub); transition: background .12s, color .12s; }
+.pm-tog:hover .pm-chev { background: var(--hover); color: var(--ink); }
+.pm-chev .ico { width: 16px; height: 16px; transition: transform .15s; }
+tr.open > th .pm-chev .ico { transform: rotate(180deg); }
+.pm tr[hidden] { display: none !important; }
+.pm-sn { display: flex; flex-direction: column; gap: 1px; } .pm-sn b { font-weight: 600; } .pm-sn small { color: var(--sub); font-size: 11.5px; }
+.pm-row:hover > * { background: var(--hover, rgba(52,110,186,.04)); }
+.pm-cb { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line-strong, #C9D2DE); background: var(--card); display: inline-grid; place-items: center; cursor: pointer; color: #fff; padding: 0; transition: background .12s, border-color .12s; }
+.pm-cb .ico { width: 14px; height: 14px; stroke-width: 3; }
+.pm .tri:hover:not(:disabled) { border-color: var(--primary); }   /* the main box and the action boxes look and behave alike */
+.pm-cb:hover:not(:disabled) { border-color: var(--primary); }
+.pm-cb.on, .pm-cb.mix { background: var(--primary); border-color: var(--primary); }
+.pm-cb.add { box-shadow: 0 0 0 3px color-mix(in srgb, var(--success, #2E9E6A) 30%, transparent); }
+.pm-cb.del { box-shadow: 0 0 0 3px color-mix(in srgb, var(--error, #D14343) 30%, transparent); }
+.pm-cb:disabled { opacity: .45; cursor: not-allowed; }
+.pm-na { color: var(--line-strong, #C9D2DE); }
+/* Design v3: action pills sit in fixed columns so they line up from card to card */
+.scr-card .tpills { display: grid; grid-template-columns: repeat(7, 96px) 124px; gap: 6px; max-width: none; justify-content: end; flex: none; }
+.scr-card .tpills .tpill { justify-content: center; padding: 0 8px; white-space: nowrap; }
+.tpill-na { display: block; }
+:is(.tp-item, .pm-tog) .tp-cnt { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--mute); flex: none; }
+:is(.tp-item, .pm-tog) .tp-cnt.part { background: var(--info-bg); color: var(--info); }
+:is(.tp-item, .pm-tog) .tp-cnt.full { background: var(--success-bg); color: var(--success); }
+.pm-tog .tp-cnt:not(.part):not(.full) { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }   /* on the tinted main row */
+.tp-item .tp-n { font-size: 11.5px; color: var(--sub); }
+@media (max-width: 1680px) { .scr-card .tpills { display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: 62%; } .tpill-na { display: none; } }
+/* Compact list: screens of one group sit in one bordered list instead of separate cards (less scrolling). */
+.mod-body .group-h { margin: 14px 2px 6px; }
+.mod-body .group-h:first-child { margin-top: 6px; }
+.mod-body .scr-card { align-items: center; gap: 10px; padding: 7px 10px 7px 12px; border-radius: 0; transition: background .12s; }
+.mod-body .scr-card + .scr-card { margin-top: -1px; }
+.mod-body .scr-card:not(.scr-card + .scr-card) { border-start-start-radius: 12px; border-start-end-radius: 12px; }
+.mod-body .scr-card:not(:has(+ .scr-card)) { border-end-start-radius: 12px; border-end-end-radius: 12px; }
+.mod-body .scr-card:hover { background: var(--hover); }
+.mod-body .scr-card .scr-ico { width: 28px; height: 28px; border-radius: 8px; }
+.mod-body .scr-card .scr-ico .ico { width: 15px; height: 15px; }
+.mod-body .scr-card .scr-t { line-height: 1.3; }
+.mod-body .scr-card .scr-t span { font-size: 11.5px; }
+.mod-body .scr-card .tpill { height: 26px; }
+/* Phones: header facts in two columns; each screen's action buttons move under its name so the name keeps the full width. */
+@media (max-width: 640px) {
+  .re-head { flex-wrap: wrap; }
+  .re-head .kv2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mod-body .scr-card { flex-wrap: wrap; row-gap: 8px; }
+  .mod-body .scr-card .scr-t { flex: 1 1 calc(100% - 40px); }
+  .mod-body .scr-card .tpills { display: flex; flex-wrap: wrap; width: 100%; max-width: none; justify-content: flex-start; padding-inline-start: 38px; }
+  .mod-body .scr-card .tpills .tpill-na { display: none; }
+}
+</style>
+</head>
+<body>
+<script>
+const { db, save, $, $$, icon, esc, page, can, badge, L, toast, audit, me, confirm, session, permsFor, historyDrawer, drawer, field, showErrors } = UI;
+const OPT = 'admin.security.roles';
+const clone = x => JSON.parse(JSON.stringify(x));
+/* Opened without an id (for example from the screen map): show the first editable role. */
+const roleId = (L.role(UI.param('id')) || db.roles.filter(r => !r.protected && UI.roleVisible(r, UI.scopeFor('admin.security.roles', 'view'))).sort((a, b) => (a.scope === 'System') - (b.scope === 'System'))[0] || db.roles[0]).id;
+let role = L.role(roleId);
+/* ?branch=<id> on a company role: edit it for that branch only. The branch's own version is made on save. */
+const BRM = (() => { const id = UI.param('branch'), b = L.branch(id); return role && role.scope === 'Company' && b && b.companyId === role.companyId ? b : null; })();
+if (BRM && UI.roleVersion(role, BRM.id)) location.replace('role-editor.html?id=' + UI.roleVersion(role, BRM.id).id);
+const refresh = () => { role = L.role(roleId); return role; };   // keepsAdmin and decideChange replace db lists
+let v0 = role.version || 1;                                     // ADM-04: version when the editor opened
+
+/* ADM-07 / ROL-09: organizational scope. System roles are maintained only by System-level administrators;
+ * company roles only by administrators whose scope covers the whole owning company. Admin Access alone is never global. */
+const viewScope = UI.scopeFor(OPT, 'view'), editScope = UI.scopeFor(OPT, 'edit');
+const visibleRole = UI.roleVisible(role, viewScope);
+const brmOk = !!BRM && editScope.branch(BRM.id) && (!UI.isAdminRole(role) || editScope.wholeCompany(role.companyId));
+const editInScope = brmOk ? true : role.scope === 'System' ? editScope.all : role.scope === 'Branch' ? editScope.branch(role.branchId) : editScope.wholeCompany(role.companyId);
+const readOnly = !can(OPT, 'edit') || role.protected || !editInScope;
+const canAudit = can('admin.reports.audit', 'view') || can('admin.security.users', 'admin') || can('admin.org.company', 'admin');
+const KEYS = db.ACTION_KEYS;
+/* Pill order: View first, then the working actions, then the controls. */
+const ORDER = ['view', 'add', 'edit', 'cancel', 'print', 'export', 'verify', 'approve', 'admin'].filter(k => KEYS.includes(k));
+const ALABEL = k => k === 'admin' ? 'Admin access' : db.ACTIONS[k];
+
+/* ROL-03 grant authority. A System-level Role Master administrator may grant any right. Anyone else may grant only
+ * rights they hold in the current context; privileged rights (Approve, Admin Access and the security screens) also
+ * need the separately designated grant authority (Admin Access on Role Master). */
+const mine = session() && session().ctx ? permsFor(session().userId, session().ctx) : {};
+const sysAuthority = UI.scopeFor(OPT, 'admin').all;
+const grantAuthority = can(OPT, 'admin');
+/* Privileged role settings (Admin reach, Privileged). A System-level administrator may change them on any role. A hospital
+ * handed over with its own super admin has no System administrator, so a Company-wide Role Master administrator
+ * of the role's own company may change them on that company's roles; System reach stays System-only. */
+const companyAuthority = role.scope !== 'System' && role.companyId && (() => { const s = session(); return !!s && db.assignments.some(a => a.userId === s.userId && a.companyId === role.companyId && UI.assignmentUsable(a).ok && (() => { const r = db.roles.find(x => x.id === a.roleId); return r && ['Company', 'System'].includes(UI.adminLevel(r)) && ((r.perms || {})[OPT] || []).includes('admin'); })()); })();
+const privAuthority = sysAuthority || companyAuthority;
+const isPriv = (opt, act) => act === 'admin' || act === 'approve' || opt.indexOf('admin.security.') === 0;
+/* ROL-03 "explicit grant authority": a company-wide Role Master administrator of the role's own company holds the
+ * designated grant authority for that company's roles, so may grant any right on them (a hospital's clinical roles are
+ * set up by its administrator, who need not hold clinical rights). Branch-level administrators stay limited to the
+ * rights they hold. */
+const mayGrant = (opt, act) => sysAuthority || companyAuthority || UI.branchGrant(brmOk ? { scope: 'Branch', branchId: BRM.id } : role, opt, act) || (!((role.scope === 'Branch' || brmOk) && /^admin\./.test(opt)) && (mine[opt] || []).includes(act) && (!isPriv(opt, act) || grantAuthority));
+/* approval workflow: "privileged role grants and security rule changes" need an independent approver.
+ * Permission changes need approval when the rule is on and the role is privileged or the change adds a privileged right
+ * (Approve, Admin Access or a security screen). Ordinary rights on an ordinary role apply directly. */
+const permsNeedApproval = (next) => { if (!UI.approvalRequired()) return false; if (UI.isPrivilegedRole(role)) return true; next = next || work; const sv = role.perms || {}; return Object.entries(next).some(([o, acts]) => acts.some(k => !(sv[o] || []).includes(k) && isPriv(o, k))); };
+
+/* ROL-09: what Admin Access means on each option (documented admin functions). */
+const ADMIN_FUNCS = {
+  'admin.security.users': 'reset password, unlock, block and unblock, disable and reactivate, revoke sessions, change login or user type',
+  'admin.security.roles': 'grant authority for privileged rights (Approve, Admin Access and security screens)',
+  'admin.org.company': 'company-level maintenance: create companies, deactivate companies and branches',
+  'admin.masters.dept': 'deactivate and reactivate departments',
+  'admin.masters.wh': 'deactivate and reactivate warehouses',
+};
+const adminFuncs = id => ADMIN_FUNCS[id] || 'set up and deactivate the master records of this screen';
+
+/* ROL-07: module > submodule > sub-submodule > screen. Sub-submodules group the screens of a submodule; permission
+ * identifiers stay on the screens, so grouping never changes what a role grants. */
+const GROUPS = {
+  'reception.front': [['Registration', ['reception.reg.patient', 'reception.reg.merge']], ['Visits', ['reception.visit.opd', 'reception.er']]],
+  'emr.consult': [['Clinical notes', ['emr.consult.note', 'emr.summary']], ['Orders and prescriptions', ['emr.consult.orders', 'emr.consult.rx', 'emr.referral']]],
+  'nursing.ward': [['Assessment and charting', ['nursing.assess', 'nursing.ward.vitals', 'nursing.notes']], ['Medication and orders', ['nursing.orders', 'nursing.ward.mar', 'nursing.consume']], ['Shift and discharge', ['nursing.ward.handover', 'nursing.discharge']]],
+  'lab.work': [['Samples', ['lab.work.sample', 'lab.accession']], ['Results', ['lab.orders', 'lab.work.result', 'lab.out', 'lab.critical']]],
+  'pharmacy.disp': [['Prescriptions', ['pharmacy.disp.op', 'pharmacy.ipd', 'pharmacy.verify']], ['Sales and returns', ['pharmacy.sale', 'pharmacy.disp.ret']], ['Stock and controlled drugs', ['pharmacy.cd', 'pharmacy.stock']]],
+  'material.proc': [['Ordering', ['material.pr', 'material.po']], ['Receiving and returns', ['material.grn', 'material.match', 'material.returns']]],
+  'material.stock': [['Requests and issues', ['material.stock.req', 'material.stock.issue']], ['Stock control', ['material.count', 'material.stock.view']]],
+  'finance.bill': [['Billing', ['finance.bill.invoice', 'finance.schemes']], ['Collections', ['finance.bill.receipt', 'finance.ar']]],
+  'finance.gl': [['Journals and posting', ['finance.journal', 'finance.posting', 'finance.ap']], ['Closing and statements', ['finance.close', 'finance.statements', 'finance.costcenter']]],
+  'hr.emp': [['Employee records', ['hr.emp.master', 'hr.cred']], ['Time and attendance', ['hr.roster', 'hr.attendance', 'hr.emp.leave']]],
+  'admin.security': [['Roles and users', ['admin.security.roles', 'admin.security.users']], ['Access', ['admin.security.mapping']]],
+};
+/* Section list per module: [{ title, sub, opts[] }] where a section is a submodule or one of its sub-submodules. */
+function sectionsOf(m) {
+  const out = [];
+  m.subs.forEach(s => {
+    const used = new Set();
+    const groups = (GROUPS[s.id] || []).map(([name, ids]) => { const opts = ids.map(id => s.opts.find(o => o.id === id)).filter(Boolean); opts.forEach(o => used.add(o.id)); return { title: s.name, group: name, opts }; }).filter(g => g.opts.length);
+    const rest = s.opts.filter(o => !used.has(o.id));
+    if (rest.length) out.push({ title: s.name, group: '', opts: rest });
+    groups.forEach(g => out.push(g));
+  });
+  return out;
+}
+const modOpts = m => m.subs.flatMap(s => s.opts);
+/* A company's roles offer only the modules of its package (chosen at onboarding); without one, every module. Rights a
+ * role already holds elsewhere are not shown, and stay as they are when it is saved. */
+const coModules = role.companyId && (L.company(role.companyId) || {}).modules;
+const MODS = coModules && coModules.length ? db.modules.filter(m => coModules.includes(m.id)) : db.modules;
+
+const work = clone(role.perms || {});
+const saved = () => role.perms || {};
+const pendingOfRole = () => UI.pendingFor(c => (c.ops || []).some(op => op.list === 'roles' && op.id === roleId));
+const decidedOfRole = () => (db.pendingChanges || []).filter(c => c.status !== 'Pending approval' && (c.ops || []).some(op => op.list === 'roles' && op.id === roleId)).slice(0, 3);
+const ui = { mod: null, q: '', closed: new Set() };
+
+if (!visibleRole) location.replace('access-denied.html?from=' + encodeURIComponent('Role Master'));
+else if (page({ active: 'roles.html', opt: OPT, title: role.name, crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Roles', 'roles.html' + (role.branchId || BRM ? '?branch=' + (role.branchId || BRM.id) : '')], [role.code]],
+  subtitle: 'Choose the screens and actions this role grants.',
+  actions: `${canAudit ? `<button class="btn ghost" id="hist">${icon('history')} History</button>` : ''}${can(OPT, 'add') && !role.protected ? `<a class="btn" href="roles.html?copy=${encodeURIComponent(roleId)}">${icon('copy')} Copy</a>` : ''}${readOnly ? '' : `<button class="btn" id="details">${icon('pencil')} Edit details</button>`}`,
+  body: `<div id="pending"></div>
+  <div class="re-notes" id="notes"></div>
+  <div class="twopane">
+    <div class="card tp-nav"><div class="tp-search"><div class="search">${icon('search')}<input class="input" id="q" placeholder="Search modules and screens" aria-label="Search modules and screens"></div></div><div class="tp-list" id="modList" role="list"></div></div>
+    <div class="card mod-card" id="modPane"></div>
+  </div>
+  ${readOnly ? '' : '<div class="changebar" id="cbar"></div>'}` })) {
+
+  const activeAssign = () => db.assignments.filter(a => a.roleId === roleId && a.status === 'Active');
+  const users = () => new Set(activeAssign().map(a => a.userId));
+
+  /* The header carries the role's state: a tag beside its name (the reason on hover) and, while it is not active,
+     Activate role after Edit details. Code, scope and admin reach are in Edit details. */
+  function meta() {
+    const roWhy = !readOnly ? '' : role.protected ? 'This is a protected system role. Editing is restricted.' : !can(OPT, 'edit') ? 'You can view this role but not change it.' : role.scope === 'System' ? 'Only a System-level administrator can change System roles.' : UI.isAdminRole(role) ? 'This is an administrator role. Only the company administrator changes it.' : role.scope === 'Branch' ? 'This role belongs to another branch. You can view it only.' : 'This role is shared by every branch of the company, so only the company administrator changes it. To change it for your branch, copy it as a branch role.';
+    const rr = L.role(role.id) || role, holders = new Set(db.assignments.filter(a => a.roleId === rr.id && a.status === 'Active').map(a => a.userId)).size;
+    const tags = (rr.status !== 'Active' ? badge(rr.status) : '')
+      + (role.protected ? `<span class="tag" title="${esc(roWhy)}">${icon('lock')} Protected</span>` : readOnly ? `<span class="tag" title="${esc(roWhy)}">${icon('lock')} View only</span>` : '')
+      + (brmOk ? `<span class="tag" title="${esc(`Changes apply to ${BRM.name} only. Saving gives ${BRM.name} its own version of this role and moves its people to it. Other branches keep the company role.`)}">${icon('git-branch')} ${esc(BRM.name)} only</span>` : '');
+    const h = $('.page-head h1'); if (h) h.innerHTML = esc(role.name) + (tags ? `<span class="re-tags">${tags}</span>` : '');
+    const old = $('#reAct'); if (old) old.remove();
+    if (!readOnly && rr.status !== 'Active') $('.page-head .actions').insertAdjacentHTML('beforeend', `<a class="btn primary" id="reAct" href="roles.html?activate=${esc(rr.id)}" title="${esc('This role is not active yet. It cannot be granted in Access Mapping until it is activated. Save the rights first, then activate it.' + (holders ? ` ${holders} ${holders === 1 ? 'user has' : 'users have'} this role but no access from it until it is activated.` : ''))}">${icon('circle-check')} Activate role</a>`);
+  }
+
+  /* ---------- Maker-checker (FIX-D): pending requests and the Approve / Reject panel ---------- */
+  function pendingPanel() {
+    const pend = pendingOfRole(), done = decidedOfRole();
+    if (!pend.length && !done.length) { $('#pending').innerHTML = ''; return; }
+    const card = (c, live) => {
+      const mineReq = c.requestedById === (me() || {}).id;
+      return `<div class="chg-card"><div class="chg-head"><b>${esc(c.no)}</b> ${badge(c.status === 'Pending approval' ? 'Scheduled' : c.status === 'Approved' ? 'Active' : 'Denied', c.status)}<span class="small muted">${esc(c.type || 'Change')} · ${esc(c.requestedBy)} · ${UI.fmtWhen(c.requestedAt)}</span><div class="grow"></div>
+        ${live && UI.canDecide(c) ? `<button class="btn sm danger" data-rej="${c.id}">${icon('x')} Reject</button><button class="btn sm primary" data-app="${c.id}">${icon('check')} Approve and apply</button>` : ''}</div>
+        ${c.reason ? `<div class="small" style="margin-top:6px">Reason: ${esc(c.reason)}</div>` : ''}
+        ${c.summary && c.summary.length ? `<div class="diff" style="margin-top:8px"><div class="h">Item</div><div class="h">Before</div><div class="h">After</div>${c.summary.map(x => `<div>${esc(x[0])}</div><div class="old">${esc(x[1] || 'none')}</div><div class="new">${esc(x[2] || 'none')}</div>`).join('')}</div>` : ''}
+        ${live && !UI.canDecide(c) ? `<div class="callout info" style="margin-top:10px">${icon('info')}<span>${mineReq ? 'You submitted this request. Another administrator must approve it.' : 'Waiting for an administrator with Approve on Role Master.'}</span></div>` : ''}
+        ${!live ? `<div class="small muted" style="margin-top:6px">${esc(c.status)} by ${esc(c.decidedBy || '')} on ${UI.fmtWhen(c.decidedAt)}${c.decisionReason ? ' · ' + esc(c.decisionReason) : ''}</div>` : ''}</div>`;
+    };
+    $('#pending').innerHTML = `<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>${icon('shield-check')} ${pend.length ? 'Waiting for approval' : 'Recent decisions'}</h3></div><div class="card-pad">
+      ${pend.map(c => card(c, true)).join('')}
+      ${done.length ? `${pend.length ? '<div class="small muted" style="margin:14px 0 8px;font-weight:700">Recent decisions</div>' : ''}${done.map(c => card(c, false)).join('')}` : ''}</div></div>`;
+    $$('[data-app]').forEach(b => b.addEventListener('click', () => decide(b.dataset.app, true)));
+    $$('[data-rej]').forEach(b => b.addEventListener('click', () => decide(b.dataset.rej, false)));
+  }
+  function decide(id, approve) {
+    const c = (db.pendingChanges || []).find(x => x.id === id); if (!c) return;
+    const changedSince = approve && c.baseVersion && c.baseVersion !== (role.version || 1);
+    confirm({ title: `${approve ? 'Approve' : 'Reject'} ${c.no}?`, tone: approve ? 'primary' : 'danger', icon: approve ? 'shield-check' : 'x',
+      body: approve ? 'The change applies now, on the next request of every affected user.' : 'The request is closed. Nothing changes.',
+      impact: approve ? [`${users().size} users, ${activeAssign().length} assignments affected`].concat(changedSince ? ['<b>The role changed after this request was made.</b> Reject it if the change no longer fits.'] : []) : null,
+      reason: true, confirm: approve ? 'Approve and apply' : 'Reject request',
+      onConfirm: (reason) => {
+        if (!UI.guard(OPT, 'approve', 'role permission change')) return;
+        if (UI.simulatedFailure()) { UI.failure('The decision was not saved.', () => decide(id, approve)); return; }
+        if (!UI.decideChange(id, approve, reason)) { refresh(); pendingPanel(); return; }
+        refresh();
+        if (approve) {
+          UI.stampEdit(role); save();
+          audit('Role permissions changed', 'Role', { id: role.id, label: role.code }, c.summary, { reason: `Approved ${c.no} (requested by ${c.requestedBy}): ${reason}` });
+          v0 = role.version; resetWork();
+        }
+        toast(approve ? `${c.no} approved and applied.` : `${c.no} rejected.`);
+        meta(); pendingPanel(); draw();
+      } });
+  }
+
+  /* ---------- Helpers ---------- */
+  const has = (o, k) => (work[o] || []).includes(k);
+  const hadSaved = (o, k) => (saved()[o] || []).includes(k);
+  function resetWork() { Object.keys(work).forEach(k => delete work[k]); Object.assign(work, clone(saved())); }
+  function setActs(o, set) { const a = ORDER.filter(k => set.has(k)); if (a.length) work[o] = KEYS.filter(k => a.includes(k)); else delete work[o]; }
+  function conflicts() { return Object.entries(work).filter(([o, a]) => a.length && !a.includes('view')).map(([o]) => o); }
+  function dirty() { return JSON.stringify(work) !== JSON.stringify(saved()); }
+  function delta(optIds) {
+    let add = 0, del = 0; const screens = new Set();
+    const ids = optIds || new Set(Object.keys(work).concat(Object.keys(saved())));
+    ids.forEach(o => { KEYS.forEach(k => { const a = has(o, k), b = hadSaved(o, k); if (a && !b) { add++; screens.add(o); } if (!a && b) { del++; screens.add(o); } }); });
+    return { add, del, screens: screens.size };
+  }
+  const granted = o => (work[o.id] || []).length > 0;
+  function pillTitle(o, k, allowed) {
+    if (!allowed) return 'Beyond your grant authority';
+    if (k === 'admin') return 'Admin access: ' + adminFuncs(o.id) + '. Within the assignment scope only.';
+    if (k === 'approve' || k === 'verify') return db.ACTIONS[k] + ': the checker must be a different user from the maker.';
+    if (k === 'cancel') return 'Cancel with a reason. History is never deleted.';
+    return db.ACTIONS[k];
+  }
+  function summaryOf(o) {
+    const a = work[o.id] || [];
+    if (!a.length) return 'No access';
+    if (a.length === 1 && a[0] === 'view') return 'View only';
+    const sup = o.acts.length; return a.length >= sup ? 'Full access' : `${a.length} of ${sup} actions`;
+  }
+
+  /* ---------- Cover and Uncover (ROL-07, ROL-10): tree nodes with tri-state and a bulk preview ---------- */
+  /* Node state from its screens: every screen has access = selected, none = unselected, otherwise partially selected. */
+  const nodeState = opts => { const n = opts.filter(granted).length; return n === 0 ? 'false' : n === opts.length ? 'true' : 'mixed'; };
+  /* Cover includes the node with View only on screens that have no access yet; it never grants other actions (ROL-07). */
+  const coverWant = o => (work[o.id] || []).length ? (work[o.id] || []).slice() : (o.acts.includes('view') && mayGrant(o.id, 'view') ? ['view'] : []);
+  const coverSkip = o => !(work[o.id] || []).length && o.acts.includes('view') && !mayGrant(o.id, 'view') ? 1 : 0;
+  function coverNode(node, cover) {
+    if (readOnly || !node) return;
+    bulkApply(cover
+      ? { title: `Cover ${node.name}?`, what: `${node.name} covered: View added where there was no access.`, opts: node.opts, want: coverWant, skipped: coverSkip, note: 'Cover adds View only. Other actions stay as they are; grant them per screen.' }
+      : { title: `Uncover ${node.name}?`, what: `${node.name} uncovered: every screen below it has no access.`, opts: node.opts, want: () => [], skipped: () => 0, note: 'Uncovering a parent removes all access from every screen and action below it.' });
+  }
+  /* Every bulk change shows the affected screens and actions first (ROL-10). A single right changes directly. */
+  function bulkApply(o) {
+    const rows = []; let add = 0, del = 0, skipped = 0;
+    o.opts.forEach(opt => {
+      const cur = work[opt.id] || [], want = o.want(opt);
+      const plus = ORDER.filter(k => want.includes(k) && !cur.includes(k)), minus = ORDER.filter(k => cur.includes(k) && !want.includes(k));
+      skipped += o.skipped(opt);
+      if (plus.length || minus.length) { rows.push({ opt, want, plus, minus }); add += plus.length; del += minus.length; }
+    });
+    const go = () => { rows.forEach(r => setActs(r.opt.id, new Set(r.want))); toast(o.what + (skipped ? ` ${skipped} rights skipped: beyond your grant authority.` : ''), skipped ? 'err' : undefined); draw(); };
+    if (!rows.length) { toast(skipped ? `Nothing changed. ${skipped} rights are beyond your grant authority.` : 'Nothing to change.', skipped ? 'err' : undefined); return; }
+    if (add + del <= 1) { go(); return; }
+    const MAX = 40;
+    const list = rows.slice(0, MAX).map(r => `<tr><td><b>${esc(r.opt.name)}</b></td><td>${r.plus.map(k => `<span class="delta-add">+${esc(ALABEL(k))}</span>`).join(' ')} ${r.minus.map(k => `<span class="delta-del">−${esc(ALABEL(k))}</span>`).join(' ')}</td></tr>`).join('');
+    confirm({ title: o.title, tone: del && !add ? 'warn' : 'primary', icon: del && !add ? 'triangle-alert' : 'list-checks', wide: true, confirm: 'Apply',
+      body: `<div style="margin-bottom:10px">${esc(o.note || 'Review the screens and actions that change.')} Nothing is saved until you save the role.</div>
+        <div class="bulk-prev"><table class="tbl"><thead><tr><th>Screen</th><th>Actions</th></tr></thead><tbody>${list}</tbody></table>${rows.length > MAX ? `<div class="small muted" style="padding:8px 10px">and ${rows.length - MAX} more screens</div>` : ''}</div>`,
+      impact: [`${rows.length} screen${rows.length === 1 ? '' : 's'} affected`, `+${add} right${add === 1 ? '' : 's'} · −${del} right${del === 1 ? '' : 's'}`].concat(skipped ? [`${skipped} rights skipped: beyond your grant authority`] : []),
+      onConfirm: go });
+  }
+  const NODES = {};
+  function triBtn(key, name, opts) {
+    NODES[key] = { name, opts };
+    const st = nodeState(opts);
+    const lbl = st === 'true' ? 'Selected' : st === 'mixed' ? 'Partially selected' : 'Not selected';
+    return `<button type="button" class="tri" role="checkbox" aria-checked="${st}" data-cov="${esc(key)}" ${readOnly ? 'disabled' : ''} title="${esc(lbl)}" aria-label="${esc(name)}: ${esc(lbl)}">${st === 'true' ? icon('check') : st === 'mixed' ? icon('minus') : ''}</button>`;
+  }
+  function triHtml(key, name, opts) { const n = opts.filter(granted).length; return triBtn(key, name, opts) + `<span class="tn-n" translate="no">${n}/${opts.length}</span>`; }
+  function coverBtns(key, opts) {
+    if (readOnly) return '';
+    const st = nodeState(opts);
+    return `<span class="tn-acts"><button type="button" class="btn sm" data-cv="${esc(key)}" ${st === 'true' ? 'disabled' : ''}>${icon('plus')} Cover</button><button type="button" class="btn sm" data-ucv="${esc(key)}" ${st === 'false' ? 'disabled' : ''}>${icon('minus')} Uncover</button></span>`;
+  }
+  function nodeHtml(key, name, level, opts, inner) {
+    const open = !ui.closed.has(key);
+    return `<div class="tnode lv${level} ${open ? 'open' : ''}" role="treeitem" aria-expanded="${open}"><div class="tn-h">
+      <button type="button" class="tn-tog" data-tn="${esc(key)}" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${esc(name)}">${icon('chevron-right', 'flip-rtl')}</button>
+      ${triHtml(key, name, opts)}<b class="tn-t">${esc(name)}</b>${coverBtns(key, opts)}</div>
+      <div class="tn-kids" role="group" ${open ? '' : 'hidden'}>${inner}</div></div>`;
+  }
+  function treeHtml(m) {
+    return m.subs.map(sub => {
+      const secs = sectionsOf({ subs: [sub] });
+      const inner = secs.map(sec => sec.group ? nodeHtml('g:' + sub.id + ':' + sec.group, sec.group, 2, sec.opts, sec.opts.map(scrCard).join('')) : sec.opts.map(scrCard).join('')).join('');
+      return nodeHtml('s:' + sub.id, sub.name, 1, sub.opts, inner);
+    }).join('');
+  }
+
+
+  /* ---------- Permission table (one row per screen, one column per action) ---------- */
+  const colsFor = opts => ORDER.filter(k => opts.some(o => o.acts.includes(k)));
+  function colState(opts, k) { const c = opts.filter(o => o.acts.includes(k)); const n = c.filter(o => has(o.id, k)).length; return n === 0 ? 'false' : n === c.length ? 'true' : 'mixed'; }
+  function colAll(opts, k, on) {
+    if (readOnly) return; let denied = 0;
+    opts.filter(o => o.acts.includes(k)).forEach(o => { const a = new Set(work[o.id] || []);
+      if (on) { if (!mayGrant(o.id, k) || (k !== 'view' && !a.has('view') && !mayGrant(o.id, 'view'))) { denied++; return; } if (k !== 'view') a.add('view'); a.add(k); }
+      else if (k === 'view') a.clear(); else a.delete(k);
+      setActs(o.id, a); });
+    if (denied) toast(`${denied} screen${denied === 1 ? ' is' : 's are'} beyond your grant authority and stayed as they were.`, 'warn');
+    draw();
+  }
+  let COLS = {};
+  function cbHtml(st, attrs, label, dis) { return `<button type="button" class="pm-cb ${st === 'true' ? 'on' : st === 'mixed' ? 'mix' : ''}" role="checkbox" aria-checked="${st}" ${attrs} aria-label="${esc(label)}" ${dis ? 'disabled' : ''}>${st === 'true' ? icon('check') : st === 'mixed' ? icon('minus') : ''}</button>`; }
+  /* A main or group row: its box (Cover or Uncover everything under it), its name and count, and a chevron that folds
+     the rows under it. inKey lists the rows above it ('|' between), so folding one hides it. */
+  function headRow(key, title, opts, cols, cls, inKey) {
+    COLS[key] = opts;
+    const open = !ui.closed.has(key), n = opts.filter(granted).length;
+    return `<tr class="${cls}${open ? ' open' : ''}"${inKey ? ` data-in="${esc(inKey)}"` : ''}><th scope="rowgroup"><span class="pm-gh">${triBtn(key, title, opts)}<button type="button" class="pm-tog" data-pmt="${esc(key)}" aria-expanded="${open}" title="${open ? 'Collapse' : 'Expand'}"><b>${esc(title)}</b><span class="tp-cnt ${n === 0 ? '' : n === opts.length ? 'full' : 'part'}" translate="no">${n}/${opts.length}</span><span class="pm-chev" aria-hidden="true">${icon('chevron-down')}</span></button></span></th>${cols.map(k => `<td>${opts.some(o => o.acts.includes(k)) ? cbHtml(colState(opts, k), `data-col="${esc(key)}" data-ck="${k}" title="${esc(`${title}: ${ALABEL(k)} on every screen`)}"`, `${title}: ${ALABEL(k)} on every screen`, readOnly) : ''}</td>`).join('')}</tr>`;
+  }
+  function rowHtml(o, cols, inKey) {
+    const cells = cols.map(k => {
+      if (!o.acts.includes(k)) return `<td><span class="pm-na" aria-hidden="true">–</span></td>`;
+      const g = has(o.id, k), was = hadSaved(o.id, k), allowed = mayGrant(o.id, k);
+      const st = g ? 'true' : 'false', chg = g && !was ? ' add' : !g && was ? ' del' : '';
+      return `<td>${cbHtml(st, `data-o="${esc(o.id)}" data-k="${k}" title="${esc(pillTitle(o, k, allowed))}"`, `${o.name}: ${ALABEL(k)}`, readOnly || (!allowed && !g)).replace('class="pm-cb ', `class="pm-cb${chg} `)}</td>`;
+    }).join('');
+    return `<tr class="pm-row${granted(o) ? ' has' : ''}${inKey && inKey.includes('|') ? ' in-grp' : ''}"${inKey ? ` data-in="${esc(inKey)}"` : ''}><th scope="row"><span class="pm-sn"><b>${esc(o.name)}</b><small>${summaryOf(o)}${o.warehouse ? ' · Warehouse screen' : ''}</small></span></th>${cells}</tr>`;
+  }
+  function tableHtml(blocks, allOpts) {
+    const cols = colsFor(allOpts);
+    return `<div class="pm-wrap"><table class="pm"><thead><tr><th scope="col">Screen</th>${cols.map(k => `<th scope="col" title="${esc(ALABEL(k))}">${esc(k === 'admin' ? 'Admin' : ALABEL(k))}${k === 'verify' || k === 'approve' ? ` <span title="Needs a checker who is not the maker">${icon('users')}</span>` : ''}</th>`).join('')}</tr></thead>
+      ${blocks.map(b => `<tbody>${headRow(b.key, b.title, b.opts, cols, 'pm-sub')}${b.rows.map(r => r.group ? headRow(r.key, r.group, r.opts, cols, 'pm-grp', b.key) + r.opts.map(o => rowHtml(o, cols, b.key + '|' + r.key)).join('') : rowHtml(r, cols, b.key)).join('')}</tbody>`).join('')}</table></div>`;
+  }
+  function moduleBlocks(m) {
+    return m.subs.map(sub => ({ key: 's:' + sub.id, title: sub.name, opts: sub.opts,
+      rows: sectionsOf({ subs: [sub] }).flatMap(sec => sec.group ? [{ group: sec.group, key: 'g:' + sub.id + ':' + sec.group, opts: sec.opts }] : sec.opts) }));
+  }
+
+  /* ---------- Left: module list ---------- */
+  const matchQ = s => s.toLowerCase().includes(ui.q);
+  function modMatches(m) {
+    if (!ui.q) return modOpts(m);
+    if (matchQ(m.name)) return modOpts(m);
+    return sectionsOf(m).flatMap(s => matchQ(s.title) || (s.group && matchQ(s.group)) ? s.opts : s.opts.filter(o => matchQ(o.name)));
+  }
+  function drawNav() {
+    const list = MODS.map(m => [m, modMatches(m)]).filter(([, hits]) => hits.length);
+    $('#modList').innerHTML = list.map(([m, hits]) => {
+      const opts = modOpts(m); const n = opts.filter(granted).length; const ch = delta(new Set(opts.map(o => o.id)));
+      return `<button class="tp-item ${!ui.q && ui.mod === m.id ? 'on' : ''}" data-mod="${m.id}" role="listitem" ${!ui.q && ui.mod === m.id ? 'aria-current="true"' : ''}>
+        <span class="tile ${m.tile}">${icon(m.icon)}</span>
+        <span class="tp-t"><b>${esc(m.name)}</b><span class="tp-n">${ui.q ? `<span>${hits.length} matching screen${hits.length === 1 ? '' : 's'}</span>` : `<span>${n ? (n === opts.length ? 'All screens' : n + ' of ' + opts.length + ' screens') : 'No access'}</span>`}${ch.add || ch.del ? '<span class="dot info" title="Unsaved changes"></span>' : ''}</span></span>
+        <span class="tp-cnt ${n === 0 ? '' : n === opts.length ? 'full' : 'part'}" translate="no">${n}/${opts.length}</span></button>`;
+    }).join('') || `<div class="empty" style="padding:24px 10px">${icon('search')}<b>No matches</b><span>Try another word.</span></div>`;
+    $$('[data-mod]').forEach(b => b.addEventListener('click', () => { ui.mod = b.dataset.mod; if (ui.q) { ui.q = ''; $('#q').value = ''; } draw(); $('#modPane').scrollIntoView({ block: 'nearest' }); }));
+  }
+
+  /* ---------- Right: selected module or search results ---------- */
+  function scrCard(o) {
+    const on = granted(o);
+    const pills = ORDER.map(k => {
+      if (!o.acts.includes(k)) return `<span class="tpill-na" aria-hidden="true"></span>`;
+      const g = has(o.id, k), was = hadSaved(o.id, k), allowed = mayGrant(o.id, k);
+      const cls = [g ? 'on' : '', g && !was ? 'add' : '', !g && was ? 'del' : ''].join(' ');
+      return `<button type="button" class="tpill ${cls}" data-o="${esc(o.id)}" data-k="${k}" aria-pressed="${g}" ${readOnly || (!allowed && !g) ? 'disabled' : ''} title="${esc(pillTitle(o, k, allowed))}" aria-label="${esc(o.name)}: ${esc(ALABEL(k))}">${g ? icon('check') : ''}${esc(ALABEL(k))}${k === 'verify' || k === 'approve' ? `<span class="mc">${icon('users')}</span>` : ''}</button>`;
+    }).join('');
+    return `<div class="scr-card ${on ? 'has' : ''}"><span class="scr-ico">${icon(o.icon || 'layout-grid')}</span>
+      <div class="scr-t"><b>${esc(o.name)}</b><span>${summaryOf(o)}${o.warehouse ? ' · Warehouse screen' : ''}</span></div>
+      <div class="tpills" role="group" aria-label="${esc(o.name)} actions">${pills}</div></div>`;
+  }
+  function sectionHtml(title, opts) { return `<div class="group-h">${esc(title)}</div>${opts.map(scrCard).join('')}`; }
+  function drawPane() {
+    const pane = $('#modPane');
+    if (ui.q) {
+      const res = MODS.map(m => { const hits = new Set(modMatches(m).map(o => o.id)); return [m, sectionsOf(m).map(s => [s, s.opts.filter(o => hits.has(o.id))]).filter(([, o]) => o.length)]; }).filter(([, s]) => s.length);
+      const n = res.reduce((a, [, s]) => a + s.reduce((b, [, o]) => b + o.length, 0), 0);
+      pane.innerHTML = `<div class="mod-h"><span class="tile t-sky">${icon('search')}</span><div class="mh-t"><h2>Search results</h2><div class="small muted">${n} screen${n === 1 ? '' : 's'} match “${esc(ui.q)}”</div></div></div>
+        <div class="mod-body">${(() => { COLS = {}; const blocks = res.flatMap(([m, secs]) => secs.map(([s, opts], i) => ({ key: 'q:' + m.id + ':' + i + ':' + s.title, title: m.name + ' · ' + s.title + (s.group ? ' · ' + s.group : ''), opts, rows: opts })));
+          return blocks.length ? tableHtml(blocks, blocks.flatMap(b => b.opts)) : `<div class="empty">${icon('search')}<b>No screens match</b><span>Try a module, submodule or screen name.</span></div>`; })()}</div>`;
+    } else {
+      const m = MODS.find(x => x.id === ui.mod) || MODS[0];
+      const opts = modOpts(m); const n = opts.filter(granted).length;
+      pane.innerHTML = `<div class="mod-h"><span class="tile ${m.tile}">${icon(m.icon)}</span><div class="mh-t"><h2>${esc(m.name)}</h2><div class="small muted"><b>${n}</b> of ${opts.length} screens granted${m.desc ? ' · ' + esc(m.desc) : ''}</div></div>
+</div>
+        <div class="mod-body">${(() => { COLS = {}; return tableHtml(moduleBlocks(m), opts); })()}</div>`;
+      $$('[data-cov]', pane).forEach(b => b.addEventListener('click', () => { const nd = NODES[b.dataset.cov]; coverNode(nd, nodeState(nd.opts) !== 'true'); }));
+      $$('[data-cv]', pane).forEach(b => b.addEventListener('click', () => coverNode(NODES[b.dataset.cv], true)));
+      $$('[data-ucv]', pane).forEach(b => b.addEventListener('click', () => coverNode(NODES[b.dataset.ucv], false)));
+      $$('[data-tn]', pane).forEach(b => b.addEventListener('click', () => { const k = b.dataset.tn; if (ui.closed.has(k)) ui.closed.delete(k); else ui.closed.add(k);
+        const nd = b.closest('.tnode'), open = !ui.closed.has(k); nd.classList.toggle('open', open); nd.setAttribute('aria-expanded', String(open)); nd.querySelector(':scope > .tn-kids').hidden = !open; b.setAttribute('aria-expanded', String(open)); }));
+    }
+    $$('[data-o]', pane).forEach(b => b.addEventListener('click', () => toggle(b.dataset.o, b.dataset.k)));
+    $$('[data-col]', pane).forEach(b => b.addEventListener('click', () => colAll(COLS[b.dataset.col] || [], b.dataset.ck, b.getAttribute('aria-checked') !== 'true')));
+    /* Fold and unfold: a folded main or group row hides every row under it, and stays folded when the table redraws. */
+    const fold = () => $$('tr[data-in]', pane).forEach(tr => { tr.hidden = tr.dataset.in.split('|').some(k => ui.closed.has(k)); });
+    $$('[data-pmt]', pane).forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.pmt, open = ui.closed.has(k);
+      if (open) ui.closed.delete(k); else ui.closed.add(k);
+      b.closest('tr').classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); b.title = open ? 'Collapse' : 'Expand'; fold();
+    }));
+    fold();
+    if (ui.q) $$('[data-cov]', pane).forEach(b => b.addEventListener('click', () => { const nd = NODES[b.dataset.cov]; coverNode(nd, nodeState(nd.opts) !== 'true'); }));
+  }
+  /* View-implied rule: turning on any action turns on View; turning off View turns off all. */
+  function toggle(o, k) {
+    if (readOnly) return;
+    const a = new Set(work[o] || []); const opt = UI.optionById(o) || { acts: [] };
+    if (a.has(k)) {
+      if (k === 'view') { const n = a.size; a.clear(); if (n > 1) toast('View removed with every other action on this screen.'); }
+      else a.delete(k);
+    } else {
+      if (!mayGrant(o, k)) { toast('Beyond your grant authority.', 'err'); return; }
+      if (!opt.acts.includes(k)) return;
+      if (k !== 'view' && !a.has('view')) { if (!mayGrant(o, 'view')) { toast('View is needed first and is beyond your grant authority.', 'err'); return; } a.add('view'); }
+      a.add(k);
+    }
+    setActs(o, a); draw();
+  }
+
+  /* ---------- Notes, change bar ---------- */
+  function notes() {
+    const c = conflicts(); const out = [];
+    /* No notice boxes sit above the rights: the header carries the role's state (Activate role, View only, a branch's
+       own version) with the reason on hover, and each box says why it is locked. Only an error that blocks saving
+       shows here. */
+    if (c.length) out.push(`<div class="callout err">${icon('circle-alert')}<span class="grow"><b>Fix before saving:</b> ${c.map(o => esc((UI.optionById(o) || { name: o }).name)).join(', ')} ${c.length > 1 ? 'have' : 'has'} actions without View.</span>${readOnly ? '' : '<button class="btn sm" id="fixAll">Add View</button>'}</div>`);
+    $('#notes').innerHTML = out.join('');
+    const f = $('#fixAll'); if (f) f.addEventListener('click', () => { c.forEach(o => { if (!work[o].includes('view')) work[o].unshift('view'); setActs(o, new Set(work[o])); }); draw(); });
+  }
+  function changebar() {
+    const bar = $('#cbar'); if (!bar) return;
+    const d = delta(); const isDirty = dirty(); const appr = permsNeedApproval(); const pend = pendingOfRole();
+    bar.innerHTML = `<div class="cb-txt">${isDirty ? `<span class="delta-add">+${d.add} right${d.add === 1 ? '' : 's'}</span><span class="delta-del">−${d.del} right${d.del === 1 ? '' : 's'}</span><span class="muted">${d.screens} screen${d.screens === 1 ? '' : 's'}</span>` : `<span class="muted">${icon('circle-check')} No unsaved changes</span>`}
+      <span class="muted">${icon('users')} ${users().size} user${users().size === 1 ? '' : 's'} affected</span>${pend.length ? `<span class="badge b-info">${icon('clock')} ${esc(pend[0].no)} waiting for approval</span>` : ''}</div>
+      <div class="grow"></div>
+      <button class="btn" id="discard" ${isDirty ? '' : 'disabled'}>${icon('undo-2')} Discard</button>
+      <button class="btn primary" id="save" ${isDirty && !conflicts().length && !pend.length ? '' : 'disabled'} title="${pend.length ? 'Decide the waiting request first' : ''}">${icon(appr ? 'send' : 'check')} ${appr ? 'Submit for approval' : 'Save'}</button>`;
+    $('#discard').addEventListener('click', discard);
+    $('#save').addEventListener('click', onSave);
+  }
+  function draw() {
+    if (!ui.mod) ui.mod = MODS[0].id;
+    notes(); drawNav(); drawPane(); changebar();
+  }
+  $('#q').addEventListener('input', () => { ui.q = $('#q').value.trim().toLowerCase(); drawNav(); drawPane(); });
+  const hb = $('#hist'); if (hb) hb.addEventListener('click', () => historyDrawer(role.id, role.code));
+  let leaving = false;
+  window.addEventListener('beforeunload', (e) => { if (!readOnly && !leaving && dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  function discard() { if (!dirty()) return; confirm({ title: 'Discard unsaved changes?', tone: 'warn', icon: 'undo-2', confirm: 'Discard', body: 'The role goes back to its saved permissions.', onConfirm: () => { resetWork(); draw(); } }); }
+
+  /* ---------- Save permissions: direct, or a maker-checker request when approval is required ---------- */
+  function diff() {
+    const changes = []; const all = new Set(Object.keys(work).concat(Object.keys(saved())));
+    all.forEach(o => { const a = (saved()[o] || []).map(k => db.ACTIONS[k]).join(', '), b = (work[o] || []).map(k => db.ACTIONS[k]).join(', '); if (a !== b) changes.push([(UI.optionById(o) || { name: o }).name, a || 'none', b || 'none']); });
+    return changes;
+  }
+  function commit(reason, changes) {
+    const btn = $('#save');
+    if (!UI.guard(OPT, 'edit', 'role permissions')) return;
+    const stale = UI.staleCheck('roles', roleId, v0); if (stale) { toast(stale, 'err'); return; }
+    if (pendingOfRole().length) { toast(`${pendingOfRole()[0].no} is waiting for approval. Approve or reject it first.`, 'err'); return; }
+    const next = clone(work);
+    // ROL-03: revalidate grant authority on every added right.
+    const beyond = Object.entries(next).flatMap(([o, acts]) => acts.filter(k => !(saved()[o] || []).includes(k) && !mayGrant(o, k)).map(k => (UI.optionById(o) || { name: o }).name + ': ' + db.ACTIONS[k]));
+    if (beyond.length) { toast('Beyond your grant authority: ' + beyond.slice(0, 3).join('; '), 'err'); return; }
+    if (brmOk) {
+      const v = UI.makeRoleVersion(role, BRM.id, next, reason);
+      audit('Role permissions changed', 'Role', { id: v.id, label: v.code }, changes, { reason });
+      leaving = true;
+      toast(`Saved for ${BRM.name}.`); location.href = 'role-editor.html?id=' + v.id; return;
+    }
+    const removes = Object.keys(saved()).some(o => (saved()[o] || []).some(k => !(next[o] || []).includes(k)));
+    if (removes && !UI.keepsAdmin(d => { d.roles.find(r => r.id === roleId).perms = clone(next); })) { refresh(); toast(UI.LAST_ADMIN_MSG, 'err'); return; }
+    refresh();
+    if (btn) btn.disabled = true;
+    if (UI.simulatedFailure()) { if (btn) btn.disabled = false; UI.failure('The role permissions were not saved.', () => commit(reason, changes)); return; }
+    if (permsNeedApproval(next)) {
+      const req = UI.requestChange({ type: 'Role permissions', opt: OPT, entity: 'Role', label: role.code, summary: changes, reason, ops: [{ list: 'roles', id: roleId, patch: { perms: next } }] });
+      req.baseVersion = role.version || 1; req.roleId = roleId; save();
+      audit('Role permission change requested', 'Role', { id: role.id, label: role.code }, changes, { reason: req.no + ': ' + reason });
+      toast(`Submitted ${req.no} for approval. Nothing changes until another administrator approves it.`);
+      resetWork(); pendingPanel(); draw(); return;
+    }
+    role.perms = next; UI.stampEdit(role); save(); v0 = role.version;
+    audit('Role permissions changed', 'Role', { id: role.id, label: role.code }, changes, { reason });
+    toast(`Saved. ${changes.length} screen${changes.length === 1 ? '' : 's'} changed.`);
+    meta(); draw();
+  }
+  function onSave() {
+    if (!UI.guard(OPT, 'edit', 'role permissions')) return;
+    const changes = diff(); const appr = permsNeedApproval() && !brmOk; const d = delta();
+    confirm({ title: appr ? 'Submit for approval?' : 'Save permissions?', tone: 'primary', icon: 'shield-check', wide: true, confirm: appr ? 'Submit for approval' : 'Save and apply',
+      body: appr ? 'Change approval is on. Nothing changes until a different administrator approves the request.' : 'Changes apply on the next request of every affected user, including active sessions.',
+      extra: `<div class="impact"><b>+${d.add} · −${d.del} rights on ${d.screens} screens · ${users().size} users, ${activeAssign().length} assignments affected</b></div><div class="diff" style="margin-top:12px"><div class="h">Screen</div><div class="h">Before</div><div class="h">After</div>${changes.map(c => `<div>${esc(c[0])}</div><div class="old">${esc(c[1])}</div><div class="new">${esc(c[2])}</div>`).join('')}</div>`,
+      reason: true, onConfirm: (reason) => commit(reason, changes) });
+  }
+
+  /* ---------- Edit role details (8-F1, ROL-01). Code and ownership scope are fixed once created. ---------- */
+  const db0 = $('#details'); if (db0) db0.addEventListener('click', () => {
+    const ver = role.version || 1;
+    drawer({ title: 'Edit role details', sub: `<span class="mono">${esc(role.code)}</span> · version ${esc(ver)}`,
+      body: `<div class="err-summary hidden" style="margin-bottom:14px"></div>
+        <div class="psec"><div class="psec-h">Basics</div><div class="form-grid c2">
+        ${field({ id: 'eCode', label: 'Role code', value: role.code, readonly: true, hint: 'Fixed once the role exists.' })}
+        ${field({ id: 'eScope', label: 'Scope', value: role.scope + (role.companyId ? ' · ' + L.cName(role.companyId) : ''), readonly: true })}
+        ${field({ id: 'eName', label: 'Role name', req: true, max: 150, value: role.name })}
+        ${field({ id: 'eNameAr', label: 'Role name (Arabic)', max: 150, value: role.nameAr || '', attrs: 'dir="rtl"' })}
+        ${field({ id: 'eOwner', label: 'Business owner', max: 150, value: role.owner || '' })}
+        ${field({ id: 'eDesc', label: 'Description', type: 'textarea', full: true, max: 500, value: role.description || '' })}</div></div>
+        <div class="psec"><div class="psec-h">Privileged settings</div>
+          ${privAuthority ? (UI.approvalRequired() ? `<div class="callout info" style="margin-bottom:12px">${icon('shield-check')}<span>Changes here go to another administrator for approval.</span></div>` : '') : `<div class="callout info" style="margin-bottom:12px">${icon('lock')}<span>Only a company-wide Role Master administrator can change these.</span></div>`}
+          <div class="form-grid c2">
+          ${field({ id: 'eLvl', label: 'Admin reach', type: 'select', placeholder: false, value: UI.adminLevel(role), options: [['Branch', 'Branch (assignment branch only)'], ['Company', 'Company (all its branches)']].concat(role.scope === 'System' ? [['System', 'System (every company)']] : []), disabled: !privAuthority, hint: 'Which companies and branches the admin rights cover.' })}
+          <div class="field"><label>Privileged role</label><div class="sw-group inline one"><label class="sw-row"><span class="sw-t"><b>Needs grant authority to assign</b></span><span class="switch"><input type="checkbox" id="ePriv" ${role.privileged ? 'checked' : ''} ${privAuthority ? '' : 'disabled'}><span></span></span></label></div>${!role.privileged && UI.isPrivilegedRole(role) ? '<div class="hint">It holds privileged rights, so it is treated as privileged anyway.</div>' : ''}</div></div>
+          <div class="field" id="eReasonWrap" hidden style="margin-top:12px"><label for="eReason">Reason<span class="req">*</span></label><textarea class="input" id="eReason" maxlength="500" placeholder="Why is this change needed?"></textarea><div class="err hidden" data-err="eReason"></div></div></div>
+        <div class="small muted" style="margin-top:8px">${UI.createdLine(UI.roleStamp(role))}</div>`,
+      foot: `<span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="eSave" disabled>Save details</button>`,
+      onMount: (el, close) => {
+        const vals = () => ({ name: $('#eName', el).value.trim(), nameAr: $('#eNameAr', el).value.trim(), owner: $('#eOwner', el).value.trim(), description: $('#eDesc', el).value.trim(), adminLevel: $('#eLvl', el).value, privileged: $('#ePriv', el).checked });
+        const base = { name: role.name, nameAr: role.nameAr || '', owner: role.owner || '', description: role.description || '', adminLevel: UI.adminLevel(role), privileged: !!role.privileged };
+        const privChanged = v => v.adminLevel !== base.adminLevel || v.privileged !== base.privileged;
+        const upd = () => { const v = vals(); const ch = Object.keys(base).some(k => v[k] !== base[k]); $('#eReasonWrap', el).hidden = !privChanged(v);
+          $('#eSave', el).disabled = !v.name || !ch || (privChanged(v) && $('#eReason', el).value.trim().length < 3); };
+        el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
+        const doSave = () => {
+          if (!UI.guard(OPT, 'edit', 'role details')) return;
+          const v = vals(); const errs = {}; if (!v.name) errs.eName = 'Role name is required.';
+          if (!showErrors(el, errs)) return;
+          const stale = UI.staleCheck('roles', roleId, ver); if (stale) { toast(stale, 'err'); return; }
+          if (UI.simulatedFailure()) { UI.failure('The role details were not saved.', doSave); return; }
+          const reason = $('#eReason', el).value.trim();
+          const basic = ['name', 'nameAr', 'owner', 'description'].filter(k => v[k] !== base[k]);
+          const LBL = { name: 'Role name', nameAr: 'Arabic name', owner: 'Business owner', description: 'Description', adminLevel: 'Administrative reach', privileged: 'Privileged' };
+          const msgs = [];
+          if (privChanged(v)) {
+            if (!UI.guard(OPT, 'admin', 'privileged role settings') || !privAuthority) { toast('Only a company-wide Role Master administrator can change privileged settings.', 'err'); return; }
+            const patch = {}; const sum = [];
+            if (v.adminLevel !== base.adminLevel) { patch.adminLevel = v.adminLevel; sum.push([LBL.adminLevel, base.adminLevel, v.adminLevel]); }
+            if (v.privileged !== base.privileged) { patch.privileged = v.privileged; sum.push([LBL.privileged, base.privileged ? 'Yes' : 'No', v.privileged ? 'Yes' : 'No']); }
+            if (!UI.keepsAdmin(d => Object.assign(d.roles.find(r => r.id === roleId), clone(patch)))) { refresh(); toast(UI.LAST_ADMIN_MSG, 'err'); return; }
+            refresh();
+            if (UI.approvalRequired()) {
+              if (pendingOfRole().length) { toast(`${pendingOfRole()[0].no} is waiting for approval. Decide it first.`, 'err'); return; }
+              const req = UI.requestChange({ type: 'Privileged role settings', opt: OPT, entity: 'Role', label: role.code, summary: sum, reason, ops: [{ list: 'roles', id: roleId, patch }] });
+              req.baseVersion = role.version || 1; save();
+              audit('Privileged role settings change requested', 'Role', { id: role.id, label: role.code }, sum, { reason: req.no + ': ' + reason });
+              msgs.push(`${req.no} submitted for approval`);
+            } else {
+              Object.assign(role, patch);
+              audit('Privileged role settings changed', 'Role', { id: role.id, label: role.code }, sum, { reason });
+              msgs.push('privileged settings changed');
+            }
+          }
+          if (basic.length) basic.forEach(k => { role[k] = v[k]; });
+          if (basic.length || (privChanged(v) && !UI.approvalRequired())) {
+            UI.stampEdit(role); save(); v0 = role.version;
+            if (basic.length) audit('Role edited', 'Role', { id: role.id, label: role.code }, basic.map(k => [LBL[k], base[k], v[k]]), { reason });
+            if (basic.length) msgs.unshift('details saved');
+          }
+          UI.clearDirty(); close(); toast(msgs.length ? msgs.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : 'No changes.');
+          meta(); pendingPanel(); draw();
+        };
+        $('#eSave', el).addEventListener('click', doSave);
+      } });
+  });
+
+  /* Start on the requested module, else the first module the role covers. */
+  const firstMod = MODS.find(m => m.id === UI.param('m')) || MODS.find(m => modOpts(m).some(granted));
+  ui.mod = firstMod ? firstMod.id : MODS[0].id;
+  meta(); pendingPanel(); draw();
+}
+</script>
+</body>
+</html>

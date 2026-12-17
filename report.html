@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script>
+<style>
+.rp-strip { margin-bottom: 12px; }
+.rp-kv { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.rp-kv > div { padding: 14px 16px; min-width: 0; border-inline-start: 1px solid var(--line); }
+.rp-kv > div:first-child { border-inline-start: 0; }
+.rp-kv .k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--mute); margin-bottom: 4px; }
+.rp-kv .k .ico { width: 13px; height: 13px; }
+.rp-kv .v { font-weight: 700; overflow-wrap: anywhere; }
+.rp-applied { padding: 10px 16px; border-top: 1px solid var(--line); color: var(--sub); }
+.rp-notes { display: grid; gap: 8px; margin-bottom: 12px; }
+.rp-notes:empty { display: none; }
+.rp-notes .callout { align-items: center; padding: 9px 12px; }
+.rp-notes .callout .ico { width: 16px; height: 16px; flex: none; }
+.rp-dates { padding-top: 10px; }
+.rp-range { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rp-range .input { height: 32px; width: 150px; }
+.rp-range label { font-size: 12px; color: var(--mute); font-weight: 700; }
+.rp-limit { margin-top: 10px; }
+.fchip .ico { width: 13px; height: 13px; }
+#rt .tbl td { white-space: normal; overflow-wrap: break-word; }
+#rt .tbl th { white-space: normal; }
+#rpActions .btn:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 1100px) { .rp-kv { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media print {
+  .toolbar, .rp-notes, .rp-limit, #rpActions, .crumbs, .toasts { display: none !important; }
+  .rp-kv { grid-template-columns: repeat(5, 1fr); }
+  .table-wrap { overflow: visible !important; }
+  .tbl th { position: static; }
+  .tbl td, .tbl th { padding: 6px 8px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<script>
+const { db, $, $$, icon, esc, page, can, table, drawer, badge, L, toast, audit, me, nowStamp, fmtDate, today, assignmentUsable, tupleText, save } = UI;
+const repFound = db.reports.find(r => r.id === UI.param('id'));
+const rep = repFound || db.reports[0];
+const BASE = 'admin.reports.view';
+/* 12-G1: one permission per report and per export when the catalogue defines it (admin.reports.rpt03 ...),
+ * otherwise the shared report option. REP-02: Print and Export (CSV, Excel) are separate rights on the report. */
+const PER = 'admin.reports.' + rep.id.toLowerCase().replace('-', '');
+const hasPer = !!UI.optionById(PER);
+const canViewRep = (hasPer ? can(PER, 'view') : true) && (rep.id !== 'RPT-07' || UI.canViewAudit());   // AUD-06: audit-derived report
+const canPrint = can(BASE, 'print') && (hasPer ? can(PER, 'print') : true);
+const canExport = can(BASE, 'export') && (hasPer ? can(PER, 'export') : true);
+const EXPORT_MAX = 50000;   // REP-02: the largest export
+const rowsTxt = n => n === 1 ? '1 row' : `${n} rows`;
+const SC = UI.scopeFor(BASE, 'view');                       // REP-03: record scope with branch granularity
+const brIn = id => SC.branch(id), coIn = id => SC.company(id);
+const userIn = u => Kit.userInScope(u, SC);
+const asgIn = a => brIn(a.branchId) && !UI.outranks(L.user(a.userId), SC);   // REP-03: not the owner's own access
+const evIn = e => Kit.eventInScope(e, SC);
+const unmask = can('admin.security.users', 'edit');
+const mask = v => unmask ? v : Kit.maskContact(v);
+const cOpt = db.companies.filter(c => coIn(c.id)).map(c => [c.id, c.code + ' · ' + c.name]);
+const bOpt = db.branches.filter(b => brIn(b.id)).map(b => [b.id, L.company(b.companyId).code + ' / ' + b.name]);
+const dOpt = db.departments.filter(d => brIn(d.branchId)).map(d => [d.id, d.name + ' (' + L.branch(d.branchId).code + ')']);
+const wOpt = db.warehouses.filter(w => brIn(w.branchId)).map(w => [w.id, w.name]);
+const clOpt = db.clinics.filter(c => db.departments.some(d => brIn(d.branchId) && d.clinicIds.includes(c.id))).map(c => [c.id, c.name]);
+const uOpt = db.users.filter(userIn).map(u => [u.id, u.displayName + ' · ' + u.login]);
+const st = s => badge(s);
+/* RPT-03 / RPT-04: roles offered in the Role filter follow the same scope as the rows (no other branch's roles). */
+const roleIn = r => r.scope === 'System' ? (SC.all || !r.protected) : r.scope === 'Branch' ? brIn(r.branchId) : coIn(r.companyId);
+/* Access tuple as separate parts, so "No warehouse" is translated and names keep their reading order. */
+const tupleHtml = a => [L.company(a.companyId).code, (L.branch(a.branchId) || {}).code, L.dName(a.deptId)].concat(a.clinicId ? [L.clName(a.clinicId)] : []).map(x => `<bdi>${esc(x || '')}</bdi>`).join(' / ') + ' / ' + (a.warehouseId ? `<bdi>${esc(L.wName(a.warehouseId))}</bdi>` : '<span>No warehouse</span>');
+/* Validity: dates isolated so the order stays right in Arabic; an open end reads "No end date". */
+const validity = (from, to) => `<bdi dir="ltr">${esc(fmtDate(from))}</bdi> <span>to</span> ${to ? `<bdi dir="ltr">${esc(fmtDate(to))}</bdi>` : '<span>No end date</span>'}`;
+/* RPT-07: opening a report or the audit log is not an administrative change; left out unless asked for. */
+const VIEW_RE = /^(Report viewed|Audit log viewed)$/;
+const lastRev = a => a.reviewedAt || a.lastReviewedAt || '', lastBy = a => a.reviewedBy || a.lastReviewedBy || '';
+const uniq = (list) => Array.from(new Set(list.filter(Boolean))).sort().map(x => [x, x]);
+const daysTo = d => d ? Math.round((new Date(d) - new Date(today())) / 86400000) : null;
+const HORIZON = [['7', 'Within 7 days'], ['30', 'Within 30 days'], ['60', 'Within 60 days'], ['90', 'Within 90 days']];
+function cutoffOf(u) { const e = u.empId && L.emp(u.empId); const c = [[u.activeTo, 'Active To'], [u.expiry, 'Account expiry'], [e && (e.separationAt || e.lastWorkingDate), 'HR separation']].filter(x => x[0]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))); return c[0]; }
+function stateOf(a) { if (a.status !== 'Active') return a.revokedAt ? 'Revoked' : 'Inactive'; const s = assignmentUsable(a); if (s.ok) return 'Active'; if (a.from > today()) return 'Future'; return 'Inactive'; }
+const userCos = u => new Set(db.assignments.filter(a => a.userId === u.id).map(a => a.companyId));
+const usableOf = u => db.assignments.filter(a => a.userId === u.id && assignmentUsable(a).ok);
+/* Privileged permissions: Admin Access anywhere, Approve on administration screens, and changing actions on security screens. */
+const CAT = o => /^admin\.security/.test(o) ? 'Security' : /^admin\.(org|masters)/.test(o) ? 'Organization' : /^admin\.reports/.test(o) ? 'Audit and reports' : /^admin\.system/.test(o) ? 'System' : 'Clinical and operational admin';
+function privPerms(r) { const out = []; Object.entries(r.perms || {}).forEach(([o, acts]) => acts.forEach(k => { if (k === 'admin' || (k === 'approve' && /^admin\./.test(o)) || (/^admin\.security/.test(o) && ['add', 'edit', 'cancel'].includes(k))) out.push([o, k]); })); return out; }
+/* RPT-06: real sign-in events from the audit log plus the seeded history. Never shows passwords or codes. */
+const LOGIN_MAP = [[/^Login success/, 'Success'], [/^Login failure/, 'Failure'], [/^Account locked/, 'Locked'], [/^Logout/, 'Logout'], [/^Session expired/, 'Session expired (idle)'], [/^Session ended \(revoked\)/, 'Session revoked'], [/^Session ended/, 'Session ended'], [/^Login without access/, 'No access'], [/MFA/i, null]];
+function loginRows() {
+  const out = [], seen = new Set();
+  db.audit.forEach(e => {
+    const m = LOGIN_MAP.find(x => x[0].test(e.action)); if (!m) return;
+    if (m[1] === 'Locked' && e.entity !== 'User') return;
+    const u = L.user(e.recordId) || db.users.find(x => x.login === e.record);
+    const p = Kit.parseScope(e.scope);
+    const outcome = m[1] || ('MFA ' + (e.outcome === 'Success' ? 'verified' : 'failed'));
+    const r = { ts: e.ts, tz: e.tz, at: String(e.at).slice(0, 16), user: u ? u.login : e.record, userId: u && u.id, outcome, lockout: outcome === 'Locked' ? 'Account locked' + (e.reason ? ' (' + e.reason + ')' : '') : '', companyId: p.co && p.co.id, branchId: p.brs[0] && p.brs[0].id, company: p.co ? p.co.code : '', branch: p.brs[0] ? p.brs[0].code : '', session: e.session || e.correlationId || e.id, source: e.source || '', origin: 'Audit', scope: e.scope, recordId: e.recordId, record: e.record };
+    seen.add(r.user + '|' + r.at + '|' + r.outcome); out.push(r);
+  });
+  db.loginEvents.forEach(e => {
+    const u = db.users.find(x => x.login === e.user);
+    const co = db.companies.find(c => c.code === e.company), br = co && db.branches.find(b => b.companyId === co.id && b.code === e.branch);
+    const k = e.user + '|' + e.at + '|' + e.outcome; if (seen.has(k)) return;
+    out.push({ at: e.at, user: e.user, userId: u && u.id, outcome: e.outcome, lockout: e.outcome === 'Locked' ? 'Account locked' : '', companyId: co && co.id, branchId: br && br.id, company: e.company, branch: e.branch, session: e.session, source: e.source, origin: 'Seed', scope: e.company ? e.company + ' / ' + e.branch : '', recordId: u && u.id, record: e.user });
+  });
+  return out.filter(r => evIn(r) && !(r.userId && UI.outranks(L.user(r.userId), SC))).sort(Kit.byEvTime);   // real time, across branch timezones
+}
+/* RPT-16: reset trail plus issued reset links. Only time, administrator, target, channel and outcome: never tokens. */
+/* Token times are stored in milliseconds: show them as "YYYY-MM-DD HH:MM" in the context timezone, like other events. */
+function stampOf(ms) {
+  try { const p = new Intl.DateTimeFormat('en-GB', { timeZone: UI.ctxTimezone(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)); const g = t => (p.find(x => x.type === t) || {}).value; return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`; }
+  catch (e) { return new Date(ms).toISOString().slice(0, 16).replace('T', ' '); }
+}
+/* The outcome comes from the reset link itself (used, expired or still open), so an expired link never stays "Pending". */
+function tokenFor(login, at) { const u = db.users.find(x => x.login === login); if (!u) return null; return (db.resetTokens || []).find(t => t.userId === u.id && typeof t.createdAt === 'number' && stampOf(t.createdAt) === at) || null; }
+function tokenOutcome(t, fallback) {
+  if (!t) return fallback;
+  if (t.used || t.usedAt) return /^Completed/i.test(fallback || '') ? fallback : 'Completed';
+  if (t.expiresAt && t.expiresAt < Date.now()) return 'Expired';
+  return 'Pending';
+}
+function resetRows() {
+  const out = db.resetTrail.map(r => ({ at: r.at, admin: r.admin, target: r.target, reason: r.reason, channel: r.delivery, outcome: /^Pending/i.test(r.status || '') ? tokenOutcome(tokenFor(r.target, r.at), r.status) : r.status }));
+  (db.resetTokens || []).forEach(t => {
+    const u = L.user(t.userId) || db.users.find(x => x.login === (t.login || t.target));
+    const raw = t.at || t.issuedAt || t.createdAt || '';
+    const at = typeof raw === 'number' ? stampOf(raw) : String(raw).slice(0, 16).replace('T', ' ');
+    const target = u ? u.login : (t.login || t.target || '');
+    if (out.some(r => r.target === target && r.at === at)) return;
+    const used = t.usedAt || t.used, exp = t.expiresAt && (typeof t.expiresAt === 'number' ? t.expiresAt < Date.now() : String(t.expiresAt) < nowStamp());
+    out.push({ at, admin: t.admin || t.by || t.issuedBy || 'Self-service', target, reason: t.reason || 'Reset link issued', channel: t.channel || t.delivery || 'Email', outcome: used ? 'Completed' : exp ? 'Expired' : (t.status || 'Pending') });
+  });
+  return out.filter(r => userIn(db.users.find(u => u.login === r.target)) && UI.nameFor(r.admin, SC) === r.admin).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+const outcomeGroup = s => /^Completed/i.test(s) ? 'Completed' : /^Expired/i.test(s) ? 'Expired' : /^Fail|Cancel/i.test(s) ? 'Failed' : 'Pending';
+/* REP-01: event reports use a date range; configuration reports show current state as of generation time. */
+const DEF = {
+  'RPT-01': { kind: 'config', rows: () => db.branches.filter(b => brIn(b.id)),
+    filters: [['Company', cOpt, (r, v) => r.companyId === v], ['Branch', bOpt, (r, v) => r.id === v], ['Status', [['Active', 'Active'], ['Inactive', 'Inactive']], (r, v) => r.status === v]],
+    cols: [['Company', r => `<span class="mono">${esc(L.company(r.companyId).code)}</span> ${esc(L.cName(r.companyId))}`], ['Company status', r => st(L.company(r.companyId).status)], ['Branch', r => `<span class="mono">${esc(r.code)}</span> ${esc(r.name)}`], ['Timezone', r => esc(r.timezone)], ['Branch status', r => st(r.status)], ['Departments', r => db.departments.filter(d => d.branchId === r.id).length], ['Warehouses', r => db.warehouses.filter(w => w.branchId === r.id).length],
+      ['Setup completeness', r => { const miss = [!r.phone && 'phone', !r.email && 'email', !db.departments.some(d => d.branchId === r.id) && 'departments'].filter(Boolean); return miss.length ? `<span class="badge b-warn">Missing ${miss.join(', ')}</span>` : '<span class="badge b-ok">Complete</span>'; }]] },
+  'RPT-02': { kind: 'config', rows: () => db.departments.map(d => ({ kind: 'Department', code: d.code, name: d.name, branchId: d.branchId, companyId: d.companyId, type: d.type, owner: (L.emp(d.hodEmpId) || {}).name || '', status: d.status })).concat(db.warehouses.map(w => ({ kind: 'Warehouse', code: w.code, name: w.name, branchId: w.branchId, companyId: w.companyId, type: w.type, owner: L.uName(w.custodianUserId), status: w.status }))).filter(r => brIn(r.branchId)),
+    filters: [['Company', cOpt, (r, v) => r.companyId === v], ['Branch', bOpt, (r, v) => r.branchId === v], ['Record', [['Department', 'Department'], ['Warehouse', 'Warehouse']], (r, v) => r.kind === v], ['Type', uniq(db.departments.map(d => d.type).concat(db.warehouses.map(w => w.type))), (r, v) => r.type === v], ['Status', [['Active', 'Active'], ['Inactive', 'Inactive']], (r, v) => r.status === v]],
+    cols: [['Record', r => r.kind], ['Company', r => esc(L.company(r.companyId).code)], ['Code', r => `<span class="mono">${esc(r.code)}</span>`], ['Name', r => esc(r.name)], ['Branch', r => esc(L.bName(r.branchId))], ['Type', r => esc(r.type)], ['HOD / custodian', r => esc(r.owner || '—')], ['Status', r => st(r.status)]] },
+  'RPT-03': { kind: 'config', rows: () => db.assignments.filter(asgIn),
+    filters: [['User', uOpt, (r, v) => r.userId === v], ['Company', cOpt, (r, v) => r.companyId === v], ['Branch', bOpt, (r, v) => r.branchId === v], ['Department', dOpt, (r, v) => r.deptId === v], ['Warehouse', wOpt, (r, v) => r.warehouseId === v], ['Role', db.roles.filter(roleIn).map(r => [r.id, r.code]), (r, v) => r.roleId === v], ['Status', ['Active', 'Future', 'Inactive', 'Revoked'].map(x => [x, x]), (r, v) => stateOf(r) === v], ['Effective', [['yes', 'Authorizing'], ['no', 'Not authorizing']], (r, v) => assignmentUsable(r).ok === (v === 'yes')]],
+    cols: [['Username', r => `<span class="mono">${esc(L.user(r.userId).login)}</span>`], ['User', r => esc(L.uName(r.userId))], ['Access tuple', r => tupleHtml(r)], ['Role', r => esc(L.role(r.roleId).code)], ['Validity', r => validity(r.from, r.to)], ['Grantor', r => esc(r.grantor) + (r.approvedBy ? `<br><span class="small muted">Approved by ${esc(r.approvedBy)}</span>` : '')], ['Effective status', r => { const s = assignmentUsable(r); const x = stateOf(r); return x === 'Active' ? badge('Active') : badge(x === 'Revoked' ? 'Revoked' : 'Inactive', x === 'Revoked' ? 'Revoked' : s.why); }]] },
+  'RPT-04': { kind: 'config', rows: () => db.roles.filter(r => (r.scope === 'System' ? (SC.all || !r.protected) : r.scope === 'Branch' ? brIn(r.branchId) : coIn(r.companyId))).flatMap(r => Object.entries(r.perms).map(([o, a]) => ({ role: r, opt: UI.optionById(o), acts: a }))).filter(x => x.opt),
+    filters: [['Role', db.roles.filter(roleIn).map(r => [r.id, r.code]), (r, v) => r.role.id === v], ['Module', db.modules.map(m => [m.id, m.name]), (r, v) => r.opt.moduleId === v], ['Screen', db.modules.flatMap(m => m.subs.flatMap(sb => sb.opts.map(o => [o.id, m.name + ' › ' + o.name]))), (r, v) => r.opt.id === v], ['Action', db.ACTION_KEYS.map(k => [k, db.ACTIONS[k]]), (r, v) => r.acts.includes(v)], ['Role status', [['Active', 'Active'], ['Inactive', 'Inactive']], (r, v) => r.role.status === v]],
+    cols: [['Role', r => `<span class="mono">${esc(r.role.code)}</span> ${st(r.role.status)}`], ['Module', r => esc((db.modules.find(m => m.id === r.opt.moduleId) || {}).name)], ['Screen', r => esc(r.opt.name)], ['Granted actions', r => r.acts.map(k => db.ACTIONS[k]).join(', ')], ['Scope restriction', r => (r.role.scope === 'System' ? 'System role' : '<span>Company</span> <bdi>' + esc(L.company(r.role.companyId).code) + '</bdi>') + ' · ' + esc(UI.adminLevel(r.role)) + ' level'], ['Assigned users (in your scope)', r => new Set(db.assignments.filter(a => a.roleId === r.role.id && a.status === 'Active' && brIn(a.branchId)).map(a => a.userId)).size]] },
+  'RPT-05': { kind: 'config', rows: () => db.assignments.filter(a => L.role(a.roleId) && L.role(a.roleId).privileged && asgIn(a)).flatMap(a => privPerms(L.role(a.roleId)).map(([o, k]) => ({ a, o, k, companyId: a.companyId, branchId: a.branchId, cat: CAT(o) }))),
+    filters: [['Company', cOpt, (r, v) => r.companyId === v], ['Branch', bOpt, (r, v) => r.branchId === v], ['Permission category', ['Security', 'Organization', 'Audit and reports', 'System', 'Clinical and operational admin'].map(x => [x, x]), (r, v) => r.cat === v], ['Review', [['never', 'Never reviewed'], ['done', 'Reviewed']], (r, v) => (!!lastRev(r.a)) === (v === 'done')]],
+    cols: [['User', r => esc(L.uName(r.a.userId))], ['Privileged permission', r => `${esc((UI.optionById(r.o) || {}).name || r.o)}: <b>${esc(db.ACTIONS[r.k])}</b>`], ['Category', r => esc(r.cat)], ['Source role', r => `<span class="mono">${esc(L.role(r.a.roleId).code)}</span>`], ['Source assignment', r => esc(tupleText(r.a, true))], ['Validity', r => `${fmtDate(r.a.from)} to ${r.a.to ? fmtDate(r.a.to) : 'open'}`], ['Last review', r => lastRev(r.a) ? `${fmtDate(lastRev(r.a))}<br><span class="small muted">${esc(lastBy(r.a))}</span>` : '<span class="badge b-warn">Never reviewed</span>'], ['Status', r => assignmentUsable(r.a).ok ? badge('Active') : badge('Inactive', assignmentUsable(r.a).why)],
+      ['', r => can('admin.security.mapping', 'edit') && UI.scopeFor('admin.security.mapping', 'edit').branch(r.a.branchId) ? `<button class="btn sm" data-rev="${r.a.id}">${icon('check')} Mark reviewed</button>` : '', true]] },
+  'RPT-06': { kind: 'event', rows: loginRows,
+    filters: [['User', uniq(loginRows().map(r => r.user)), (r, v) => r.user === v], ['Outcome', uniq(loginRows().map(r => r.outcome)), (r, v) => r.outcome === v], ['Company', cOpt, (r, v) => r.companyId === v], ['Branch', bOpt, (r, v) => r.branchId === v]],
+    cols: [['Event time', r => esc(Kit.evWhen(r))], ['User', r => `<span class="mono">${esc(r.user)}</span>`], ['Outcome', r => badge(/Success|verified|Logout/.test(r.outcome) ? 'Active' : /Locked|Failure|failed/.test(r.outcome) ? 'Failure' : 'Inactive', r.outcome)], ['Lockout', r => r.lockout ? `<span class="badge b-err">${esc(r.lockout)}</span>` : '—'], ['Company / branch', r => r.company ? esc(r.company + (r.branch ? ' / ' + r.branch : '')) : '—'], ['Session reference', r => `<span class="mono">${esc(r.session || '—')}</span>`], ['Source', r => esc(r.source || '—') + `<br><span class="small muted">${esc(r.origin === 'Audit' ? 'Recorded by the portal' : 'Seed history')}</span>`]],
+    note: 'Includes sign-ins, failures, lockouts, MFA steps, logouts and session expiry recorded by this portal. Passwords and verification codes are never recorded.' },
+  'RPT-07': { kind: 'event', rows: () => db.audit.filter(e => !['Session'].includes(e.entity) && evIn(e)).sort(Kit.byEvTime),
+    keep: (r, F) => !VIEW_RE.test(r.action) || F[5] === 'include',
+    filters: [['Actor', uniq(db.audit.filter(evIn).map(e => e.actor)), (r, v) => r.actor === v], ['Entity', uniq(db.audit.filter(evIn).map(e => e.entity)), (r, v) => r.entity === v], ['Action', uniq(db.audit.filter(evIn).map(e => e.action)), (r, v) => r.action === v], ['Scope', uniq(db.audit.filter(evIn).map(e => e.scope || 'System')), (r, v) => (r.scope || 'System') === v], ['Outcome', uniq(db.audit.filter(evIn).map(e => e.outcome)), (r, v) => r.outcome === v], ['Report and log views', [['include', 'Included']], () => true, 'Left out']],
+    cols: [['Event ID', r => `<span class="mono">${esc(Kit.evId(r))}</span>`], ['Timestamp', r => esc(Kit.evWhen(r))], ['Actor', r => esc(r.actor)], ['Action', r => esc(r.action) + `<br><span class="small muted">${esc(r.entity)}</span>`], ['Record', r => esc(mask(r.record))], ['Scope', r => esc(r.scope || 'System')], ['Before → after', r => r.changes.map(c => `${esc(c[0])}: <s class="muted">${esc(mask(c[1]) || '∅')}</s> → <b>${esc(mask(c[2]))}</b>`).join('<br>') || '—'], ['Reason', r => esc(r.reason || '—')], ['Outcome', r => badge(r.outcome)]],
+    note: unmask ? null : 'Email addresses and phone numbers in change values are masked for your role.' },
+  'RPT-08': { kind: 'config', rows: () => db.assignments.filter(a => asgIn(a) && (a.status !== 'Active' || !assignmentUsable(a).ok || (a.to && daysTo(a.to) <= 90))).map(a => ({ type: 'Assignment', a, userId: a.userId, companyId: a.companyId, branchId: a.branchId, end: a.to, days: daysTo(a.to) }))
+      .concat(db.users.filter(u => userIn(u)).map(u => ({ u, c: cutoffOf(u) })).filter(x => x.c && daysTo(x.c[0]) <= 90).map(x => ({ type: 'Account', u: x.u, userId: x.u.id, companyId: (usableOf(x.u)[0] || {}).companyId, branchId: (usableOf(x.u)[0] || {}).branchId, end: x.c[0], days: daysTo(x.c[0]), why: x.c[1] }))),
+    filters: [['Expiry horizon', HORIZON, (r, v) => r.days != null && r.days >= 0 && r.days <= +v], ['Company', cOpt, (r, v) => r.companyId === v], ['Branch', bOpt, (r, v) => r.branchId === v], ['Account status', ['Active', 'Locked', 'Blocked', 'Inactive', 'Pending activation'].map(x => [x, x]), (r, v) => { const u = L.user(r.userId); return v === 'Blocked' ? u.blocked : u.status === v && !(v === 'Active' && u.blocked); }]],
+    cols: [['User', r => esc(L.uName(r.userId))], ['Account status', r => { const u = L.user(r.userId); return badge(u.blocked ? 'Blocked' : u.status); }], ['Tuple', r => r.type === 'Account' ? '<span class="tag">Account</span>' : esc(tupleText(r.a, true))], ['Role', r => r.type === 'Account' ? '—' : esc(L.role(r.a.roleId).code)], ['End date', r => r.end ? `<bdi dir="ltr">${esc(fmtDate(r.end))}</bdi>` : '<span>No end date</span>'], ['Days remaining', r => { const d = r.days; return d == null ? '—' : d < 0 ? `<span class="badge b-err">Ended ${-d} days ago</span>` : `<span class="badge ${d <= 14 ? 'b-warn' : 'b-info'}">${d} days</span>`; }], ['Blocking condition', r => r.type === 'Account' ? esc(r.why) : r.a.status !== 'Active' ? (r.a.revokedAt ? 'Revoked' : 'Inactive') : assignmentUsable(r.a).ok ? 'Ends soon' : esc(assignmentUsable(r.a).why)]],
+    note: 'Without a horizon filter the report lists everything ending within 90 days, plus access that has already ended.' },
+  'RPT-12': { kind: 'config', rows: () => db.users.filter(userIn),
+    filters: [['User type', [['Employee', 'Employee'], ['Non Employee', 'Non Employee']], (r, v) => r.type === v], ['Entity', cOpt, (r, v) => userCos(r).has(v)], ['HR status', ['Active', 'Pending separation', 'Separated'].map(x => [x, x]), (r, v) => (L.emp(r.empId) || {}).hrStatus === v], ['Account', ['Active', 'Blocked', 'Inactive', 'Locked', 'Pending activation'].map(x => [x, x]), (r, v) => v === 'Blocked' ? r.blocked : r.status === v], ['Expiry horizon', HORIZON, (r, v) => { const c = cutoffOf(r); const d = c && daysTo(c[0]); return d != null && d >= 0 && d <= +v; }]],
+    cols: [['User', r => esc(r.displayName) + `<br><span class="small muted">${esc(r.type)}</span>`], ['Employee link', r => ((L.emp(r.empId) || {}).empNo ? `<span class="mono">${esc(L.emp(r.empId).empNo)}</span>` : '<span class="muted">Not linked</span>')], ['Account period', r => `${fmtDate(r.activeFrom)} to ${r.activeTo ? fmtDate(r.activeTo) : 'open'}`], ['Block', r => r.blocked ? badge('Blocked') : '—'], ['HR status', r => (L.emp(r.empId) || {}).hrStatus ? badge(L.emp(r.empId).hrStatus) : '—'], ['HR last working date', r => fmtDate((L.emp(r.empId) || {}).lastWorkingDate) || '—'], ['Effective cutoff', r => { const c = cutoffOf(r); return c ? fmtDate(c[0]) + ' <span class="small muted">' + c[1] + '</span>' : '—'; }],
+      ['Sync status', r => { const e = L.emp(r.empId); if (!e) return '<span class="muted">Not applicable</span>'; const ev = (db.hrSyncEvents || []).filter(x => x.empId === e.id); const failed = ev.some(x => x.status === 'Failed'); const s = failed ? 'Failed' : e.hrAvailable === false ? 'HR unavailable' : (e.syncStatus || 'OK'); return `${badge(s === 'OK' ? 'Active' : 'Failure', s)}<br><span class="small muted">${esc(UI.fmtWhen(e.lastSync))}</span>`; }],
+      ['Deactivation outcome', r => r.status === 'Inactive' ? badge('Inactive', r.inactiveReason || 'Inactive') : r.blocked ? badge('Blocked') : badge(r.status)]] },
+  'RPT-13': { kind: 'config', rows: () => db.users.filter(u => (u.isDoctor || u.isNurse || u.isTech) && !u.blocked && u.status === 'Active' && userIn(u)),
+    filters: [['Entity', cOpt, (r, v) => usableOf(r).some(a => a.companyId === v)], ['Department', dOpt, (r, v) => usableOf(r).some(a => a.deptId === v)], ['Clinic', clOpt, (r, v) => usableOf(r).some(a => a.clinicId === v)], ['Classification', UI.catalog('classifications').map(c => [c.name, c.name]), (r, v) => r.classification === v], ['Profile', [['isDoctor', 'Doctor'], ['isNurse', 'Nurse'], ['isTech', 'Technician'], ['mobileDisplay', 'On mobile app'], ['admitting', 'Admitting doctor']], (r, v) => !!r[v]]],
+    cols: [['Name', r => esc(r.displayName)], ['Classification', r => esc(r.classification)], ['Flags', r => [r.isDoctor && 'Doctor', r.isNurse && 'Nurse', r.isTech && 'Technician'].filter(Boolean).join(', ')], ['Admitting', r => r.admitting ? 'Yes' : 'No'], ['Mobile app', r => r.mobileDisplay ? 'Shown' : 'Hidden'], ['Languages', r => esc((r.languages || []).join(', '))], ['Services', r => esc((r.services || []).join(', ') || '—')], ['Education source', r => `<span class="small">${esc(r.empId ? (L.emp(r.empId) || {}).education : r.education)}</span><br><span class="small muted">${r.empId ? 'HR' : 'Non Employee'}</span>`]],
+    note: 'Blocked and inactive users are excluded from this operational view.' },
+  'RPT-14': { kind: 'config', rows: () => db.departments.filter(d => brIn(d.branchId)),
+    filters: [['Entity', cOpt, (r, v) => r.companyId === v], ['Department', dOpt, (r, v) => r.id === v], ['Type', uniq(db.departments.map(d => d.type)), (r, v) => r.type === v], ['Setting', [['OPD', 'OPD'], ['IPD', 'IPD']], (r, v) => r.settings.includes(v)], ['Mapping', [['bad', 'Missing or invalid'], ['ok', 'Complete']], (r, v) => (accIssues(r) > 0) === (v === 'bad')]],
+    cols: [['Department', r => `<span class="mono">${esc(r.code)}</span> ${esc(r.name)}<br><span class="small muted">${esc(L.company(r.companyId).code)} / ${esc(L.bName(r.branchId))}</span>`], ['Type', r => esc(r.type)], ...[['opdRev', 'OPD revenue'], ['opdExp', 'OPD expense'], ['ipdRev', 'IPD revenue'], ['ipdExp', 'IPD expense']].map(([k, l]) => [l, r => accCell(r, k)]), ['HOD', r => esc((L.emp(r.hodEmpId) || {}).name || '—')], ['Clinics', r => esc(r.clinicIds.map(L.clName).join(', ') || '—')]] },
+  'RPT-15': { kind: 'config', rows: () => db.users.filter(u => userIn(u) && db.assignments.some(a => a.userId === u.id && brIn(a.branchId))),
+    filters: [['User', uOpt, (r, v) => r.id === v], ['Entity', cOpt, (r, v) => db.assignments.some(a => a.userId === r.id && a.companyId === v)], ['Department', dOpt, (r, v) => db.assignments.some(a => a.userId === r.id && a.deptId === v)], ['Warehouse', wOpt, (r, v) => db.assignments.some(a => a.userId === r.id && a.warehouseId === v)], ['Clinic', clOpt, (r, v) => db.assignments.some(a => a.userId === r.id && a.clinicId === v)], ['Default state', [['ok', 'Valid default'], ['bad', 'Invalid or missing']], (r, v) => { const d = db.assignments.find(a => a.userId === r.id && a.isDefault); return (d && assignmentUsable(d).ok ? 'ok' : 'bad') === v; }]],
+    cols: [['User', r => esc(r.displayName)], ['Default context', r => { const d = db.assignments.find(a => a.userId === r.id && a.isDefault); if (d && !brIn(d.branchId)) return '<span class="badge b-neutral">Default outside your scope</span>'; return d ? esc(tupleText(d, true)) + (assignmentUsable(d).ok ? '' : ` <span class="badge b-err">${esc(assignmentUsable(d).why)}</span>`) : '<span class="badge b-warn">No default</span>'; }],
+      ['Roles by context', r => { const m = {}; db.assignments.filter(a => a.userId === r.id && a.status === 'Active' && brIn(a.branchId)).forEach(a => { const k = tupleText(a, true); (m[k] = m[k] || []).push(L.role(a.roleId).code); }); return Object.entries(m).map(([k, v]) => `<span class="small">${esc(k)}: <b>${esc(v.join(' + '))}</b></span>`).join('<br>') || '—'; }],
+      ['Associated users', r => { const x = db.associations.find(a => a.userId === r.id); const w = x ? x.with.filter(id => userIn(L.user(id) || {})) : []; return w.length ? esc(w.map(L.uName).join(', ')) : '—'; }], ['Default associated', r => { const x = db.associations.find(a => a.userId === r.id); if (!x || !x.defaultId) return '—'; const d = L.user(x.defaultId); if (!d || !userIn(d)) return '<span class="badge b-neutral">Outside your scope</span>'; return esc(d.displayName) + (d.blocked || d.status !== 'Active' ? ' <span class="badge b-err">Invalid</span>' : ''); }]] },
+  'RPT-16': { kind: 'event', rows: resetRows,
+    filters: [['Administrator', uniq(resetRows().map(r => r.admin)), (r, v) => r.admin === v], ['Target user', uniq(resetRows().map(r => r.target)), (r, v) => r.target === v], ['Outcome', ['Completed', 'Pending', 'Expired', 'Failed'].map(x => [x, x]), (r, v) => outcomeGroup(r.outcome) === v]],
+    cols: [['Request time', r => UI.fmtWhen(r.at)], ['Administrator', r => esc(r.admin)], ['Target user', r => `<span class="mono">${esc(r.target)}</span>`], ['Reason', r => esc(r.reason)], ['Channel', r => esc(mask(r.channel))], ['Outcome', r => badge(outcomeGroup(r.outcome) === 'Completed' ? 'Active' : outcomeGroup(r.outcome) === 'Pending' ? 'Pending' : 'Failure', r.outcome)]],
+    note: 'Never includes passwords, reset links or tokens.' },
+};
+function accIssue(r, k) { const id = r.acc[k]; if (id === 'NA') return ''; const a = L.account(id); if (!a) return 'Missing'; if (a.status !== 'Active') return 'Inactive'; if (a.companyId && a.companyId !== r.companyId) return 'Invalid: other company'; if (a.kind && a.kind !== (/Rev$/.test(k) ? 'Revenue' : 'Expense')) return 'Invalid: wrong type'; return ''; }
+function accIssues(r) { return ['opdRev', 'opdExp', 'ipdRev', 'ipdExp'].filter(k => accIssue(r, k)).length; }
+function accCell(r, k) { const id = r.acc[k]; if (id === 'NA') return '<span class="tag">N/A</span>'; const a = L.account(id); const why = accIssue(r, k); return (a ? `<span class="mono">${esc(a.code)}</span> ` : '') + (why ? `<span class="badge ${why === 'Missing' ? 'b-warn' : 'b-err'}">${esc(why)}</span>` : ''); }
+
+const d = DEF[rep.id];
+/* Single-company mode: a Company / Entity filter with one possible value is not a choice, so it is not shown. */
+if (cOpt.length <= 1 && db.companies.length <= 1) d.filters = d.filters.filter(f => !(f[1] === cOpt && /^(Company|Entity)$/.test(f[0])));
+const isEvent = d.kind === 'event';
+const genAt = nowStamp();
+const ymd = x => { const p = v => String(v).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };
+const back = n => { const x = new Date(today() + 'T00:00:00'); x.setDate(x.getDate() - n); return ymd(x); };
+const defFrom = back(30);
+const PRESETS = [['0', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['', 'Custom']];
+/* The first filters are quick chips; the rest live under "More filters". */
+const QUICKN = isEvent ? 2 : 3;
+const blocked = `title="Your role cannot export this report" disabled`, noPrint = `title="Your role cannot print this report" disabled`;
+if (UI.param('id') && !repFound) {
+  if (page({ active: 'reports.html', opt: BASE, title: 'Report not found', crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Reports', 'reports.html'], ['Not found']],
+    body: `<div class="card"><div class="empty">${icon('file-question')}<b>Report not found</b><span>There is no report with the code <span class="mono">${esc(UI.param('id'))}</span>.</span><a class="btn" href="reports.html">${icon('arrow-left', 'flip-rtl')} Back to Reports</a></div></div>` })) { /* nothing else to draw */ }
+}
+else if (!canViewRep) { location.replace('access-denied.html'); }
+else if (page({ active: 'reports.html', opt: BASE, title: rep.name, crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Reports', 'reports.html'], [rep.name]], subtitle: esc((window.REPORT_SUMMARY || {})[rep.id] || rep.purpose),
+  actions: `<span id="rpActions" class="row" style="gap:8px;flex-wrap:wrap">${canExport ? '' : `<span class="tag">${icon('lock')} Export not permitted</span>`}<button class="btn" id="csv" ${canExport ? '' : blocked}>${icon('file-text')} CSV</button><button class="btn" id="xlsx" ${canExport ? '' : blocked}>${icon('file-spreadsheet')} Excel</button><button class="btn" id="pdf" ${canPrint ? '' : noPrint}>${icon('printer')} Print</button></span>`,
+  body: `<div class="card rp-strip"><div class="rp-kv">
+      <div><div class="k">${icon('user')} Generated by</div><div class="v">${esc(me().displayName)} <span class="xs muted">${esc(me().login)}</span></div></div>
+      <div><div class="k">${icon('clock')} Generated at</div><div class="v">${esc(fmtDate(genAt))} <span class="xs muted">${esc(UI.tzLabel())}</span></div></div>
+      <div><div class="k">${icon('shield')} Scope</div><div class="v">${esc(SC.all ? 'All companies' : SC.label)}</div></div>
+      <div><div class="k">${icon(isEvent ? 'calendar-range' : 'camera')} ${isEvent ? 'Period' : 'As of'}</div><div class="v" id="period"></div></div>
+      <div><div class="k">${icon('rows-3')} Rows</div><div class="v" id="rowCount"></div></div></div>
+      <div class="rp-applied small" id="applied"></div></div>
+    <div class="rp-notes">${isEvent ? '' : `<div class="callout info">${icon('info')}<span>Current-state report. Values reflect access at the generation time above; earlier dates cannot be reconstructed.</span></div>`}
+    ${d.note ? `<div class="callout info">${icon('info')}<span>${esc(d.note)}</span></div>` : ''}${d.keep ? `<div class="callout info">${icon('info')}<span>Report and audit log views are left out. To include them, use More filters.</span></div>` : ''}</div>
+    <div id="rt"></div>${canExport ? `<div class="xs muted rp-limit" id="limit"></div>` : ''}` })) {
+  audit('Report viewed', 'Report', { id: rep.id, label: rep.id + ' ' + rep.name }, [['Scope', '', SC.all ? 'All companies' : SC.label]]);   // REP-04
+  const F = {}; let preset = isEvent ? '30' : '';
+  const range = () => ({ from: ($('#rFrom') || {}).value || '', to: ($('#rTo') || {}).value || '' });
+  const inRange = r => { if (!isEvent) return true; const { from, to } = range(); const day = (r.ts || r.tz ? Kit.evStamp(r) : String(r.at || '')).slice(0, 10); return (!from || day >= from) && (!to || day <= to); };
+  const strip = h => { const x = document.createElement('div'); x.innerHTML = String(h).replace(/<br\s*\/?>/gi, ' · '); return x.textContent.replace(/\s+/g, ' ').trim(); };
+  const cols = d.cols.filter(c => !c[2]);                       // action columns are screen-only
+  const rowText = r => cols.map(c => strip(c[1](r))).join(' ');
+  const filtered = () => d.rows().filter(inRange).filter(r => (!d.keep || d.keep(r, F)) && d.filters.every((f, i) => !F[i] || f[2](r, F[i])));
+  let current = [], applied = [];
+  let t; t = table($('#rt'), { newestFirst: false,
+    search: rowText, pageSize: 15, emptyIcon: 'chart-column', empty: 'No rows match these filters',
+    rows: filtered,
+    columns: d.cols.map(c => ({ label: c[0], render: c[1], cls: c[2] ? 'actions' : '' })),
+    afterDraw: (tb) => {
+      const s = t ? t.state : { q: '' };
+      current = filtered().filter(r => !s.q || rowText(r).toLowerCase().includes(s.q.toLowerCase()));
+      const { from, to } = range();
+      /* Label and value are separate text so the Arabic screen translates the label (export keeps the plain text). */
+      const parts = d.filters.map((f, i) => F[i] ? [f[0], (f[1].find(o => o[0] === F[i]) || [, F[i]])[1]] : null).filter(Boolean).concat(s.q ? [['Search', `"${s.q}"`]] : []);
+      if (isEvent) parts.unshift(['Date range', [from ? fmtDate(from) : 'any', to ? fmtDate(to) : 'any']]);
+      applied = parts.map(p => Array.isArray(p[1]) ? `${p[0]}: ${p[1][0]} to ${p[1][1]}` : `${p[0]}: ${p[1]}`);
+      $('#applied').innerHTML = `<b>Filters used:</b> ` + (parts.length ? parts.map(p => `<span>${esc(p[0])}</span>: ` + (Array.isArray(p[1]) ? `<span>${esc(p[1][0])}</span> <span>to</span> <span>${esc(p[1][1])}</span>` : `<span>${esc(p[1])}</span>`)).join(' · ') : '<span>None</span>');
+      $('#period').textContent = isEvent ? `${from ? fmtDate(from) : 'Any'} to ${to ? fmtDate(to) : 'Any'}` : UI.fmtWhen(genAt);
+      $('#rowCount').textContent = String(current.length);
+      const lim = $('#limit'); if (lim) lim.textContent = current.length > EXPORT_MAX ? `${current.length} rows match. An export can hold up to 50,000 rows: narrow the filters or the period to export.` : current.length === 1 ? 'The export includes the 1 matching row. An export can hold up to 50,000 rows.' : `The export includes all ${current.length} matching rows, not only this page. An export can hold up to 50,000 rows.`;
+      $$('[data-rev]', tb).forEach(b => b.addEventListener('click', () => markReviewed(b.dataset.rev)));
+      drawChips();
+    },
+  });
+  /* Design v2 toolbar: search, quick filter chips, more filters, and the date range for event reports. */
+  const bar = document.createElement('div');
+  bar.innerHTML = `<div class="toolbar"><div class="search">${icon('search')}<input class="input" id="rpQ" placeholder="Search in report" aria-label="Search in report"></div><div class="fchips" id="rpChips"></div>${d.filters.length > QUICKN ? `<button class="fchip" id="rpMore">${icon('sliders-horizontal')} More filters <span class="n" id="rpMoreN" style="display:none"></span></button>` : ''}<span class="grow"></span><button class="btn sm ghost" id="rpClear" style="display:none">${icon('x')} Clear filters</button></div>
+    ${isEvent ? `<div class="toolbar rp-dates"><span class="xs muted" style="font-weight:700">Period</span><div class="presets" id="rpPre">${PRESETS.map(p => `<button type="button" data-p="${p[0]}" class="${preset === p[0] ? 'on' : ''}" aria-pressed="${preset === p[0]}">${p[1]}</button>`).join('')}</div><span class="rp-range"><label for="rFrom">From</label><input type="date" class="input" id="rFrom" value="${defFrom}" max="${today()}"><label for="rTo">To</label><input type="date" class="input" id="rTo" value="${today()}" max="${today()}"></span></div>` : ''}`;
+  $('#rt .filters').replaceWith(...bar.children);
+  function drawChips() {
+    const host = $('#rpChips'); if (!host) return;
+    host.innerHTML = d.filters.slice(0, QUICKN).map((f, i) => { const o = F[i] && f[1].find(x => x[0] === F[i]); return `<button class="fchip ${F[i] ? 'on' : ''}" id="rpc_${i}" data-fi="${i}" aria-haspopup="listbox">${esc(f[0])}${o ? ': ' + esc(String(o[1]).split(' · ')[0]) : ''} ${icon('chevron-down')}</button>`; }).join('');
+    $$('[data-fi]', host).forEach(b => b.addEventListener('click', () => { const i = +b.dataset.fi; chipMenu(b, d.filters[i][1], F[i] || '', v => { F[i] = v; t.state.page = 1; t.redraw(); }, d.filters[i][3] || 'All'); }));
+    const extra = d.filters.slice(QUICKN).filter((f, j) => F[j + QUICKN]).length, n = $('#rpMoreN');
+    if (n) { n.textContent = extra; n.style.display = extra ? '' : 'none'; $('#rpMore').classList.toggle('on', !!extra); }
+    $('#rpClear').style.display = Object.values(F).some(Boolean) || t.state.q ? '' : 'none';
+  }
+  function moreFilters() {
+    const rest = d.filters.map((f, i) => [f, i]).slice(QUICKN);
+    drawer({ title: 'More filters', sub: esc(rep.name), narrow: true,
+      body: `<div class="form-grid">${rest.map(([f, i]) => `<div class="field full"><label for="mf_${i}">${esc(f[0])}</label><select class="input" id="mf_${i}"><option value="">${esc(f[3] || 'All')}</option>${f[1].map(o => `<option value="${esc(o[0])}" ${F[i] === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`).join('')}</div>`,
+      foot: `<button class="btn" id="mfReset">Reset</button><span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="mfApply">Apply filters</button>`,
+      onMount: (el, close) => {
+        $('#mfReset', el).addEventListener('click', () => rest.forEach(([f, i]) => { $('#mf_' + i, el).value = ''; }));
+        $('#mfApply', el).addEventListener('click', () => { rest.forEach(([f, i]) => { F[i] = $('#mf_' + i, el).value; }); close(); t.state.page = 1; t.redraw(); });
+      } });
+  }
+  /* Filter chip menu (same pattern as Access Mapping). */
+  function chipMenu(btn, options, current, onPick, allLabel) {
+    const old = document.querySelector('.menu.rp-menu'); if (old) { old.remove(); if (old.dataset.for === btn.id) return; }
+    const m = document.createElement('div'); m.className = 'menu rp-menu'; m.dataset.for = btn.id; m.setAttribute('role', 'listbox');
+    m.style.cssText = 'position:fixed;max-height:340px;overflow-y:auto;min-width:220px;max-width:340px';
+    const draw = q => {
+      const list = options.filter(x => !q || String(x[1]).toLowerCase().includes(q.toLowerCase()));
+      $('.rp-mlist', m).innerHTML = `<button type="button" data-v="">${icon(!current ? 'check' : 'circle-dashed', current ? 'mute' : '')}<span class="grow">${esc(allLabel)}</span></button>` + list.map(x => `<button type="button" data-v="${esc(x[0])}">${icon(current === x[0] ? 'check' : 'circle', current === x[0] ? '' : 'mute')}<span class="grow">${esc(x[1])}</span></button>`).join('');
+      $$('[data-v]', m).forEach(b => b.addEventListener('click', () => { close(); onPick(b.dataset.v); }));
+    };
+    m.innerHTML = `${options.length > 7 ? `<div class="search" style="margin:2px 2px 6px">${icon('search')}<input class="input" placeholder="Search" aria-label="Search options" style="height:32px"></div>` : ''}<div class="rp-mlist"></div>`;
+    document.body.appendChild(m); draw('');
+    const r = btn.getBoundingClientRect();
+    m.style.top = Math.min(r.bottom + 6, window.innerHeight - 360) + 'px';
+    if (document.documentElement.dir === 'rtl') m.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; else m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + 'px';
+    const q = $('input', m); if (q) { q.addEventListener('input', () => draw(q.value)); q.focus(); } else { const f = $('button', m); f && f.focus(); }
+    const out = e => { if (!m.contains(e.target) && !btn.contains(e.target)) close(); };
+    const key = e => { if (e.key === 'Escape') { close(); btn.focus(); } };
+    const gone = e => { if (!m.contains(e.target)) close(); };
+    function close() { m.remove(); document.removeEventListener('mousedown', out); document.removeEventListener('keydown', key, true); window.removeEventListener('scroll', gone, true); }
+    setTimeout(() => { document.addEventListener('mousedown', out); document.addEventListener('keydown', key, true); window.addEventListener('scroll', gone, true); }, 0);
+  }
+  let qT; $('#rpQ').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { t.state.q = $('#rpQ').value.trim(); t.state.page = 1; t.redraw(); }, 150); });
+  $('#rpClear').addEventListener('click', () => { Object.keys(F).forEach(k => delete F[k]); $('#rpQ').value = ''; t.state.q = ''; t.state.page = 1; t.redraw(); });
+  const mb = $('#rpMore'); if (mb) mb.addEventListener('click', moreFilters);
+  if (isEvent) {
+    const setPreset = v => { preset = v; $$('#rpPre [data-p]').forEach(b => { b.classList.toggle('on', b.dataset.p === v); b.setAttribute('aria-pressed', b.dataset.p === v); }); };
+    $$('#rpPre [data-p]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.p; setPreset(v); if (v !== '') { $('#rFrom').value = back(+v); $('#rTo').value = today(); t.redraw(); } else $('#rFrom').focus(); }));
+    ['rFrom', 'rTo'].forEach(id => $('#' + id).addEventListener('change', () => { setPreset(''); const { from, to } = range(); if (from && to && to < from) { toast('The end date must be on or after the start date.', 'err'); $('#rTo').value = from; } t.redraw(); }));
+  }
+  t.redraw();
+  /* RPT-05: record a privileged access review on the source assignment. */
+  function markReviewed(id) {
+    const a = db.assignments.find(x => x.id === id); if (!a) return;
+    UI.confirm({ title: 'Mark this privileged access as reviewed?', tone: 'primary', body: `${esc(L.uName(a.userId))} · ${esc(L.role(a.roleId).code)} · ${esc(tupleText(a, true))}`, reason: true, confirm: 'Mark reviewed',
+      onConfirm: (reason) => {
+        if (!UI.guard('admin.security.mapping', 'edit', 'access review')) return;
+        if (!UI.scopeFor('admin.security.mapping', 'edit').branch(a.branchId)) { toast('This assignment is outside your administrative scope.', 'err'); return; }
+        const before = lastRev(a) ? fmtDate(lastRev(a)) + ' ' + lastBy(a) : 'Never reviewed';
+        /* RPT-05 and RPT-18 share one review date: this also restarts the periodic review schedule. */
+        a.reviewedAt = today(); a.reviewedBy = me().displayName; delete a.lastReviewedAt; delete a.lastReviewedBy; save();
+        audit('Access reviewed', 'Access mapping', { id: a.id, label: `${L.user(a.userId).login} / ${tupleText(a, true)} / ${L.role(a.roleId).code}` }, [['Last review', before, fmtDate(a.reviewedAt) + ' ' + a.reviewedBy]], { reason });
+        toast('Review recorded'); t.redraw();
+      } });
+  }
+  function meta() { return [[`${rep.id} ${rep.name}`], [`Generated by: ${me().displayName} (${me().login})`], [`Generated at: ${fmtDate(genAt)} ${UI.tzLabel()}`], [isEvent ? `Period: ${$('#period').textContent} (inclusive)` : `As of: ${$('#period').textContent} (current state)`], [`Scope: ${SC.all ? 'All companies' : SC.label}`], [`Filters used: ${applied.length ? applied.join(' · ') : 'None'}`], [`Rows: ${current.length}`]]; }
+  /* REP-02, REP-04, 12-G1: export is permission-checked again at click time and always audited. Kit.csv / Kit.xlsx neutralise formulas. */
+  function exportFile(kind) {
+    if (!UI.guard(BASE, 'export', rep.id + ' export')) return;
+    if (hasPer && !UI.guard(PER, 'export', rep.id + ' export')) return;
+    if (current.length > EXPORT_MAX) { toast(`This export would have ${current.length} rows. An export can hold up to 50,000 rows: narrow the filters or the period and try again.`, 'err'); return; }
+    const header = cols.map(c => c[0]), body = current.map(r => cols.map(c => strip(c[1](r))));
+    const name = `${rep.id}_${today()}`;
+    if (kind === 'xlsx') Kit.xlsx(name, header, body, meta(), rep.id); else Kit.csv(name, header, body, meta());
+    audit('Report exported', 'Report', { id: rep.id, label: rep.id + ' ' + rep.name }, [['Format', '', kind === 'xlsx' ? 'Excel (.xlsx)' : 'CSV'], ['Rows', '', String(current.length)], ['Filters', '', applied.join(' · ') || 'None'], ['Scope', '', SC.all ? 'All companies' : SC.label]]);
+    { const lim = Number(UI.effectiveRule('alert_export_rows', (UI.session().ctx || {}).branchId).value) || 500; if (current.length >= lim) UI.raiseAlert('Large export', `${(UI.me() || {}).displayName} exported ${current.length} rows of ${rep.id} ${rep.name} (threshold ${lim}).`, 'Medium', (UI.session().ctx || {}).companyId); }   // AUD-09
+    toast(`${rowsTxt(current.length)} exported as ${kind === 'xlsx' ? 'Excel' : 'CSV'}. The export is recorded in the audit log.`);
+  }
+  if (canExport) {
+    $('#csv').addEventListener('click', () => exportFile('csv'));
+    $('#xlsx').addEventListener('click', () => exportFile('xlsx'));
+  }
+  if (canPrint) {
+    $('#pdf').addEventListener('click', () => {
+      if (!UI.guard(BASE, 'print', rep.id + ' print')) return;
+      if (hasPer && !UI.guard(PER, 'print', rep.id + ' print')) return;
+      audit('Report printed', 'Report', { id: rep.id, label: rep.id + ' ' + rep.name }, [['Scope', '', SC.all ? 'All companies' : SC.label], ['Rows', '', String(current.length)], ['Filters', '', applied.join(' · ') || 'None']]);   // REP-04
+      const per = $('#period').textContent;
+      const lines = [['Generated by', `${me().displayName} (${me().login})`], ['Generated at', `${fmtDate(genAt)} ${UI.tzLabel()}`], isEvent ? ['Period', per, 'inclusive'] : ['As of', per, 'current state'], ['Scope', SC.all ? 'All companies' : SC.label], ['Filters used', $('#applied').innerHTML.replace(/^<b>Filters used:<\/b> /, ''), null, true], ['Rows', String(current.length)]];
+      const printCell = h => String(h).replace(/<span class="ico[^"]*"[^>]*>[\s\S]*?<\/svg><\/span>/g, '');   // keep the parts (translated in Arabic), drop icons
+      Kit.printDoc({ title: rep.name, docTitle: `${rep.name} · ${rep.id}`, landscape: cols.length >= 8, sub: (window.REPORT_SUMMARY || {})[rep.id] || rep.purpose, html: `<div style="font-size:11px;color:#444;margin-bottom:10px">${lines.map(x => `<span>${esc(x[0])}</span>: ${x[3] ? x[1] : `<span>${esc(x[1])}</span>`}${x[2] ? ` (<span>${esc(x[2])}</span>)` : ''}`).join('<br>')}</div><table><thead><tr>${cols.map(c => `<th>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${current.map(r => `<tr>${cols.map(c => `<td>${printCell(c[1](r))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}">No rows match these filters.</td></tr>`}</tbody></table>` });
+    });
+  }
+}
+</script>
+</body>
+</html>

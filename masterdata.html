@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master Data · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<link rel="stylesheet" href="assets/fix-masters.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script><script src="assets/print-list.js?v=824571a887"></script><script src="assets/orgdel.js?v=824571a887"></script><script src="assets/masters.js?v=824571a887"></script>
+<style>
+/* Layout glue only. Visual components come from the Design v2 section of styles.css. */
+.nowrap { white-space: nowrap; }
+.md-co { max-width: 260px; }
+</style>
+</head>
+<body>
+<script>
+/* Master Data. In production the chart of accounts comes from Finance and clinics from the
+ * clinic catalogue; spoken languages, profile services and classifications are catalogues the user profile reads
+ *. This screen stands in for those sources so testers can set up a brand-new company end to end.
+ * Referenced records are never deleted: they can be deactivated instead. */
+const { db, save, $, $$, icon, esc, page, can, table, drawer, field, showErrors, badge, L, toast, audit, uid, nowStamp, normCode, historyDrawer } = UI;
+const OPT = 'admin.masters.feed';
+const SC = { view: UI.scopeFor(OPT, 'view'), add: UI.scopeFor(OPT, 'add'), edit: UI.scopeFor(OPT, 'edit'), admin: UI.scopeFor(OPT, 'admin') };
+const qp = new URLSearchParams(location.search);
+const TABS = [
+  ['accounts', 'wallet', 'Chart of accounts', 'Add account'],
+  ['clinics', 'stethoscope', 'Clinics and specialties', 'Add clinic'],
+  ['languages', 'languages', 'Spoken languages', 'Add language'],
+  ['services', 'list-checks', 'Profile services', 'Add service'],
+  ['classes', 'tags', 'Classifications', 'Add classification'],
+  ['dtypes', 'layers', 'Department types', 'Add department type'],
+  ['dsettings', 'hospital', 'Care settings (OPD, IPD)', 'Add care setting'],
+  ['lists', 'list', 'Type lists', 'Add list value'],
+];
+/* Choice lists that forms extend with "+ Add new" (db.customLists). The standard values are fixed here;
+ * values added later can be renamed, deactivated or removed (only when nothing uses them). */
+const LISTS = {
+  orgTypes: { name: 'Organization types', one: 'Organization type', std: () => UI.ORG_TYPES_STD, users: v => db.companies.filter(c => c.kind === v).map(c => c.name), noun: n => n === 1 ? 'hospital' : 'hospitals' },
+  siteTypes: { name: 'Site types', one: 'Site type', std: () => db.siteTypes || ['Hospital', 'Clinic', 'Day care centre', 'Laboratory', 'Pharmacy', 'Administrative office'], users: v => db.branches.filter(b => b.siteType === v).map(b => b.name), noun: n => n === 1 ? 'branch' : 'branches' },
+  whTypes: { name: 'Warehouse types', one: 'Warehouse type', std: () => db.whTypes || ['Main Store', 'Pharmacy Store', 'Sub Store', 'General'], users: v => db.warehouses.filter(w => w.type === v).map(w => w.name), noun: n => n === 1 ? 'warehouse' : 'warehouses' },
+  whCats: { name: 'Warehouse categories', one: 'Warehouse category', std: () => db.whCats || ['Medical and general', 'Medicines', 'Consumables', 'Reagents', 'General'], users: v => db.warehouses.filter(w => w.category === v).map(w => w.name), noun: n => n === 1 ? 'warehouse' : 'warehouses' },
+};
+const isList = () => tab === 'lists';
+const CAT = { languages: ['languages', 'Spoken language', 'Spoken languages'], services: ['profileServices', 'Profile service', 'Profile services'], classes: ['classifications', 'Classification', 'Classifications'], dtypes: ['deptTypes', 'Department type', 'Department types'], dsettings: ['deptSettings', 'Care setting', 'Care settings'] };
+const isDept = () => tab === 'dtypes' || tab === 'dsettings';
+const KINDS = ['Revenue', 'Expense'];
+const ACODE_RE = /^[A-Za-z0-9._-]{1,20}$/;
+let tab = TABS.some(t => t[0] === qp.get('tab')) ? qp.get('tab') : 'accounts';
+const F = { co: '', stat: '', list: '' };
+const companies = () => db.companies.filter(c => SC.view.company(c.id));
+if (qp.get('co') && companies().some(c => c.id === qp.get('co'))) F.co = qp.get('co');
+const isOrg = () => tab === 'accounts' || tab === 'clinics';
+const canAddOrg = coId => can(OPT, 'add') && SC.add.company(coId);
+const canEditOrg = r => can(OPT, 'edit') && SC.edit.company(r.companyId);
+const canDelOrg = r => can(OPT, 'admin') && SC.admin.company(r.companyId);
+/* Department types and care settings are hospital-wide lists that the hospital administrator maintains. */
+const canAddCat = () => tab !== 'dtypes' && can(OPT, 'add') && (SC.add.all || isDept());
+const canEditCat = () => tab !== 'dtypes' && can(OPT, 'edit') && (SC.edit.all || isDept());
+const canDelCat = () => tab !== 'dtypes' && can(OPT, 'admin') && (SC.admin.all || isDept());
+
+if (page({ active: 'masterdata.html', opt: OPT, title: 'Master Data', crumbs: [['Home', 'home.html'], ['Administration', 'admin.html'], ['Master Data']],
+  subtitle: 'Accounts, clinics and profile catalogues that the administration screens read.',
+  actions: `<button class="btn btn-print" id="prt">${icon('printer')} Print</button><button class="btn primary hidden" id="new">${icon('plus')} <span id="newL">Add</span></button>`,
+  body: `<div class="callout info" style="margin-bottom:14px">${icon('info')}<span><b>Accounts come from Finance and clinics from the clinic catalogue.</b> Use this screen to give a new company its accounts and clinics, to maintain the department types and care settings (OPD, IPD) used on departments, and the languages, services and classifications used on user profiles.</span></div>
+  <div class="callout info hidden" id="dtFixed" style="margin-bottom:14px">${icon('lock')}<span>Department type has exactly two values, Admin and Clinical, so this list cannot be changed here.</span></div>
+  <div class="callout info hidden" id="lsNote" style="margin-bottom:14px">${icon('info')}<span>Values added with + Add new or + Add type in the onboarding, branch and warehouse forms are kept here. Rename or remove a value nothing uses yet, or deactivate it so it is no longer offered. Standard values cannot be changed.</span></div>
+  ${qp.get('from') === 'dept' ? `<div class="callout info" id="fromDept" style="margin-bottom:14px">${icon('info')}<span>Opened from the department form. When you are done, go back to that tab: its account and clinic lists update by themselves, and what you entered there is kept.</span></div>` : ''}
+  <div class="stats" id="stats"></div>
+  <div id="list"></div>` })) {
+
+  /* ---------- Rows and usage ---------- */
+  const deptsUsing = id => db.departments.filter(d => Object.values(d.acc || {}).includes(id) || (d.clinicIds || []).includes(id));
+  const deptsOfCat = (k, n) => db.departments.filter(d => k === 'dtypes' ? d.type === n : (d.settings || []).includes(n));
+  const usersUsing = (k, n) => k === 'dtypes' || k === 'dsettings' ? deptsOfCat(k, n).map(d => ({ displayName: d.code + ' ' + d.name, login: (L.branch(d.branchId) || {}).name || '' })) : db.users.filter(u => k === 'classes' ? u.classification === n : (u[k === 'languages' ? 'languages' : 'services'] || []).includes(n));
+  const useNoun = n => isDept() ? (n === 1 ? 'department' : 'departments') : (n === 1 ? 'user' : 'users');
+  const catRows = () => UI.catalog(CAT[tab][0]).filter(x => x.status !== 'To be confirmed').map(x => Object.assign({ key: tab }, x));
+  /* Site and warehouse lists: the standard values and the values added from forms. */
+  const offOf = (l, v) => (((db.customListsOff || {})[l]) || []).some(x => String(x).toLowerCase() === String(v).toLowerCase());
+  function listRows() {
+    const out = [];
+    Object.entries(LISTS).forEach(([l, d]) => {
+      if (F.list && F.list !== l) return;
+      const std = d.std();
+      std.forEach(v => out.push({ key: l + '|' + v, list: l, name: v, std: true, status: 'Active' }));
+      (((db.customLists || {})[l]) || []).forEach(v => { if (!std.some(x => x.toLowerCase() === String(v).toLowerCase())) out.push({ key: l + '|' + v, list: l, name: v, std: false, status: offOf(l, v) ? 'Inactive' : 'Active' }); });
+    });
+    return out.filter(r => r.std).concat(out.filter(r => !r.std));   // the list shows the latest first, so values added from forms come on top
+  }
+  const listUsers = r => LISTS[r.list].users(r.name);
+  const canList = a => can(OPT, a);
+  function orgRows() {
+    const list = tab === 'accounts' ? db.accounts : db.clinics;
+    return list.filter(r => SC.view.company(r.companyId) && (!F.co || r.companyId === F.co));
+  }
+  const rows = () => isOrg() ? orgRows() : isList() ? listRows() : catRows();
+  const used = r => isOrg() ? OrgDel.refsOf(r.id).length > 0 : isList() ? listUsers(r).length > 0 : usersUsing(tab, r.name).length > 0;
+  const usedText = r => {
+    if (isList()) { const n = listUsers(r).length; return n ? `<span class="small">${n} ${LISTS[r.list].noun(n)}</span>` : '<span class="small muted">Not used</span>'; }
+    if (isOrg()) { const n = deptsUsing(r.id).length, refs = OrgDel.refsOf(r.id); return refs.length ? `<div class="small nowrap">${n ? `<div>${n} department${n === 1 ? '' : 's'}</div>` : ''}${refs.filter(x => x.key !== 'departments').map(x => `<div class="muted">${esc(x.text)}</div>`).join('')}</div>` : '<span class="small muted">Not used</span>'; }
+    const n = usersUsing(tab, r.name).length; return n ? `<span class="small">${n} ${useNoun(n)}</span>` : '<span class="small muted">Not used</span>';
+  };
+
+  /* ---------- Stats, tabs and list ---------- */
+  function drawStats() {
+    const all = rows();
+    const st = (q, ico, tone, v, l) => `<button class="stat ${F.stat === q ? 'on' : ''}" data-q="${q}" aria-pressed="${F.stat === q}"><span class="st-ico ${tone}">${icon(ico)}</span><div><div class="st-v">${v}</div><div class="st-l">${l}</div></div></button>`;
+    $('#stats').innerHTML = st('', TABS.find(t => t[0] === tab)[1], 'info', all.length, 'Records')
+      + st('Active', 'circle-check', 'ok', all.filter(r => r.status === 'Active').length, 'Active')
+      + st('Inactive', 'ban', '', all.filter(r => r.status !== 'Active').length, 'Inactive')
+      + st('unused', 'circle-dashed', 'warn', all.filter(r => !used(r)).length, 'Not used yet');
+    $$('#stats [data-q]').forEach(b => b.addEventListener('click', () => { F.stat = F.stat === b.dataset.q ? '' : b.dataset.q; refresh(); }));
+  }
+  const passes = r => !F.stat || (F.stat === 'unused' ? !used(r) : r.status === F.stat);
+  function rowActs(r) {
+    const b = [];
+    if (isList()) {
+      if (r.std) return '<span class="small muted">Standard</span>';
+      if (canList('edit')) { b.push(`<button class="icon-btn" data-ed="${esc(r.key)}" title="Edit" aria-label="Edit">${icon('pencil')}</button>`); b.push(`<button class="icon-btn" data-tog="${esc(r.key)}" title="${r.status === 'Active' ? 'Deactivate' : 'Activate'}" aria-label="${r.status === 'Active' ? 'Deactivate' : 'Activate'}">${icon(r.status === 'Active' ? 'ban' : 'circle-check')}</button>`); }
+      if (canList('admin')) b.push(`<button class="icon-btn" data-del="${esc(r.key)}" title="Delete" aria-label="Delete" style="color:var(--error)">${icon('trash-2')}</button>`);
+      return `<div class="row-acts">${b.join('')}</div>`;
+    }
+    const ed = isOrg() ? canEditOrg(r) : canEditCat(), del = isOrg() ? canDelOrg(r) : canDelCat();
+    const key = isOrg() ? r.id : r.name;
+    if (isOrg() && UI.canViewAudit()) b.push(`<button class="icon-btn" data-h="${esc(key)}" title="History" aria-label="History">${icon('history')}</button>`);
+    if (ed) {
+      b.push(`<button class="icon-btn" data-ed="${esc(key)}" title="Edit" aria-label="Edit">${icon('pencil')}</button>`);
+      b.push(`<button class="icon-btn" data-tog="${esc(key)}" title="${r.status === 'Active' ? 'Deactivate' : 'Activate'}" aria-label="${r.status === 'Active' ? 'Deactivate' : 'Activate'}">${icon(r.status === 'Active' ? 'ban' : 'circle-check')}</button>`);
+    }
+    if (del) b.push(`<button class="icon-btn" data-del="${esc(key)}" title="Delete" aria-label="Delete" style="color:var(--error)">${icon('trash-2')}</button>`);
+    return `<div class="row-acts">${b.join('')}</div>`;
+  }
+  const coCell = r => `<div class="small"><span class="mono">${esc((L.company(r.companyId) || {}).code || '')}</span> <span class="muted">${esc(L.cName(r.companyId))}</span></div>`;
+  const COLS = {
+    accounts: [
+      { label: 'Account name', render: r => `<b>${esc(r.name)}</b>`, sort: r => r.name },
+      { label: 'Code', render: r => `<span class="mono">${esc(r.code)}</span>`, sort: r => r.code },
+      companies().length > 1 && { label: 'Company', render: coCell, sort: r => L.cName(r.companyId) },
+      { label: 'Kind', render: r => `<span class="tag">${esc(r.kind)}</span>`, sort: r => r.kind },
+      { label: 'Account type', render: r => r.posting ? '<span class="small">Posting</span>' : '<span class="small muted">Header (non-posting)</span>', sort: r => r.posting ? 1 : 0 },
+      { label: 'Status', render: r => badge(r.status), sort: r => r.status },
+      { label: 'Used by', render: usedText },
+      { label: '', cls: 'actions', render: rowActs },
+    ].filter(Boolean),
+    clinics: [
+      { label: 'Clinic or specialty', render: r => `<b>${esc(r.name)}</b>`, sort: r => r.name },
+      { label: 'Code', render: r => `<span class="mono">${esc(r.code)}</span>`, sort: r => r.code },
+      companies().length > 1 && { label: 'Company', render: coCell, sort: r => L.cName(r.companyId) },
+      { label: 'Status', render: r => badge(r.status), sort: r => r.status },
+      { label: 'Used by', render: usedText },
+      { label: '', cls: 'actions', render: rowActs },
+    ].filter(Boolean),
+    lists: [
+      { label: 'Value', render: r => `<b>${esc(r.name)}</b>`, sort: r => r.name },
+      { label: 'List', render: r => `<span class="small">${esc(LISTS[r.list].name)}</span>`, sort: r => LISTS[r.list].name },
+      { label: 'Source', render: r => r.std ? '<span class="tag">Standard</span>' : '<span class="tag">Added from a form</span>', sort: r => r.std ? 0 : 1 },
+      { label: 'Status', render: r => badge(r.status), sort: r => r.status },
+      { label: 'Used by', render: usedText },
+      { label: '', cls: 'actions', render: rowActs },
+    ],
+    cat: [
+      { label: 'Name', render: r => `<b>${esc(r.name)}</b>`, sort: r => r.name },
+      { label: 'Description', render: r => r.description ? `<span class="small">${esc(r.description)}</span>` : '<span class="small muted">—</span>' },
+      { label: 'Status', render: r => badge(r.status), sort: r => r.status },
+      { label: 'Used by', render: usedText },
+      { label: '', cls: 'actions', render: rowActs },
+    ],
+  };
+  let tbl = null;
+  function refresh() { drawStats(); tbl && tbl.redraw(); syncNew(); }
+  function syncNew() {
+    const t = TABS.find(x => x[0] === tab), nb = $('#new');
+    const ok = isOrg() ? companies().some(c => c.status === 'Active' && canAddOrg(c.id)) : isList() ? canList('add') : canAddCat();
+    nb.classList.toggle('hidden', !ok); $('#dtFixed') && $('#dtFixed').classList.toggle('hidden', tab !== 'dtypes'); $('#lsNote').classList.toggle('hidden', !isList()); $('#newL').textContent = t[3];
+  }
+  function setTab(t) { tab = t; F.stat = ''; const u = new URLSearchParams(location.search); u.set('tab', t); if (F.co) u.set('co', F.co); else u.delete('co'); history.replaceState(null, '', '?' + u.toString()); drawList(); }
+  const find = key => isOrg() ? (db[tab === 'accounts' ? 'accounts' : 'clinics'] || []).find(x => x.id === key) : isList() ? listRows().find(x => x.key === key) : catRows().find(x => x.name === key);
+  function drawList() {
+    const cols = isOrg() ? COLS[tab] : isList() ? COLS.lists : COLS.cat;
+    const stdBtn = tab === 'accounts' ? `<button class="btn" id="std">${icon('sparkles')} Add standard accounts</button>` : tab === 'clinics' ? `<button class="btn" id="std">${icon('sparkles')} Add standard clinics</button>` : '';
+    tbl = table($('#list'), {
+      searchPlaceholder: isOrg() ? 'Search code or name' : 'Search name', search: r => isOrg() ? [r.code, r.name, L.cName(r.companyId), r.kind || ''].join(' ') : isList() ? r.name + ' ' + LISTS[r.list].name : r.name,
+      rows: () => rows().filter(passes), emptyIcon: TABS.find(t => t[0] === tab)[1], empty: isOrg() && F.co ? 'This company has no records yet' : 'No records match', pageSize: 15,
+      toolbar: (isList() ? `<select class="input md-co" id="lsF" aria-label="List"><option value="">All lists</option>${Object.entries(LISTS).map(([k, d]) => `<option value="${k}" ${F.list === k ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>` : '') + (isOrg() ? `<select class="input md-co" id="coF" aria-label="Company"><option value="">All companies</option>${companies().map(c => `<option value="${c.id}" ${F.co === c.id ? 'selected' : ''}>${esc(c.name)} · ${esc(c.code)}</option>`).join('')}</select>` : '') + (stdBtn && canStd() ? stdBtn : ''),
+      columns: cols,
+      onRow: r => edit(r),
+      afterDraw: tb => {
+        $$('[data-ed]', tb).forEach(b => b.addEventListener('click', () => edit(find(b.dataset.ed))));
+        $$('[data-tog]', tb).forEach(b => b.addEventListener('click', () => toggle(find(b.dataset.tog))));
+        $$('[data-del]', tb).forEach(b => b.addEventListener('click', () => remove(find(b.dataset.del))));
+        $$('[data-h]', tb).forEach(b => b.addEventListener('click', () => { const r = find(b.dataset.h); historyDrawer(r.id, r.code + ' ' + r.name); }));
+      },
+    });
+    const f = $('#list .filters'); f.classList.add('toolbar');
+    f.insertAdjacentHTML('afterbegin', `<div class="seg" role="tablist" aria-label="Show">${TABS.map(t => `<button role="tab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}" aria-selected="${tab === t[0]}">${icon(t[1])} ${t[2]}</button>`).join('')}</div>`);
+    $$('[data-t]', f).forEach(b => b.addEventListener('click', () => { if (tab !== b.dataset.t) setTab(b.dataset.t); }));
+    const cf = $('#coF'); if (cf) cf.addEventListener('change', () => { F.co = cf.value; setTab(tab); });
+    const lf = $('#lsF'); if (lf) lf.addEventListener('change', () => { F.list = lf.value; setTab(tab); });
+    const sb = $('#std'); if (sb) sb.addEventListener('click', standard);
+    drawStats(); syncNew();
+  }
+  const canStd = () => can(OPT, 'add') && companies().some(c => c.status === 'Active' && canAddOrg(c.id));
+
+  /* ---------- Standard sets for a new company ---------- */
+  function standard() {
+    const acc = tab === 'accounts';
+    const set = acc ? Masters.ACCOUNTS : Masters.CLINICS;
+    const cos = companies().filter(c => c.status === 'Active' && canAddOrg(c.id));
+    const missing = coId => set.filter(r => !(acc ? db.accounts : db.clinics).some(x => x.companyId === coId && normCode(x.code) === normCode(r[0])));
+    const def = cos.some(c => c.id === F.co) ? F.co : (cos.find(c => !(acc ? db.accounts : db.clinics).some(x => x.companyId === c.id)) || cos[0] || {}).id;
+    let chosen = def;
+    UI.confirm({ title: acc ? 'Add standard accounts' : 'Add standard clinics', tone: 'primary', icon: 'sparkles', wide: true, confirm: 'Add',
+      body: acc ? 'Adds a starter chart of accounts: OPD and IPD revenue and expense posting accounts, and two header accounts. Codes the company already has are skipped.' : 'Adds a starter clinic catalogue. Codes the company already has are skipped.',
+      extra: `<div class="field" style="margin-top:12px"><label for="stdCo">Company</label><select class="input" id="stdCo">${cos.map(c => `<option value="${c.id}" ${c.id === def ? 'selected' : ''}>${esc(c.name)} · ${esc(c.code)}</option>`).join('')}</select></div><div id="stdList" style="margin-top:12px"></div>`,
+      onMount: (m) => {
+        const ok = $('[data-ok]', m), sel = $('#stdCo', m);
+        const draw = () => { chosen = sel.value; const mi = missing(sel.value); ok.disabled = !mi.length;
+          $('#stdList', m).innerHTML = mi.length ? `<div class="impact"><b>${mi.length} new record${mi.length === 1 ? '' : 's'}</b><ul>${mi.map(r => `<li><span class="mono">${esc(r[0])}</span> ${esc(r[1])}${acc ? ` · ${esc(r[2])}${r[3] ? '' : ' · header'}` : ''}</li>`).join('')}</ul></div>` : `<div class="callout">${icon('info')}<span>This company already has every standard code.</span></div>`; };
+        sel.addEventListener('change', draw); draw();
+      },
+      onConfirm: () => {
+        const coId = chosen;
+        if (!UI.guard(OPT, 'add', acc ? 'accounts' : 'clinics')) return;
+        if (!canAddOrg(coId)) { toast('This company is outside your scope. Nothing was changed.', 'err'); return; }
+        const out = acc ? Masters.standardAccounts(coId) : Masters.standardClinics(coId);
+        F.co = coId; setTab(tab);
+        toast(out.length ? `${out.length} ${acc ? 'accounts' : 'clinics'} added to ${(L.company(coId) || {}).code}` : 'Nothing to add');
+      } });
+  }
+
+  /* ---------- Add and edit ---------- */
+  function edit(r) {
+    if (r && !find(isOrg() ? r.id : isList() ? r.key : r.name)) return;
+    if (isOrg()) return editOrg(r ? find(r.id) : null);
+    if (isList()) return editList(r);
+    return editCat(r);
+  }
+  function editOrg(r) {
+    const acc = tab === 'accounts', isNew = !r, v0 = r ? r.version || 1 : null;
+    const ro = !isNew && !canEditOrg(r);
+    const inUse = !isNew && OrgDel.refsOf(r.id).length > 0;
+    const cos = companies().filter(c => (c.status === 'Active' && canAddOrg(c.id)) || (r && c.id === r.companyId));
+    const defCo = r ? r.companyId : (cos.some(c => c.id === F.co) ? F.co : (cos[0] || {}).id);
+    const what = acc ? 'account' : 'clinic';
+    const lockHint = inUse ? 'Fixed: the record is in use.' : '';
+    drawer({ title: isNew ? (acc ? 'Add account' : 'Add clinic') : (ro ? '' : 'Edit ') + r.name, sub: isNew ? 'A record from ' + (acc ? 'Finance.' : 'the clinic catalogue.') : `<span class="mono">${esc(r.code)}</span> · version ${esc(v0)}`,
+      body: `<div class="err-summary hidden" style="margin-bottom:14px"></div><div class="form-grid c2">
+        ${field({ id: 'fCo', label: 'Company', type: 'select', req: true, placeholder: false, value: defCo, options: cos.map(c => [c.id, c.name + ' · ' + c.code]), disabled: !isNew, hint: isNew ? (acc ? 'Accounts belong to one company.' : 'Clinics belong to one company.') : 'Fixed once created.' })}
+        ${field({ id: 'fName', label: acc ? 'Account name' : 'Clinic or specialty name', req: true, max: 150, value: r ? r.name : '', readonly: ro })}
+        ${field({ id: 'fCode', label: acc ? 'Account code' : 'Clinic code', req: true, max: 20, value: r ? r.code : '', readonly: inUse || ro, hint: lockHint || 'Unique in company · A–Z, 0–9, - _ · max 20' })}
+        ${acc ? field({ id: 'fKind', label: 'Kind', type: 'select', seg: false, req: true, placeholder: false, value: r ? r.kind : 'Revenue', options: KINDS.map(k => [k, k]), disabled: inUse || ro, hint: lockHint || 'Revenue accounts fill the revenue fields of a department, expense accounts the expense fields.' }) : ''}
+        ${acc ? field({ id: 'fPost', label: 'Account type', type: 'select', seg: false, req: true, placeholder: false, value: r ? (r.posting ? 'posting' : 'header') : 'posting', options: [['posting', 'Posting'], ['header', 'Header (non-posting)']], disabled: inUse || ro, hint: lockHint || 'Only posting accounts can be mapped to a department.' }) : ''}
+        ${isNew ? UI.statusField({ id: 'fSt', value: 'Active' }) : `<div class="field"><label>Status</label><div>${badge(r.status)}</div><div class="hint">Use Activate or Deactivate on the list.</div></div>`}
+      </div>
+      ${inUse ? `<div class="callout info" style="margin-top:12px">${icon('link')}<span><span>Used by:</span> <b>${esc(OrgDel.refsOf(r.id).map(x => x.text).join(', '))}</b>. <span>Only the name can change.</span></span></div>` : ''}
+      ${!isNew ? `<div class="small muted" style="margin-top:12px">${UI.createdLine(r)}</div>` : ''}`,
+      foot: `${!isNew && UI.canViewAudit() ? `<button class="btn ghost" id="hist">${icon('history')} History</button>` : ''}<span class="grow"></span><button class="btn" data-close>${ro ? 'Close' : 'Cancel'}</button>${ro ? '' : `<button class="btn primary" id="sv" disabled>${isNew ? (acc ? 'Add account' : 'Add clinic') : 'Save'}</button>`}`,
+      onMount: (el, close) => {
+        const val = id => ($('#' + id, el) || {}).value ? $('#' + id, el).value.trim() : '';
+        const hb = $('#hist', el); if (hb) hb.addEventListener('click', () => { close(); historyDrawer(r.id, r.code + ' ' + r.name); });
+        if (ro) return;
+        if (isNew) {
+          const coOf = () => val('fCo') || defCo;
+          const takenMd = () => (acc ? db.accounts : db.clinics).filter(x => x.companyId === coOf()).map(x => x.code);
+          UI.autoCode(el, { taken: takenMd, deps: ['#fName', '#fCo', '#fKind'], make: () => {
+            if (!acc) return UI.suggestCode(val('fName'), takenMd(), { len: 4 });
+            const base = val('fKind') === 'Expense' ? 5000 : 4000;
+            const nums = takenMd().map(c => parseInt(c, 10)).filter(n => n >= base && n < base + 1000);
+            let n = nums.length ? Math.ceil((Math.max(...nums) + 1) / 10) * 10 : base; const set = new Set(takenMd().map(normCode));
+            while (set.has(String(n))) n += 10; return String(n); } });
+        }
+        const snap = () => ['fCo', 'fCode', 'fName', 'fKind', 'fPost', 'fSt'].map(val).join('|'); const s0 = snap();
+        const upd = () => { $('#sv', el).disabled = !(val('fCo') && val('fCode') && val('fName')) || (!isNew && snap() === s0); };
+        el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
+        const doSave = () => {
+          if (!UI.guard(OPT, isNew ? 'add' : 'edit', what)) return;
+          const coId = isNew ? val('fCo') : r.companyId; const code = normCode(val('fCode')); const errs = {};
+          if (isNew && !canAddOrg(coId)) errs.fCo = 'Select a company within your scope.';
+          if (!code) errs.fCode = 'Code is required.'; else if (!ACODE_RE.test(code)) errs.fCode = 'Use up to 20 letters, digits, dots, hyphens or underscores.';
+          else if ((acc ? db.accounts : db.clinics).some(x => x.companyId === coId && x.id !== (r && r.id) && normCode(x.code) === code)) errs.fCode = 'This code already exists in this company.';
+          if (!val('fName')) errs.fName = 'Name is required.';
+          if (!showErrors(el, errs)) return;
+          if (!isNew) { const stale = UI.staleCheck(acc ? 'accounts' : 'clinics', r.id, v0); if (stale) { toast(stale, 'err'); return; } }
+          if (UI.simulatedFailure()) { UI.failure('The record was not saved.', doSave); return; }
+          const n = { code, name: val('fName') };
+          if (acc) { n.kind = val('fKind'); n.posting = val('fPost') === 'posting'; }
+          const label = x => x.code + ' ' + x.name;
+          if (isNew) {
+            const rec = UI.stampNew(Object.assign({ id: uid(acc ? 'ac' : 'cl'), companyId: coId, status: val('fSt') || 'Active' }, n));
+            (acc ? db.accounts : db.clinics).push(rec); save();
+            audit(acc ? 'Account added' : 'Clinic added', acc ? 'Account' : 'Clinic', { id: rec.id, label: label(rec) },
+              [['Company', '', (L.company(coId) || {}).code], ['Code', '', rec.code], ['Name', '', rec.name]].concat(acc ? [['Kind', '', rec.kind], ['Account type', '', rec.posting ? 'Posting' : 'Header']] : []).concat([['Status', '', rec.status]]), { source: 'Master data feed' });
+            UI.clearDirty(); close(); toast(`${acc ? 'Account' : 'Clinic'} ${rec.code} added`);
+            if (F.co && F.co !== coId) F.co = coId;
+            refresh(); tbl.reveal(x => x.id === rec.id); return;
+          }
+          const LBL = { code: 'Code', name: 'Name', kind: 'Kind', posting: 'Account type' };
+          const show = (k, v) => k === 'posting' ? (v ? 'Posting' : 'Header') : String(v == null ? '' : v);
+          const ch = Object.keys(n).filter(k => r[k] !== n[k]).map(k => [LBL[k], show(k, r[k]), show(k, n[k])]);
+          if (!ch.length) { toast('No changes'); return; }
+          Object.assign(r, n); UI.stampEdit(r); save();
+          audit(acc ? 'Account changed' : 'Clinic changed', acc ? 'Account' : 'Clinic', { id: r.id, label: label(r) }, ch, { source: 'Master data feed' });
+          UI.clearDirty(); close(); toast(`${acc ? 'Account' : 'Clinic'} ${r.code} saved`); refresh();
+        };
+        $('#sv', el).addEventListener('click', doSave);
+      } });
+  }
+  const catIdx = (key, name) => (db[key] || []).findIndex(x => (typeof x === 'string' ? x : x.name) === name);
+  function editCat(r) {
+    const [key, one] = CAT[tab]; const isNew = !r; const ro = !canEditCat() || (isNew && !canAddCat());
+    const inUse = !isNew && usersUsing(tab, r.name).length > 0;
+    drawer({ title: isNew ? TABS.find(t => t[0] === tab)[3] : (ro ? '' : 'Edit ') + r.name, sub: one,
+      body: `<div class="err-summary hidden" style="margin-bottom:14px"></div><div class="form-grid c2">
+        ${field({ id: 'fName', label: 'Name', req: true, max: 100, value: r ? r.name : '', readonly: inUse || ro, hint: inUse ? `Used by ${usersUsing(tab, r.name).length} ${isDept() ? 'departments' : 'user profiles'}, so the name is fixed. Deactivate it to stop new use.` : (isDept() ? 'Unique. Shown in the department form.' : 'Unique. Shown on the user profile.') })}
+        ${field({ id: 'fDesc', label: 'Description', type: 'textarea', full: true, max: 300, value: r ? r.description || '' : '', readonly: ro, hint: 'Optional. Shown in Master Data to explain when to use it.' })}
+        ${isNew ? UI.statusField({ id: 'fSt', value: 'Active' }) : `<div class="field"><label>Status</label><div>${badge(r.status)}</div><div class="hint">Use Activate or Deactivate on the list.</div></div>`}
+      </div>`,
+      foot: `<span class="grow"></span><button class="btn" data-close>${ro ? 'Close' : 'Cancel'}</button>${ro ? '' : `<button class="btn primary" id="sv" disabled>${isNew ? 'Add' : 'Save'}</button>`}`,
+      onMount: (el, close) => {
+        if (ro) return;
+        const nm = $('#fName', el), ds = $('#fDesc', el); const dOf = () => ds.value.replace(/\s+/g, ' ').trim();
+        const upd = () => { $('#sv', el).disabled = !nm.value.trim() || (!isNew && nm.value.trim() === r.name && dOf() === (r.description || '')); };
+        el.addEventListener('input', upd); upd();
+        $('#sv', el).addEventListener('click', () => {
+          if (!UI.guard(OPT, isNew ? 'add' : 'edit', one)) return;
+          const name = nm.value.trim().replace(/\s+/g, ' '); const errs = {};
+          if (!name) errs.fName = 'Name is required.';
+          else if (UI.catalog(key).some(x => x.name.toLowerCase() === name.toLowerCase() && (isNew || x.name !== r.name))) errs.fName = 'This name already exists.';
+          if (!showErrors(el, errs)) return;
+          db[key] = db[key] || [];
+          if (isNew) {
+            const st = $('#fSt', el).value;
+            const rec = isDept() ? { code: name, name, status: st } : { name, status: st }; if (dOf()) rec.description = dOf();
+            db[key].push(rec); save();
+            audit(one + ' added', one, { id: 'cat:' + key + ':' + name, label: name }, [['Name', '', name], ['Status', '', st]].concat(dOf() ? [['Description', '', dOf()]] : []), { source: 'Master data feed' });
+            UI.clearDirty(); close(); toast(`${name} added`); refresh(); tbl.reveal(x => x.name === name); return;
+          }
+          const i = catIdx(key, r.name); if (i < 0) return;
+          const old = typeof db[key][i] === 'string' ? { name: db[key][i], status: 'Active' } : db[key][i];
+          const nx = Object.assign({}, old, isDept() ? { code: inUse ? (old.code || old.name) : name, name } : { name }); if (dOf()) nx.description = dOf(); else delete nx.description;
+          db[key][i] = nx; save();
+          const chg = [].concat(name !== r.name ? [['Name', r.name, name]] : [], dOf() !== (r.description || '') ? [['Description', r.description || '', dOf()]] : []);
+          audit(one + ' changed', one, { id: 'cat:' + key + ':' + name, label: name }, chg, { source: 'Master data feed' });
+          UI.clearDirty(); close(); toast(`${name} saved`); refresh();
+        });
+      } });
+  }
+
+  /* ---------- Site and warehouse lists ---------- */
+  const listAudit = (action, r, ch, extra) => audit(action, 'List value', { id: 'list:' + r.list + ':' + r.name, label: LISTS[r.list].one + ' ' + r.name }, ch, Object.assign({ source: 'Master data feed' }, extra || {}));
+  const sameText = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  function editList(r) {
+    const isNew = !r; if (r && (r.std || !find(r.key))) return;
+    const inUse = !isNew && listUsers(r).length > 0;
+    const ro = isNew ? !canList('add') : !canList('edit') || inUse;
+    drawer({ title: isNew ? 'Add list value' : (ro ? r.name : 'Edit ' + r.name), sub: isNew ? 'Type lists' : LISTS[r.list].one,
+      body: `<div class="err-summary hidden" style="margin-bottom:14px"></div><div class="form-grid c2">
+        ${field({ id: 'fList', label: 'List', type: 'select', req: true, placeholder: false, value: r ? r.list : (F.list || 'siteTypes'), options: Object.entries(LISTS).map(([k, d]) => [k, d.name]), disabled: !isNew })}
+        ${field({ id: 'fName', label: 'Value', req: true, max: 80, value: r ? r.name : '', readonly: ro, hint: inUse ? `Used by ${listUsers(r).length} ${LISTS[r.list].noun(listUsers(r).length)}, so the value is fixed. Deactivate it to stop new use.` : 'Unique in the list. Shown in the branch or warehouse form.' })}
+        ${isNew ? '' : `<div class="field"><label>Status</label><div>${badge(r.status)}</div><div class="hint">Use Activate or Deactivate on the list.</div></div>`}
+      </div>`,
+      foot: `<span class="grow"></span><button class="btn" data-close>${ro ? 'Close' : 'Cancel'}</button>${ro ? '' : `<button class="btn primary" id="sv" disabled>${isNew ? 'Add' : 'Save'}</button>`}`,
+      onMount: (el, close) => {
+        if (ro) return;
+        const nm = $('#fName', el), ls = $('#fList', el);
+        const upd = () => { $('#sv', el).disabled = !nm.value.trim() || (!isNew && nm.value.trim() === r.name); };
+        el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
+        $('#sv', el).addEventListener('click', () => {
+          if (!UI.guard(OPT, isNew ? 'add' : 'edit', 'list value')) return;
+          const l = isNew ? ls.value : r.list, name = nm.value.trim().replace(/\s+/g, ' '); const errs = {};
+          const taken = LISTS[l].std().concat(((db.customLists || {})[l]) || []).filter(x => isNew || !sameText(x, r.name));
+          if (!name) errs.fName = 'Value is required.';
+          else if (taken.some(x => sameText(x, name))) errs.fName = 'This value is already in the list.';
+          if (!showErrors(el, errs)) return;
+          db.customLists = db.customLists || {}; const arr = db.customLists[l] = db.customLists[l] || [];
+          if (isNew) {
+            arr.push(name); save();
+            listAudit('List value added', { list: l, name }, [['List', '', LISTS[l].name], ['Value', '', name], ['Status', '', 'Active']]);
+            UI.clearDirty(); close(); toast(`${name} added`); refresh(); tbl.reveal(x => x.key === l + '|' + name); return;
+          }
+          if (listUsers(r).length) { toast('This value is now in use and cannot be renamed.', 'err'); return; }
+          if (!arr.some(x => sameText(x, r.name))) return;
+          db.customLists[l] = arr.map(x => sameText(x, r.name) ? name : x).filter((x, k, all) => all.findIndex(y => sameText(y, x)) === k);
+          const off = (db.customListsOff || {})[l]; if (off) { const j = off.findIndex(x => sameText(x, r.name)); if (j >= 0) off[j] = name; }
+          save();
+          listAudit('List value renamed', { list: l, name }, [['List', '', LISTS[l].name], ['Value', r.name, name]]);
+          UI.clearDirty(); close(); toast(`${name} saved`); refresh();
+        });
+      } });
+  }
+  function toggleList(r) {
+    r = find(r.key); if (!r || r.std) return;
+    const deact = r.status === 'Active', n = listUsers(r).length;
+    UI.confirm({ title: (deact ? 'Deactivate ' : 'Activate ') + r.name + '?', tone: deact ? 'danger' : 'primary', icon: deact ? 'ban' : 'circle-check', reason: true, confirm: deact ? 'Deactivate' : 'Activate',
+      body: deact ? 'The value is no longer offered in the form. Records that already hold it keep it.' : 'The value is offered in the form again.',
+      impact: deact ? [n ? `${n} ${LISTS[r.list].noun(n)} keep it` : 'Nothing uses it yet', 'It cannot be newly selected'] : null,
+      onConfirm: (reason) => {
+        if (!UI.guard(OPT, 'edit', r.name)) return;
+        db.customListsOff = db.customListsOff || {}; const off = db.customListsOff[r.list] = db.customListsOff[r.list] || [];
+        if (deact) { if (!off.some(x => sameText(x, r.name))) off.push(r.name); } else db.customListsOff[r.list] = off.filter(x => !sameText(x, r.name));
+        save();
+        listAudit((deact ? 'Deactivated' : 'Reactivated') + ' list value', r, [['List', '', LISTS[r.list].name], ['Status', r.status, deact ? 'Inactive' : 'Active']], { reason });
+        toast(`${r.name} ${deact ? 'deactivated' : 'activated'}`); refresh();
+      } });
+  }
+  function removeList(r) {
+    r = find(r.key); if (!r || r.std) return;
+    if (!UI.guard(OPT, 'admin', 'list value')) return;
+    const us = listUsers(r);
+    if (us.length) {
+      listAudit('Deletion blocked', r, [], { outcome: 'Denied', reason: `Record in use: ${us.length} ${LISTS[r.list].noun(us.length)}` });
+      UI.confirm({ title: 'Cannot delete', tone: 'warn', icon: 'link', body: `<b>${esc(r.name)}</b> <span>is in use, so it cannot be deleted.</span>${r.status === 'Active' ? ' <span>Deactivate it to stop new use.</span>' : ''}`,
+        extra: `<div class="impact"><b>Used by</b><ul>${us.slice(0, 8).map(x => `<li>${esc(x)}</li>`).join('')}${us.length > 8 ? `<li>${us.length - 8} more</li>` : ''}</ul></div>`,
+        confirm: r.status === 'Active' && canList('edit') ? 'Deactivate instead' : 'OK', onConfirm: () => { if (r.status === 'Active' && canList('edit')) toggleList(r); } });
+      return;
+    }
+    UI.confirm({ title: `Delete ${r.name}?`, tone: 'danger', icon: 'trash-2', reason: true, confirm: 'Delete', body: 'Nothing uses this value, so it can be deleted. The audit history is kept.',
+      onConfirm: (reason) => {
+        if (!UI.guard(OPT, 'admin', 'list value')) return;
+        if (listUsers(r).length) { toast('This value is now in use and cannot be deleted.', 'err'); return; }
+        const arr = ((db.customLists || {})[r.list]) || []; if (!arr.some(x => sameText(x, r.name))) return;
+        db.customLists[r.list] = arr.filter(x => !sameText(x, r.name));
+        if ((db.customListsOff || {})[r.list]) db.customListsOff[r.list] = db.customListsOff[r.list].filter(x => !sameText(x, r.name));
+        save();
+        listAudit('Deleted list value', r, [['List', LISTS[r.list].name, ''], ['Value', r.name, 'Deleted']], { reason });
+        toast(`${r.name} deleted`); refresh();
+      } });
+  }
+
+  /* ---------- Activate and deactivate ---------- */
+  function toggle(r) {
+    if (!r) return;
+    if (isList()) return toggleList(r);
+    const deact = r.status === 'Active';
+    const org = isOrg(), acc = tab === 'accounts';
+    const label = org ? r.code + ' ' + r.name : r.name;
+    const ds = org ? deptsUsing(r.id) : [], us = org ? [] : usersUsing(tab, r.name);
+    let impact = null;
+    if (deact && org) impact = ds.length ? [`<span>${ds.length} ${ds.length === 1 ? 'department uses' : 'departments use'} it</span>: <span class="mono">${esc(ds.map(d => d.code).join(', '))}</span>`, acc ? 'They show "Inactive account" until another account is mapped' : 'It stays linked but cannot be newly selected'] : ['Nothing uses it yet'];
+    else if (deact) impact = us.length ? [`${us.length} ${isDept() ? (us.length === 1 ? 'department keeps' : 'departments keep') : (us.length === 1 ? 'user profile keeps' : 'user profiles keep')} it`, 'It cannot be newly selected'] : ['It cannot be newly selected'];
+    UI.confirm({ title: (deact ? 'Deactivate ' : 'Activate ') + label + '?', tone: deact ? 'danger' : 'primary', icon: deact ? 'ban' : 'circle-check', reason: true, confirm: deact ? 'Deactivate' : 'Activate',
+      body: deact ? 'The record stays in history and on existing records, but it cannot be newly selected.' : 'The record can be selected again.', impact,
+      onConfirm: (reason) => {
+        if (!UI.guard(OPT, 'edit', label)) return;
+        const before = r.status, after = deact ? 'Inactive' : 'Active';
+        if (org) {
+          const rec = find(r.id); rec.status = after; if (deact) { rec.deactivationReason = reason; rec.deactivatedAt = UI.today(); } else { delete rec.deactivationReason; delete rec.deactivatedAt; }
+          UI.stampEdit(rec); save();
+          audit((deact ? 'Deactivated ' : 'Reactivated ') + (acc ? 'account' : 'clinic'), acc ? 'Account' : 'Clinic', { id: rec.id, label }, [['Status', before, after]], { reason, source: 'Master data feed' });
+        } else {
+          const [key, one] = CAT[tab]; const i = catIdx(key, r.name); if (i < 0) return;
+          db[key][i] = Object.assign({}, typeof db[key][i] === 'string' ? { name: db[key][i] } : db[key][i], { status: after }); save();
+          audit((deact ? 'Deactivated ' : 'Reactivated ') + one.toLowerCase(), one, { id: 'cat:' + key + ':' + r.name, label }, [['Status', before, after]], { reason, source: 'Master data feed' });
+        }
+        toast(`${label} ${deact ? 'deactivated' : 'activated'}`); refresh();
+      } });
+  }
+
+  /* ---------- Delete: only records nothing uses ---------- */
+  function remove(r) {
+    if (!r) return;
+    if (isList()) return removeList(r);
+    if (isOrg()) {
+      const acc = tab === 'accounts';
+      OrgDel.remove({ list: acc ? 'accounts' : 'clinics', id: r.id, entity: acc ? 'Account' : 'Clinic', label: r.code + ' ' + r.name, opt: OPT, action: 'admin', inScope: () => SC.admin.company(r.companyId), deactivate: canEditOrg(r) ? () => toggle(find(r.id)) : null, done: refresh });
+      return;
+    }
+    const [key, one] = CAT[tab]; const us = usersUsing(tab, r.name);
+    if (!UI.guard(OPT, 'admin', one)) return;
+    if (us.length) {
+      audit('Deletion blocked', one, { id: 'cat:' + key + ':' + r.name, label: r.name }, [], { outcome: 'Denied', reason: `Record in use: ${us.length} ${useNoun(us.length)}` });
+      UI.confirm({ title: 'Cannot delete', tone: 'warn', icon: 'link', body: `<b>${esc(r.name)}</b> <span>is in use, so it cannot be deleted.</span>${r.status === 'Active' ? ' <span>Deactivate it to stop new use.</span>' : ''}`,
+        extra: `<div class="impact"><b>Used by</b><ul>${us.slice(0, 8).map(u => `<li>${esc(u.displayName)}${u.login ? ` (${esc(u.login)})` : ''}</li>`).join('')}${us.length > 8 ? `<li>${us.length - 8} more</li>` : ''}</ul></div>`,
+        confirm: r.status === 'Active' && canEditCat() ? 'Deactivate instead' : 'OK', onConfirm: () => { if (r.status === 'Active' && canEditCat()) toggle(r); } });
+      return;
+    }
+    UI.confirm({ title: `Delete ${r.name}?`, tone: 'danger', icon: 'trash-2', reason: true, confirm: 'Delete', body: 'Nothing uses this entry, so it can be deleted. The audit history is kept.',
+      onConfirm: (reason) => {
+        if (!UI.guard(OPT, 'admin', one)) return;
+        if (usersUsing(tab, r.name).length) { toast('This entry is now in use and cannot be deleted.', 'err'); return; }
+        const i = catIdx(key, r.name); if (i < 0) return;
+        db[key].splice(i, 1); save();
+        audit('Deleted ' + one.toLowerCase(), one, { id: 'cat:' + key + ':' + r.name, label: r.name }, [['Record', r.name, 'Deleted']], { reason, source: 'Master data feed' });
+        toast(`${r.name} deleted`); refresh();
+      } });
+  }
+
+  $('#new').addEventListener('click', () => edit(null));
+  /* Print the open tab as filtered on screen. */
+  $('#prt').addEventListener('click', () => {
+    const t = TABS.find(x => x[0] === tab), use = r => used(r) ? 'Used' : 'Not used';
+    const cols = tab === 'accounts' ? [['Account name', r => r.name], ['Code', r => r.code], ['Company', r => L.cName(r.companyId)], ['Kind', r => r.kind], ['Account type', r => r.posting ? 'Posting' : 'Header (non-posting)'], ['Status', r => r.status], ['Used by', use]]
+      : tab === 'clinics' ? [['Clinic or specialty', r => r.name], ['Code', r => r.code], ['Company', r => L.cName(r.companyId)], ['Status', r => r.status], ['Used by', use]]
+      : isList() ? [['Value', r => r.name], ['List', r => LISTS[r.list].name], ['Source', r => r.std ? 'Standard' : 'Added from a form'], ['Status', r => r.status], ['Used by', use]]
+      : [['Name', r => r.name], ['Status', r => r.status], ['Used by', use]];
+    PrintList.open({ title: t[2], sub: 'Master Data', rows: rows().filter(passes), cols });
+  });
+  document.addEventListener('orbit:dbsync', refresh);
+  drawList();
+  if (qp.get('new') === '1') edit(null);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script><script src="assets/kit.js?v=824571a887"></script><script src="assets/home-dash.js?v=824571a887"></script><script src="assets/home-cal.js?v=824571a887"></script><script src="assets/role-dash.js?v=824571a887"></script>
+<link rel="stylesheet" href="assets/home-dash.css?v=824571a887">
+<link rel="stylesheet" href="assets/home-cal.css?v=824571a887">
+<link rel="stylesheet" href="assets/role-dash.css?v=824571a887">
+<style>
+body { background: var(--canvas-top); } /* dark-safe canvas until styles.css fixes --canvas in dark mode */
+/* Layout glue for Home. Visual components come from styles.css (Design v2). */
+.hm-ph .ph-ico { font-weight: 800; font-size: 15px; }
+.hm-ph .ph-meta .chip { background: var(--card); }
+.hm-sec-h { display: flex; align-items: center; gap: 10px; margin: 24px 0 12px; flex-wrap: wrap; }
+.hm-sec-h h2 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.hm-sec-h .grow { flex: 1; }
+.hm-admin { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.hm-qa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+.qa { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s, background .15s; min-width: 0; }
+.qa:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
+.qa:focus-visible { outline: none; box-shadow: var(--ring); }
+.qa .st-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.qa .st-ico .ico { width: 18px; height: 18px; }
+.qa .qa-t { flex: 1; min-width: 0; }
+.qa .qa-t b { display: block; font-size: 13.5px; }
+.qa .qa-t span { display: block; font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#page a.qa { color: var(--ink); }
+.ic-ok { background: var(--success-bg); color: var(--success); } .ic-warn { background: var(--warning-bg); color: var(--warning); }
+.ic-err { background: var(--error-bg); color: var(--error); } .ic-info { background: var(--info-bg); color: var(--info); } .ic-violet { background: var(--violet-bg); color: var(--violet); }
+.att { list-style: none; margin: 0; padding: 6px; }
+.att a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; }
+.att a:hover { background: var(--hover); }
+.att a:focus-visible { outline: none; box-shadow: var(--ring); }
+.att .st-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.att .st-ico .ico { width: 15px; height: 15px; }
+.att .grow { flex: 1; min-width: 0; font-weight: 600; font-size: 13px; }
+.att .n { font-weight: 800; font-size: 13px; }
+#page .att a { color: var(--ink); }
+.att-ok { display: flex; align-items: center; gap: 10px; padding: 18px; color: var(--sub); font-size: 13px; }
+.att-ok .ico { color: var(--success); }
+.hm-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.hm-info .card { display: flex; flex-direction: column; }
+.hm-info .card-pad { flex: 1; display: flex; flex-direction: column; }
+.hm-info .kv2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.btn-group[hidden] { display: none; }
+.hm-recent .empty { padding: 10px 0 !important; }
+.hm-recent .empty > .ico { width: 28px; height: 28px; margin-bottom: 6px; }
+.hm-info .hm-btns { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; flex-wrap: wrap; }
+.hm-grid { display: grid; gap: 14px; }
+.hm-tile { min-height: 0; padding: 16px 16px 14px; gap: 12px; }
+.hm-tile .hm-t-body { display: flex; flex-direction: column; gap: 4px; padding-inline-end: 22px; min-width: 0; }
+.hm-tile .hm-desc { font-size: 12.5px; color: var(--sub); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
+.hm-t-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+.hm-grid-fix { grid-template-columns: repeat(auto-fill, minmax(260px, 300px)); gap: 12px; }
+.hm-grid-fix .hm-tile { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; padding: 12px 14px; }
+.hm-grid-fix .hm-tile > .tile { grid-row: 1 / span 2; width: 40px; height: 40px; }
+.hm-grid-fix .hm-tile .hm-t-body { grid-column: 2; padding-inline-end: 24px; }
+.hm-grid-fix .hm-tile .hm-desc { min-height: 0; -webkit-line-clamp: 2; }
+.hm-grid-fix .hm-t-foot { grid-column: 2; border-top: 0; padding-top: 0; margin-top: 0; justify-content: flex-start; }
+.hm-grid-fix .hm-tile .fav { position: absolute; top: 10px; inset-inline-end: 10px; }
+.hm-sec-h { flex-wrap: nowrap; }
+.hm-sec-h .hm-q { flex: 0 1 300px; min-width: 180px; }
+.hm-fill { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; padding: 16px 18px; border-radius: var(--r-card); border: 1.5px dashed var(--line-strong); background: transparent; color: var(--sub); font: inherit; text-align: start; cursor: pointer; }
+.hm-fill:hover { border-color: var(--primary-light); background: var(--hover); }
+.hm-fill > .ico { width: 20px; height: 20px; color: var(--primary-light); }
+.hm-fill b { color: var(--ink); font-size: 14px; }
+.hm-fill span:not(.kbd) { font-size: 12.5px; }
+.hm-list { overflow: hidden; }
+.hm-row { display: grid; grid-template-columns: minmax(260px, 1.1fr) minmax(0, 1.8fr) 104px 32px; align-items: center; gap: 16px; padding: 8px 14px 8px 18px; border-bottom: 1px solid var(--line); }
+.hm-row:last-child { border-bottom: 0; }
+.hm-row:hover { background: var(--hover); }
+.hm-main { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--ink); }
+.hm-main .tile, .hm-fav .tile, .hm-f-head .tile, .hm-f-screen .tile { display: grid; place-items: center; color: var(--primary); flex: none; }
+[data-theme="dark"] .hm-main .tile, [data-theme="dark"] .hm-fav .tile, [data-theme="dark"] .hm-f-head .tile, [data-theme="dark"] .hm-f-screen .tile { color: #fff; }
+.hm-main .tile { width: 34px; height: 34px; border-radius: 9px; }
+.hm-main .tile .ico { width: 17px; height: 17px; }
+.hm-name { display: flex; flex-direction: column; min-width: 0; }
+.hm-name b { font-size: 13.5px; font-weight: 800; }
+.hm-name span { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-links { display: flex; gap: 6px; align-items: center; min-width: 0; overflow: hidden; flex-wrap: wrap; height: 26px; }
+.hm-links .chip { white-space: nowrap; flex: none; }
+.hm-n { justify-self: end; display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+.hm-n .ico { width: 14px; height: 14px; }
+.hm-star { width: 32px; height: 32px; color: var(--mute); }
+.hm-star.on, .hm-fav-l .ico { color: #F59E0B; }
+.hm-star.on svg, .hm-fav-l svg { fill: #F59E0B; }
+#page .hm-main, #page .hm-fav, #page .hm-links .chip, #page a.mod, #page .hm-f-screen { color: var(--ink); }
+#page .hm-n { color: var(--sub); }
+.hm-favs { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.hm-fav-l { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; margin-inline-end: 4px; }
+.hm-fav-l .ico { width: 14px; height: 14px; }
+.hm-fav { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); font-size: 13px; font-weight: 700; }
+.hm-fav .tile { width: 26px; height: 26px; border-radius: 7px; }
+.hm-fav .tile .ico { width: 14px; height: 14px; }
+.hm-unfav { border: 0; background: none; color: var(--mute); cursor: pointer; padding: 3px; border-radius: 6px; display: grid; }
+.hm-unfav:hover { background: var(--hover); color: var(--ink); }
+.hm-unfav .ico { width: 13px; height: 13px; }
+.hm-feature { padding: 0; overflow: hidden; }
+.hm-f-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.hm-f-head .tile { width: 42px; height: 42px; border-radius: 12px; }
+.hm-f-head .grow { min-width: 0; }
+.hm-f-head b { display: block; font-size: 15.5px; }
+.hm-f-head .grow span { font-size: 12.5px; color: var(--sub); }
+.hm-f-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 18px; padding: 6px 20px 20px; }
+.hm-f-screens { display: flex; flex-direction: column; gap: 6px; }
+.hm-f-screen { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); text-decoration: none; background: var(--card); transition: border-color .15s, background .15s; }
+.hm-f-screen:hover, .hm-f-screen:focus-visible { border-color: var(--primary-light); background: var(--sel); outline: none; }
+.hm-f-screen .tile { width: 30px; height: 30px; border-radius: 9px; }
+.hm-f-screen .tile .ico { width: 15px; height: 15px; }
+.hm-f-screen b { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; }
+.hm-recent > div { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 1280px) { .hm-qa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Phones: one quick action per row, full width, title and description shown in full. */
+@media (max-width: 640px) {
+  .hm-qa { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .qa { padding: 14px 16px; gap: 14px; min-height: 66px; }
+  .qa .st-ico { width: 38px; height: 38px; }
+  .qa .qa-t b { font-size: 14px; }
+  .qa .qa-t span { white-space: normal; overflow: visible; margin-top: 2px; line-height: 1.35; }
+}
+@media (max-width: 1100px) { .hm-admin, .hm-info { grid-template-columns: minmax(0, 1fr); } .hm-row { grid-template-columns: minmax(0, 1fr) 104px 32px; } .hm-links { display: none; } }
+
+/* ===== Design v3 home: Tibbi Orbit software home page ===== */
+.hx-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: center; background: var(--primary); color: #fff; border-radius: 18px; padding: 34px 36px; overflow: hidden; margin-bottom: 26px; }
+.hx-eyebrow { display: block; font: 700 11.5px/1.2 Montserrat, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--theme-soft); margin-bottom: 12px; }
+.hx-hero h1 { font: 700 32px/1.15 Montserrat, sans-serif; margin: 0 0 12px; color: #fff; }
+.hx-hero p { color: #DCE4F0; font-size: 15px; line-height: 1.6; max-width: 560px; margin: 0 0 20px; }
+.hx-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.hx-aqua { background: var(--theme-soft) !important; border-color: var(--theme-soft) !important; color: #0F2244 !important; font-weight: 700; }
+.hx-aqua:hover { background: color-mix(in srgb, var(--theme-soft) 82%, #fff) !important; }
+.hx-ghost { background: transparent !important; border: 1px solid rgba(255,255,255,.45) !important; color: #fff !important; font-weight: 700; }
+.hx-ghost:hover { background: rgba(255,255,255,.08) !important; }
+.hx-ctx { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+.hx-ctx .chip { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #DCE4F0; }
+.hx-ctx .chip .ico { color: var(--theme-soft); }
+.hx-art { position: relative; height: 200px; }
+.hx-art svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.hx-art .o1 { stroke: var(--theme-soft); stroke-width: 1.5; opacity: .7; } .hx-art .o2 { stroke: var(--primary-light); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.hx-art img { position: absolute; left: 50%; top: 50%; width: 78px; transform: translate(-50%, -50%); }
+.hx-pill { position: absolute; display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--primary); font: 700 12px/1 Inter, sans-serif; padding: 7px 11px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.18); white-space: nowrap; }
+.hx-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--theme-accent); }
+.hx-sec { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+.hx-sec h2 { font: 700 18px/1.2 Montserrat, sans-serif; margin: 0; color: var(--tibbi-navy); }
+[data-theme="dark"] .hx-sec h2 { color: #fff; }
+.hx-live { font-size: 11.5px; font-weight: 600; color: var(--sub); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px; background: var(--card); }
+.hx-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+.hx-kpi { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+a.hx-kpi[href]:hover { border-color: var(--theme-soft); box-shadow: 0 6px 18px rgba(31,53,102,.08); }
+.hx-kpi-h { display: flex; align-items: flex-start; justify-content: space-between; font-size: 13px; color: var(--sub); font-weight: 600; }
+.hx-kpi-h i { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: #E6F4F5; color: var(--theme-accent); }
+[data-theme="dark"] .hx-kpi-h i { background: color-mix(in srgb, var(--theme-soft) 14%, transparent); color: var(--theme-soft); }
+.hx-kpi-h i .ico { width: 17px; height: 17px; }
+.hx-kpi b { display: block; font: 700 28px/1.1 Montserrat, sans-serif; color: var(--tibbi-navy); margin: 10px 0 6px; }
+[data-theme="dark"] .hx-kpi b { color: #fff; }
+.hx-kpi small { font-size: 12px; color: var(--sub); }
+.hx-two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
+.hx-card .card-head h3 { font: 700 16px/1.2 Montserrat, sans-serif; color: var(--tibbi-navy); display: flex; align-items: center; gap: 8px; }
+[data-theme="dark"] .hx-card .card-head h3 { color: #fff; }
+.hx-link { color: var(--care-teal); font-weight: 700; font-size: 13px; text-decoration: none; }
+.hx-tbl td.hx-time { font-weight: 700; color: var(--tibbi-navy); white-space: nowrap; }
+[data-theme="dark"] .hx-tbl td.hx-time { color: #fff; }
+.hx-st { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEF1F5; color: #3D4B61; }
+.hx-st.ok { background: #E2F1F0; color: #2B7472; } .hx-st.err { background: #FDECEC; color: #B42318; }
+[data-theme="dark"] .hx-st { background: var(--neutral-bg); color: var(--sub); } [data-theme="dark"] .hx-st.ok { background: var(--success-bg); color: var(--success); } [data-theme="dark"] .hx-st.err { background: var(--error-bg); color: var(--error); }
+.hx-ins-ico { width: 30px; height: 30px; border-radius: 8px; display: inline-grid; place-items: center; background: var(--primary); color: var(--theme-soft); }
+.hx-ins-ico .ico { width: 16px; height: 16px; }
+.hx-ins { list-style: none; margin: 0; padding: 4px 18px 8px; }
+.hx-ins li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.hx-ins li:first-child { border-top: 0; }
+.hx-ins .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: none; background: var(--primary-light); }
+.hx-ins .dot.ic-err { background: #C4320A; } .hx-ins .dot.ic-warn { background: #D99A16; } .hx-ins .dot.ic-ok { background: var(--theme-accent); }
+.hx-ins small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+.hx-ins p { margin: 3px 0 4px; font-size: 13.5px; color: var(--ink); }
+.hx-qa { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px 16px; border-top: 1px solid var(--line); }
+.hx-qa-b { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--tibbi-navy); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+[data-theme="dark"] .hx-qa-b { color: #fff; }
+.hx-qa-b:hover { border-color: var(--theme-soft); background: color-mix(in srgb, var(--theme-soft) 8%, transparent); }
+.hx-qa-b .ico { width: 14px; height: 14px; color: var(--theme-accent); }
+@media (max-width: 1100px) { .hx-hero { grid-template-columns: minmax(0, 1fr); } .hx-art { display: none; } .hx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hx-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .hx-kpis { gap: 10px; } .hx-kpi { padding: 14px; } .hx-kpi b { font-size: 24px; margin: 8px 0 4px; } .hx-kpi-h { font-size: 12.5px; gap: 6px; } .hx-kpi-h i { width: 30px; height: 30px; } .hx-hero { padding: 24px 20px; } .hx-hero h1 { font-size: 26px; } }
+
+/* Home, direct access: a short greeting with the main actions, then every Administration screen as a tile. */
+.hq-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 4px 0 24px; }
+.hq-date { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary-light); margin-bottom: 6px; }
+.hq-hi h1 { font: 800 28px/1.2 Montserrat, "IBM Plex Sans Arabic", sans-serif; color: var(--primary); margin: 0 0 6px; letter-spacing: -.02em; }
+[data-theme="dark"] .hq-hi h1 { color: var(--ink); }
+.hq-hi p { margin: 0; color: var(--sub); font-size: 14px; }
+.hq-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.hq-sec { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
+.hq-head + .hm-sec-h { margin-top: 0; }
+#mods + .hq-sec, #mods ~ .hq-sec { margin-top: 26px; }
+.hq-sec h2 { font: 700 18px/1.2 Montserrat, sans-serif; margin: 0; color: var(--primary); }
+[data-theme="dark"] .hq-sec h2 { color: var(--ink); }
+.hq-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
+@media (max-width: 1280px) { .hq-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .hq-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .hq-tiles { grid-template-columns: minmax(0, 1fr); } }
+.hq-tile { display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba(31,53,102,.04); transition: border-color .15s, box-shadow .2s, transform .2s; }
+.hq-tile:hover { border-color: color-mix(in srgb, var(--primary-light) 55%, var(--line)); box-shadow: 0 10px 24px rgba(31,53,102,.09); transform: translateY(-1px); color: inherit; }
+.hq-tile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+.hq-ico { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--primary-light) 12%, var(--card)); color: var(--primary-light); }
+.hq-ico .ico { width: 20px; height: 20px; }
+.hq-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hq-g { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.hq-t b { font-size: 14.5px; line-height: 1.3; color: var(--primary); }
+[data-theme="dark"] .hq-t b { color: var(--ink); }
+.hq-t em { font-style: normal; font-size: 12.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hq-due { color: var(--warning); }
+.hq-go { color: var(--mute); width: 18px; height: 18px; transition: transform .15s, color .15s; }
+.hq-tile:hover .hq-go { color: var(--primary-light); transform: translateX(2px); }
+[dir="rtl"] .hq-tile:hover .hq-go { transform: translateX(-2px) scaleX(-1); }
+@media (max-width: 640px) { .hq-hi h1 { font-size: 23px; } .hq-acts { width: 100%; } .hq-acts .btn { flex: 1 1 auto; justify-content: center; } }
+
+/* Home, second row: activity on the left; insights and the workspace card stacked on the right */
+.hq-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.hq-ins .hx-ins { padding-bottom: 4px; }
+.hq-ws .card-head h3 .ico { width: 18px; height: 18px; color: var(--primary-light); }
+.hq-kv { margin: 0; padding: 6px 18px 4px; display: grid; }
+.hq-kv > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.hq-kv > div:last-child { border-bottom: 0; }
+.hq-kv dt { font-size: 12px; font-weight: 600; color: var(--mute); padding-top: 1px; }
+.hq-kv dd { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.hq-kv dd small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); margin-top: 2px; }
+.hq-ws-btns { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 18px 16px; }
+.hq-solo { max-width: 560px; margin-bottom: 24px; }
+/* the activity table is never wider than its card: no sticky column or scroll shadow */
+.hx-tbl :is(th, td) { position: static !important; box-shadow: none !important; }
+.hx-card .table-wrap { box-shadow: none !important; background-image: none !important; overflow: visible; }
+.hx-card .table-wrap::before, .hx-card .table-wrap::after { display: none !important; }
+.hx-two { align-items: start; }
+
+/* Recent activity as a feed: day headings, who did what, time on the right; outcome only when it failed */
+.hx-two { align-items: stretch !important; }
+.hx-two > .hx-card { display: flex; flex-direction: column; }
+.hq-feed { list-style: none; margin: 0; padding: 4px 18px 12px; }
+.hq-day { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--mute); padding: 12px 0 4px; }
+.hq-ev { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.hq-ev:last-child { border-bottom: 0; }
+.hq-ev .avatar { width: 32px; height: 32px; font-size: 11.5px; flex: none; }
+.hq-ev-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hq-ev-t b { font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hq-ev-t small { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hq-ev time { flex: none; font-size: 12.5px; font-weight: 600; color: var(--sub); font-variant-numeric: tabular-nums; }
+.hq-side > .hq-ws { flex: 1; }
+
+/* Workspace card: four facts in a 2 x 2 grid */
+.hq-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; padding: 8px 18px 2px; }
+.hq-kv > div { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 10px 0; align-content: start; }
+.hq-kv > div:nth-last-child(-n+2) { border-bottom: 0; }
+.hq-kv dt { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hq-side > .hq-ws { flex: none; }
+.hx-two > .hx-card .hq-feed { flex: 1; }
+
+.hq-sec { align-items: center; }
+.hq-search { width: 280px; }
+.hq-search .input { height: 36px; }
+#hqNone { margin-bottom: 26px; }
+#hqNone .btn { margin-top: 10px; }
+/* Quick access: one row by default, View all for the rest */
+#hqTiles.hq-few:not(.hq-searching) .hq-tile:not(.hq-top) { display: none; }
+#hqTiles.hq-few:not(.hq-searching) .hq-tile.hq-top { order: var(--qo); }
+.hq-sec .hq-all { flex: none; }
+.hq-sec .hq-all .ico { width: 15px; height: 15px; }
+.hq-hide { display: none !important; }
+.hq-tile[hidden] { display: none !important; }
+@media (max-width: 640px) { .hq-sec { flex-wrap: wrap; } .hq-search { width: 100%; } }
+
+/* Right column fills the row so both columns end on the same line */
+/* Recently opened: one slim line of links */
+.hq-recent { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -12px 0 24px; }
+.hq-recent-l { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--mute); }
+.hq-recent-l .ico { width: 15px; height: 15px; }
+#recent { display: flex; gap: 8px; flex-wrap: wrap; }
+.hq-rc { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--primary); font-size: 12.5px; font-weight: 600; text-decoration: none; }
+[data-theme="dark"] .hq-rc { color: var(--ink); }
+.hq-rc:hover { border-color: var(--primary-light); background: var(--hover); color: var(--primary); }
+
+
+/* Activity and the right column end on the same line with no empty space:
+   the right column sets the row height, the activity list fills it and scrolls. */
+.hx-two { align-items: stretch !important; }
+.hq-side > .card { flex: none !important; }
+.hx-two > .hx-card { display: flex; flex-direction: column; min-height: 0; }
+.hx-two > .hx-card > .hq-feed { contain: size; flex: 1 1 auto; min-height: 260px; overflow-y: auto; scrollbar-width: thin; margin-bottom: 0; padding-bottom: 8px; }
+@media (max-width: 1100px) { .hx-two > .hx-card > .hq-feed { contain: none; max-height: 420px; } }
+
+/* ---------- At a glance charts ---------- */
+.gl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 26px; }
+@media (max-width: 1280px) { .gl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .gl-grid { grid-template-columns: minmax(0, 1fr); } }
+.gl-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .2s; }
+.gl-card:hover { border-color: var(--primary-light); box-shadow: 0 8px 22px rgba(31, 53, 102, .08); }
+.gl-h { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sub); }
+.gl-h .ico { width: 16px; height: 16px; color: var(--mute); }
+.gl-big { display: flex; align-items: baseline; gap: 8px; }
+.gl-big b { font-size: 26px; line-height: 1; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gl-big span { font-size: 12.5px; color: var(--sub); }
+/* status colours: always paired with a word in the legend */
+.gl-card { --gl-ok: #2B7472; --gl-warn: #C27A12; --gl-info: #346EBA; --gl-off: #7A8698; --gl-mag: var(--theme-accent); --gl-track: #E8EEF1; }
+[data-theme="dark"] .gl-card { --gl-ok: var(--theme-soft); --gl-warn: #F8BD4F; --gl-info: #8FB4E6; --gl-off: #5B6A85; --gl-mag: var(--theme-soft); --gl-track: #1C2B4D; }
+.gl-ok { background: var(--gl-ok); } .gl-warn { background: var(--gl-warn); } .gl-info { background: var(--gl-info); } .gl-off { background: var(--gl-off); }
+.gl-stack { display: flex; gap: 2px; height: 12px; }
+.gl-stack i { display: block; min-width: 4px; }
+.gl-stack i:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.gl-stack i:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.gl-leg { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gl-leg li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); }
+.gl-leg li i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.gl-leg li span { flex: 1; }
+.gl-leg li b, .gl-bars b, .gl-prog b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gl-bars, .gl-prog { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gl-bars li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, 38%) 22px; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); outline-offset: 2px; }
+/* Labels keep their full text (Pending activation, Locked or blocked); the bars take the space that is left. */
+.gl-bars { grid-template-columns: auto minmax(28px, 1fr) auto; column-gap: 8px; }
+.gl-bars li { grid-column: 1 / -1; grid-template-columns: subgrid; }
+.gl-bars li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-bars em { display: block; height: 8px; }
+.gl-bars em i { display: block; height: 100%; background: var(--gl-mag); border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.gl-bars b { text-align: end; }
+.gl-prog li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 12.5px; color: var(--sub); outline-offset: 2px; }
+.gl-prog li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-prog em { grid-column: 1 / -1; display: block; height: 6px; border-radius: 4px; background: var(--gl-track); overflow: hidden; }
+.gl-prog em i { display: block; height: 100%; border-radius: 4px; }
+.gl-more { font-size: 12px; color: var(--mute); }
+.gl-cols { display: flex; align-items: flex-end; gap: 2px; height: 84px; border-bottom: 1px solid var(--line); margin-top: auto; }
+.gl-cols span { flex: 1; height: 100%; display: flex; align-items: flex-end; outline-offset: 1px; }
+.gl-cols i { display: block; width: 100%; background: var(--gl-mag); border-radius: 4px 4px 0 0; }
+.gl-cols span:hover i, .gl-cols span:focus-visible i { background: var(--primary); }
+[data-theme="dark"] .gl-cols span:hover i { background: #9BE0E2; }
+.gl-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--mute); margin-top: -6px; }
+.gl-tip { position: absolute; z-index: 3000; pointer-events: none; padding: 6px 10px; border-radius: 8px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 6px 18px rgba(13, 23, 48, .25); white-space: nowrap; }
+[data-theme="dark"] .gl-tip { background: #E8F4F5; color: #0D1730; }
+
+/* ---------- Finance: KPI row, branch or department view, 6-month trend ---------- */
+.fin-sec { flex-wrap: wrap; }
+.bv-demo { display: inline-flex; align-items: center; gap: 6px; }
+.bv-demo .ico { width: 14px; height: 14px; }
+.fin-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 4px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; width: max-content; max-width: 100%; }
+.fin-pills button { border: 0; background: transparent; color: var(--sub); font-weight: 600; font-size: 13px; padding: 7px 14px; border-radius: 9px; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.fin-pills button:hover { color: var(--ink); background: var(--hover); }
+.fin-pills button[aria-selected="true"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(13, 23, 48, .12); }
+[data-theme="dark"] .fin-pills button[aria-selected="true"] { color: var(--ink); }
+.fin-pills button:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 1px; }
+/* Revenue and expense: validated pair (light vs #FFFFFF, dark vs #13203F) */
+.fin { --rev: var(--theme-accent); --exp: #346EBA; --fin-track: #E8EEF1; }   /* theme: Care Teal and Signal Blue */
+[data-theme="dark"] .fin { --rev: var(--theme-soft); --exp: #8FB4E6; --fin-track: #1C2B4D; }
+.fin-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.fin-kpi { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.fin-kpi > span { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sub); }
+.fin-kpi > span i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.fin-kpi > b { font-size: 24px; line-height: 1.1; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fin-kpi > small { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.fin-chg { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+.fin-chg .ico { width: 14px; height: 14px; }
+.fin-chg.good { color: var(--success); } .fin-chg.bad { color: var(--error); }
+.fin-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+.fin-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.fin-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fin-h h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.fin-h .grow { flex: 1; }
+.fin-leg { list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; font-size: 12.5px; color: var(--sub); }
+.fin-leg li { display: flex; align-items: center; gap: 6px; }
+.fin-leg i { width: 10px; height: 10px; border-radius: 3px; }
+.fin-rev { background: var(--rev); } .fin-exp { background: var(--exp); }
+.fin-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fin-rows li { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr) 96px; align-items: center; gap: 12px; outline-offset: 3px; border-radius: 6px; }
+.fin-rows .fin-n { min-width: 0; font-size: 13px; color: var(--ink); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.fin-rows .fin-n small { display: block; font-weight: 500; color: var(--mute); font-size: 11.5px; }
+.fin-bars { display: grid; gap: 3px; }
+.fin-bars i { display: block; height: 9px; border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.fin-p { text-align: end; font-size: 13px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.3; }
+.fin-p small { display: block; font-weight: 500; color: var(--mute); font-size: 11.5px; }
+.fin-rows-h { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr) 96px; gap: 12px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.fin-rows-h span:last-child { text-align: end; }
+.fin-cols { display: flex; align-items: flex-end; gap: 12px; height: 150px; border-bottom: 1px solid var(--line); }
+.fin-cols > span { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; outline-offset: 2px; border-radius: 4px; }
+.fin-cols > span i { display: block; width: 42%; max-width: 22px; border-radius: 4px 4px 0 0; }
+.fin-cols > span:hover, .fin-cols > span:focus-visible { background: var(--hover); }
+.fin-axis { display: flex; gap: 12px; margin-top: -8px; }
+.fin-axis > span { flex: 1; text-align: center; font-size: 11.5px; color: var(--mute); }
+.fin-axis > span b { display: block; font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; margin-top: 2px; }
+.fin-axis-l { font-size: 11.5px; color: var(--mute); display: flex; justify-content: space-between; }
+.fin-tbl { margin-bottom: 26px; }
+.fin-tbl .table-wrap { background: none !important; }
+.fin-tbl .tbl th.num, .fin-tbl .tbl td.num { text-align: end; font-variant-numeric: tabular-nums; }
+.fin-tbl .tbl tbody tr:hover td { background: var(--hover); }
+.fin-tbl .fin-open { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--primary-light); cursor: pointer; text-align: start; }
+.fin-tbl .fin-open:hover { text-decoration: underline; }
+.fin-neg { color: var(--error); }
+@media (max-width: 1280px) { .fin-kpi { padding: 12px 14px; } .fin-kpi > b { font-size: 20px; } .fin-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .fin-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fin-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fin-rows li, .fin-rows-h { grid-template-columns: minmax(90px, 34%) minmax(0, 1fr) 80px; } }
+
+/* ---------- Premium pass: tiles carry their group colour, clear hover and press ---------- */
+.hq-tile { --gc: #1F3566; --gb: #E8EDF6; transition: border-color .18s, box-shadow .2s, transform .2s; }
+[data-theme="dark"] .hq-tile { --gc: #9DB4E8; --gb: #1A2A52; }
+.hq-tile .hq-g { color: var(--mute) !important; }   /* one theme colour for every tile; the group label stays quiet */
+.hq-tile .hq-ico { background: var(--gb) !important; color: var(--gc) !important; border: 0 !important; transition: background .18s, color .18s; }
+.hq-tile .hq-ico .ico { color: inherit !important; }
+.hq-tile .hq-g { color: var(--gc) !important; opacity: .85; }
+.hq-tile:hover, .hq-tile:focus-visible { border-color: color-mix(in srgb, var(--gc) 45%, transparent) !important; box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--gc) 40%, transparent) !important; transform: translateY(-2px); }
+.hq-tile:hover .hq-ico, .hq-tile:focus-visible .hq-ico { background: var(--gc) !important; color: #fff !important; }
+[data-theme="dark"] .hq-tile:hover .hq-ico { color: #0D1730 !important; }
+.hq-tile .hq-go { transition: transform .18s, color .18s; color: var(--mute); }
+.hq-tile:hover .hq-go { transform: translateX(3px); color: var(--gc); }
+[dir="rtl"] .hq-tile:hover .hq-go { transform: translateX(-3px) scaleX(-1); }
+.hq-tile:active { transform: translateY(0); }
+/* Chart cards: same lift as the tiles */
+.gl-card:not(.bv-card):hover { transform: translateY(-2px); }
+.gl-card { transition: border-color .18s, box-shadow .2s, transform .2s; }
+.gl-card:not(.bv-card):hover .gl-h .ico { color: var(--primary-light); transform: translateX(2px); }
+.gl-h .ico { transition: transform .18s, color .18s; }
+</style>
+</head>
+<body>
+<script>
+const { db, $, $$, icon, esc, session, me, page, prefs, savePrefs, L, fmtWhen, hasAnyAdmin } = UI;
+const s = session();
+if (page({ active: 'home.html', title: 'Home', body: '' })) {
+  const u = me();
+  const can = UI.can, R = UI.R;
+  // HOM-01: active modules with at least one permitted screen (out-of-modules: at least one viewable option).
+  // Every module the user can open (as in the sidebar), not only Administration.
+  const mods = (UI.navModules ? UI.navModules() : UI.visibleModules()).filter(m => (m.status || 'Active') === 'Active');
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const co = L.company(s.ctx.companyId) || {}, br = L.branch(s.ctx.branchId) || {};
+  $('h1').closest('.page-head').remove();
+  const dayTxt = new Date().toLocaleDateString(window.I18N && I18N.rtl ? 'ar-KW' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const ctxs = UI.contextsFor(u.id);
+  const idle = UI.effectiveRule('idle_timeout', s.ctx.branchId);
+  const isAdminMod = m => m.inScope !== false;
+  // Screens the user can open in a module (pages), or options with view rights for planned modules.
+  const screensOf = (m) => isAdminMod(m)
+    ? UI.moduleScreens(m).reduce((a, g) => a.concat(g.opts.filter(o => o.nav !== false)), [])
+    : m.subs.reduce((a, sb) => a.concat(sb.opts.filter(o => can(o.id, 'view'))), []);
+  const totalScreens = mods.reduce((n, m) => n + screensOf(m).length, 0);
+  // One count everywhere: the Administration screens the user can open, as on the module tile and in the menu.
+  const adminScreens = (() => { const m = mods.find(x => x.id === 'admin'); return m ? screensOf(m).length : 0; })();
+  const local = u.authSource === 'Local';
+  const firstName = (() => { const w = u.displayName.split(' ').filter(Boolean); return /^dr\.?$/i.test(w[0] || '') ? w.slice(0, 2).join(' ') : (w[0] || ''); })();
+  const plural = (n, w, ws) => n + ' ' + (n === 1 ? w : (ws || w + 's'));
+
+  /* Quick actions for administrators: only actions the user may perform in this context. */
+  const quick = [
+    can('admin.security.users', 'add') && ['user-plus', 'ic-info', 'New user', 'Create a staff account', 'users.html?new=1'],
+    can('admin.security.mapping', 'add') && ['key-round', 'ic-ok', 'Grant access', 'Assign a role in a context', 'access-mapping.html?new=1'],
+    can('admin.security.roles', 'add') && ['shield-plus', 'ic-violet', 'New role', 'Define module and screen rights', 'roles.html?new=1'],
+    can('admin.reports.view', 'view') && ['chart-column', 'ic-warn', 'Run a report', 'Access and setup reports', 'reports.html'],
+  ].filter(Boolean);
+
+  /* Needs attention: counted in the scope of the screen that shows it, linked only when that screen is permitted. */
+  function attentionItems() {
+    const sc = {}; const scope = (opt, act) => sc[opt + act] || (sc[opt + act] = UI.scopeFor(opt, act || 'view'));
+    const userIn = (x, S) => S.all || db.assignments.some(a => a.userId === x.id && S.branch(a.branchId)) || (x.empId && S.branch((L.emp(x.empId) || {}).branchId));
+    const link = (...opts) => { for (const [opt, href] of opts) if (can(opt, 'view')) return href; return ''; };
+    const out = [];
+    const reqIn = (c) => { const S = UI.scopeFor(c.opt, 'approve'); return (c.ops || []).every(op => op.add && op.add.branchId ? S.branch(op.add.branchId) : op.list === 'roles' ? (() => { const r = L.role(op.id); return !r || !r.companyId || S.company(r.companyId); })() : true); };
+    const dec = UI.pendingFor(c => UI.canDecide(c) && reqIn(c)).length;
+    if (dec) out.push(['inbox', 'ic-violet', dec === 1 ? 'Change waiting for your approval' : 'Changes waiting for your approval', dec, 'admin.html#approvals']);
+    if (can('admin.security.mapping', 'view')) {
+      const MP = scope('admin.security.mapping'), lim = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+      const exp = db.assignments.filter(a => a.status === 'Active' && a.to && a.to >= UI.today() && a.to <= lim && MP.branch(a.branchId)).length;
+      if (exp) out.push(['clock', 'ic-warn', exp === 1 ? 'Assignment ends in the next 30 days' : 'Assignments end in the next 30 days', exp, link(['admin.security.mapping', 'access-mapping.html?status=expiring'], ['admin.reports.view', 'report.html?id=RPT-08'])]);
+    }
+    if (can('admin.security.users', 'view')) {
+      const US = scope('admin.security.users');
+      const locked = db.users.filter(x => (x.status === 'Locked' || x.blocked) && userIn(x, US)).length;
+      if (locked) out.push(['lock', 'ic-err', locked === 1 ? 'User locked or blocked' : 'Users locked or blocked', locked, 'users.html?status=locked']);
+      const sep = db.employees.filter(e => e.hrStatus === 'Pending separation' && US.branch(e.branchId)).length;
+      if (sep) out.push(['user-x', 'ic-warn', sep === 1 ? 'Employee with a pending HR separation' : 'Employees with a pending HR separation', sep, link(['admin.security.users', 'users.html?hr=separation'], ['admin.reports.view', 'report.html?id=RPT-12'])]);
+    }
+    if (can('admin.masters.dept', 'view')) {
+      const D = scope('admin.masters.dept');
+      const bad = db.departments.filter(d => D.branch(d.branchId) && Object.values(d.acc || {}).some(id => id !== 'NA' && (L.account(id) || {}).status !== 'Active')).length;
+      if (bad) out.push(['wallet', 'ic-err', bad === 1 ? 'Department with an inactive finance account' : 'Departments with an inactive finance account', bad, link(['admin.masters.dept', 'departments.html?acc=inactive'], ['admin.reports.view', 'report.html?id=RPT-14'])]);
+    }
+    return out;
+  }
+  const isAdmin = hasAnyAdmin();
+  const attention = isAdmin ? attentionItems() : [];
+
+  const ctxChips = `<span class="chip" title="${esc(co.code || '')}">${icon('building-2')}${esc(co.name || '')}</span><span class="chip">${icon('hospital')}${esc(br.name || '')}</span><span class="chip">${icon('layers')}${esc(L.dName(s.ctx.deptId))}</span>
+    ${s.ctx.clinicId ? `<span class="chip">${icon('stethoscope')}${esc(L.clName(s.ctx.clinicId))}</span>` : ''}<span class="chip">${icon('warehouse')}${s.ctx.warehouseId ? esc(L.wName(s.ctx.warehouseId)) : 'No warehouse'}</span>`;
+
+  /* One compact card for where the user works, what they may do here and their session. */
+  const wsCard = `<div class="card hx-card hq-ws"><div class="card-head"><h3>${icon('map-pin')} Your workspace</h3>${ctxs.length > 1 ? `<div class="actions"><button class="btn sm" id="sw">${icon('arrow-right-left')} Switch</button></div>` : ''}</div>
+    <dl class="hq-kv">
+      <div><dt>Hospital</dt><dd>${esc(br.name || '')}<small>${esc(co.name || '')}</small></dd></div>
+      <div><dt>Department</dt><dd>${esc(L.dName(s.ctx.deptId))}<small>${s.ctx.clinicId ? esc(L.clName(s.ctx.clinicId)) + ' · ' : ''}${s.ctx.warehouseId ? esc(L.wName(s.ctx.warehouseId)) : 'No warehouse'}</small></dd></div>
+      <div><dt>Role</dt><dd>${esc(UI.rolesLabel(u.id, s.ctx))}<small>${adminScreens ? plural(adminScreens, 'administration screen') : plural(totalScreens, 'screen')}</small></dd></div>
+      <div><dt>Session</dt><dd>${esc(fmtWhen(s.at))}<small>Signs out after ${esc(idle.value)} idle minutes · ${local ? 'Hospital account' : 'External identity provider'}</small></dd></div>
+    </dl>
+    <div class="hq-ws-btns"><button class="btn sm" id="pwd2">${icon('key-round')} Change password</button><button class="btn sm ghost" id="prof">${icon('user')} My profile</button></div></div>`;
+
+
+  /* At a glance: four small charts for the active company. Each chart opens the screen behind it,
+     every mark has a hover tooltip and a visible label, and status colours always come with a word. */
+  function glance() {
+    const OS = UI.scopeFor('admin.org.company', 'view'), cid = co.id, brs = db.branches.filter(b => b.companyId === cid && (OS.all || OS.branch(b.id))), brIds = brs.map(b => b.id);
+    const cards = [];
+    const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+    const tip = (txt) => `data-tip="${esc(txt)}" tabindex="0"`;
+    if (can('admin.security.mapping', 'view')) {
+      const MP = UI.scopeFor('admin.security.mapping', 'view'), today = UI.today();
+      const lim = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+      const as = db.assignments.filter(a => brIds.includes(a.branchId) && MP.branch(a.branchId) && a.status !== 'Revoked');
+      const ok = a => a.status === 'Active' && UI.assignmentUsable(a).ok;
+      const segs = [
+        ['Usable', 'gl-ok', as.filter(a => ok(a) && !(a.to && a.to <= lim)).length, 'access-mapping.html?status=usable'],
+        ['Ending in 30 days', 'gl-warn', as.filter(a => ok(a) && a.to && a.to >= today && a.to <= lim).length, 'access-mapping.html?status=expiring'],
+        ['Not started', 'gl-info', as.filter(a => a.status === 'Active' && a.from > today).length, 'access-mapping.html'],
+        ['Not usable', 'gl-off', 0, 'access-mapping.html']];
+      segs[3][2] = Math.max(0, as.length - segs[0][2] - segs[1][2] - segs[2][2]);
+      const tot = as.length, live = segs[0][2] + segs[1][2];
+      cards.push(`<a class="card gl-card" href="${R('access-mapping.html')}"><div class="gl-h"><span>Access assignments</span>${icon('chevron-right', 'flip-rtl')}</div>
+        <div class="gl-big"><b>${live}</b><span>of ${tot} usable today</span></div>
+        <div class="gl-stack" role="img" aria-label="${esc(segs.map(x => x[0] + ' ' + x[2]).join(', '))}">${segs.filter(x => x[2]).map(x => `<i class="${x[1]}" style="flex:${x[2]}" ${tip(x[0] + ': ' + x[2] + ' (' + pct(x[2], tot) + '%)')}></i>`).join('') || '<i class="gl-off" style="flex:1"></i>'}</div>
+        <ul class="gl-leg">${segs.map(x => `<li><i class="${x[1]}"></i><span>${esc(x[0])}</span><b>${x[2]}</b></li>`).join('')}</ul></a>`);
+    }
+    if (can('admin.security.users', 'view')) {
+      const US = UI.scopeFor('admin.security.users', 'view');
+      const us = db.users.filter(x => !x.emergency && x.login !== 'demo' && UI.userInScope(x, US));
+      const st = x => x.blocked || x.status === 'Locked' || x.status === 'Blocked' ? 'Locked or blocked' : x.status === 'Active' ? (UI.userUsable(x).ok ? 'Active' : 'Expired') : x.status === 'Pending activation' ? 'Pending activation' : x.status === 'Suspended' ? 'Suspended' : 'Inactive or expired';
+      const rows = ['Active', 'Pending activation', 'Locked or blocked', 'Suspended', 'Inactive or expired'].map(k => [k, us.filter(x => st(x) === k || (k === 'Inactive or expired' && st(x) === 'Expired')).length]);
+      const mx = Math.max(1, ...rows.map(r => r[1]));
+      cards.push(`<a class="card gl-card" href="${R('users.html')}"><div class="gl-h"><span>User accounts</span>${icon('chevron-right', 'flip-rtl')}</div>
+        <div class="gl-big"><b>${us.length}</b><span>${us.length === 1 ? 'account' : 'accounts'} in your scope</span></div>
+        <ul class="gl-bars">${rows.map(r => `<li ${tip(r[0] + ': ' + r[1])}><span>${esc(r[0])}</span><em><i style="width:${r[1] ? Math.max(4, r[1] * 100 / mx) : 0}%"></i></em><b>${r[1]}</b></li>`).join('')}</ul></a>`);
+    }
+    if (can('admin.org.company', 'view')) {
+      const rows = brs.map(b => { const chk = [['Contact number', !!b.phone], ['Email', !!b.email], ['Departments', db.departments.some(d => d.branchId === b.id)], ['Warehouse', db.warehouses.some(w => w.branchId === b.id)]];
+        return [b, chk.filter(c => c[1]).length, chk.filter(c => !c[1]).map(c => c[0])]; });
+      const done = rows.filter(r => r[1] === 4).length;
+      cards.push(`<a class="card gl-card" href="${R('companies.html')}"><div class="gl-h"><span>Branch setup</span>${icon('chevron-right', 'flip-rtl')}</div>
+        <div class="gl-big"><b>${done}</b><span>of ${rows.length} ${rows.length === 1 ? 'branch' : 'branches'} complete</span></div>
+        <ul class="gl-prog">${rows.slice(0, 4).map(([b, n, miss]) => `<li ${tip(b.name + ': ' + (miss.length ? 'missing ' + miss.join(', ').toLowerCase() : 'complete'))}><span translate="no">${esc(b.name)}</span><b>${n * 25}%</b><em><i class="${n === 4 ? 'gl-ok' : 'gl-warn'}" style="width:${n * 25}%"></i></em></li>`).join('')}</ul>
+        ${rows.length > 4 ? `<span class="gl-more">+${rows.length - 4} more</span>` : ''}</a>`);
+    }
+    if (can('admin.reports.audit', 'view')) {
+      const ev = (db.audit || []).filter(e => !UI.eventVisible || UI.eventVisible(e));
+      const days = []; const end = new Date(UI.today() + 'T00:00:00');
+      for (let i = 13; i >= 0; i--) { const d = new Date(end - i * 864e5); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); days.push([k, ev.filter(e => String(e.at || '').slice(0, 10) === k).length]); }
+      const sum = days.reduce((a, d) => a + d[1], 0), mx = Math.max(1, ...days.map(d => d[1]));
+      cards.push(`<a class="card gl-card" href="${R('audit.html')}"><div class="gl-h"><span>Administration activity</span>${icon('chevron-right', 'flip-rtl')}</div>
+        <div class="gl-big"><b>${sum}</b><span>${sum === 1 ? 'event' : 'events'} in the last 14 days</span></div>
+        <div class="gl-cols" role="img" aria-label="${esc(days.map(d => fmtWhen(d[0]) + ' ' + d[1]).join(', '))}">${days.map(d => `<span ${tip(fmtWhen(d[0]) + ': ' + d[1] + (d[1] === 1 ? ' event' : ' events'))}><i style="height:${d[1] ? Math.max(6, d[1] * 100 / mx) : 0}%"></i></span>`).join('')}</div>
+        <div class="gl-axis"><span>${esc(new Date(days[0][0] + 'T00:00:00').toLocaleDateString(window.I18N && I18N.rtl ? 'ar-KW' : 'en-GB', { day: '2-digit', month: 'short' }))}</span><span>Today</span></div></a>`);
+    }
+    return cards.length ? `<div class="hq-sec"><h2>At a glance</h2><span class="small muted">${esc(co.name || '')} · select a chart to open the screen</span></div><div class="gl-grid">${cards.join('')}</div>` : '';
+  }
+
+  /* Chart tooltips: one floating label for any mark with data-tip (mouse and keyboard). */
+  const tipEl = document.createElement('div'); tipEl.className = 'gl-tip'; tipEl.hidden = true; document.body.appendChild(tipEl);
+  function bindTips(root) {
+    const tp = tipEl;
+    const show = el => { tp.textContent = (window.I18N && I18N.t ? I18N.t(el.dataset.tip) : el.dataset.tip); tp.hidden = false; const r = el.getBoundingClientRect(); const w = tp.offsetWidth;
+      tp.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; tp.style.top = (r.top + scrollY - tp.offsetHeight - 8) + 'px'; };
+    $$('[data-tip]', root).forEach(el => { if (el.dataset.tipBound) return; el.dataset.tipBound = '1'; el.addEventListener('mouseenter', () => show(el)); el.addEventListener('focus', () => show(el)); el.addEventListener('mouseleave', () => tp.hidden = true); el.addEventListener('blur', () => tp.hidden = true); });
+    if (root !== document) tp.hidden = true;
+  }
+
+  /* Finance: revenue, expenses and profit for the branches in scope, and per department inside a branch.
+     Demo figures until Finance (Module 11) is connected; the same record always shows the same numbers,
+     and a branch total is always the sum of its departments. Departments, staff and setup are live data. */
+  const FIN = (() => {
+    const cid = co.id, S = UI.scopeFor('admin.org.company', 'view');
+    const brs = db.branches.filter(b => b.companyId === cid && b.status !== 'Inactive' && (!S || S.all || S.branch(b.id)));
+    if (!brs.length) return null;
+    const tip = (txt) => `data-tip="${esc(txt)}" tabindex="0"`;
+    const tz = (brs[0] || {}).timezone || co.timezone || '';
+    const cur = /Kolkata|Calcutta/.test(tz) ? 'INR' : /Riyadh/.test(tz) ? 'SAR' : /Dubai/.test(tz) ? 'AED' : 'KWD';
+    const short = v => { const a = Math.abs(v); return a >= 1e6 ? (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(1) + 'k' : String(Math.round(a)); };
+    /* Numbers keep their sign on the left in Arabic too: each figure is a left-to-right isolate. */
+    const iso = t => '\u2066' + t + '\u2069';
+    const money = v => iso((v < 0 ? '−' : '') + cur + ' ' + short(v));
+    const seed = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 1000) / 1000; };
+    const scale = cur === 'INR' ? 220 : cur === 'KWD' ? 1 : 12;
+    const months = []; { const d = new Date(UI.today() + 'T00:00:00'); for (let i = 5; i >= 0; i--) { const m = new Date(d.getFullYear(), d.getMonth() - i, 1); months.push(m.toLocaleString('en-GB', { month: 'short' })); } }
+    const sum = (list, k) => list.reduce((a, x) => a + (typeof k === 'function' ? k(x) : x[k]), 0);
+    /* One unit (department, or a branch without departments): six months of revenue and expense. */
+    const unit = (key, clinical, nSet) => { const r = seed(key + cid);
+      const rev0 = clinical ? (6000 + r() * 16000) * (1 + 0.25 * Math.min(nSet, 3)) * scale : 0;
+      const exp0 = clinical ? rev0 * (0.55 + r() * 0.2) : (1000 + r() * 1200) * scale;
+      const grow = months.map((_, i) => 0.8 + i * 0.04 + r() * 0.06), g5 = grow[5];
+      const rev = grow.map(g => Math.round(rev0 * g / g5)), exp = grow.map(g => Math.round(exp0 * (0.5 + (g / g5) * 0.5) * (0.98 + r() * 0.04)));
+      return { rev, exp }; };
+    const branchFin = brs.map(b => {
+      const deps = db.departments.filter(d => d.branchId === b.id && d.status === 'Active').map(d => Object.assign({ d }, unit(d.id, d.type !== 'Admin', (d.settings || []).length)));
+      /* A branch with no clinical department yet still earns: that income shows as one unassigned line. */
+      if (!deps.some(x => x.d.type !== 'Admin')) deps.push(Object.assign({ d: null }, unit(b.id, true, 2)));
+      const rev = months.map((_, i) => sum(deps, x => x.rev[i])), exp = months.map((_, i) => sum(deps, x => x.exp[i]));
+      const r = seed('col' + b.id), col = 0.78 + r() * 0.17;
+      return { b, deps, rev, exp, collected: Math.round(rev[5] * col) }; });
+    const pctTxt = (a, b) => b ? Math.round(a * 100 / b) : 0;
+    const chg = (now, prev, upGood) => { if (!prev) return ''; const c = Math.round((now - prev) * 100 / Math.abs(prev)); if (!c) return `<span class="fin-chg">Same as ${esc(months[4])}</span>`;
+      const good = (c > 0) === upGood; return `<span class="fin-chg ${good ? 'good' : 'bad'}">${icon(c > 0 ? 'trending-up' : 'trending-down')} ${iso((c > 0 ? '+' : '−') + Math.abs(c) + '%')}</span> vs ${esc(months[4])}`; };
+    const kpis = (rev, exp, colRate, outstanding) => { const p = rev[5] - exp[5], pp = rev[4] - exp[4], m = pctTxt(p, rev[5]), mp = pctTxt(pp, rev[4]);
+      const mc = m - mp;
+      return `<div class="fin-kpis">
+        <div class="card fin-kpi"><span><i class="fin-rev"></i>Revenue</span><b>${esc(money(rev[5]))}</b><small>${chg(rev[5], rev[4], true)}</small></div>
+        <div class="card fin-kpi"><span><i class="fin-exp"></i>Expenses</span><b>${esc(money(exp[5]))}</b><small>${chg(exp[5], exp[4], false)}</small></div>
+        <div class="card fin-kpi"><span>Profit</span><b class="${p < 0 ? 'fin-neg' : ''}">${esc(money(p))}</b><small>${chg(p, pp, true)}</small></div>
+        <div class="card fin-kpi"><span>Profit margin</span><b>${iso(m + '%')}</b><small>${mc ? `<span class="fin-chg ${mc > 0 ? 'good' : 'bad'}">${icon(mc > 0 ? 'trending-up' : 'trending-down')} ${iso((mc > 0 ? '+' : '−') + Math.abs(mc))} pts</span> vs ${esc(months[4])}` : `<span class="fin-chg">Same as ${esc(months[4])}</span>`}</small></div>
+        <div class="card fin-kpi"><span>Collections</span><b>${colRate}%</b><small>${esc(money(outstanding))} outstanding</small></div></div>`; };
+    const legend = `<ul class="fin-leg"><li><i class="fin-rev"></i>Revenue</li><li><i class="fin-exp"></i>Expenses</li></ul>`;
+    const rowsChart = (title, items) => { const mx = Math.max(1, ...items.map(x => Math.max(x.rev, x.exp)));
+      return `<div class="card fin-card"><div class="fin-h"><h3>${esc(title)}</h3><span class="grow"></span>${legend}</div>
+        <div class="fin-rows-h"><span>${esc(items.kind)}</span><span>Revenue and expenses · ${esc(months[5])}</span><span>Profit</span></div>
+        <ul class="fin-rows">${items.map(x => { const p = x.rev - x.exp;
+          return `<li ${tip(x.name + ': revenue ' + money(x.rev) + ', expenses ' + money(x.exp) + ', profit ' + money(p))}><span class="fin-n" translate="no">${esc(x.name)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>
+            <span class="fin-bars"><i class="fin-rev" style="width:${x.rev ? Math.max(1, x.rev * 100 / mx) : 0}%"></i><i class="fin-exp" style="width:${x.exp ? Math.max(1, x.exp * 100 / mx) : 0}%"></i></span>
+            <span class="fin-p ${p < 0 ? 'fin-neg' : ''}">${esc(money(p))}<small>${x.rev ? iso(pctTxt(p, x.rev) + '%') + ' margin' : 'Cost centre'}</small></span></li>`; }).join('')}</ul></div>`; };
+    const trendChart = (title, rev, exp) => { const mx = Math.max(1, ...rev, ...exp);
+      return `<div class="card fin-card"><div class="fin-h"><h3>${esc(title)}</h3><span class="grow"></span>${legend}</div>
+        <div class="fin-cols" role="img" aria-label="${esc(months.map((m, i) => `${m}: revenue ${money(rev[i])}, expenses ${money(exp[i])}`).join('; '))}">${months.map((m, i) => `<span ${tip(m + ': revenue ' + money(rev[i]) + ' · expenses ' + money(exp[i]) + ' · profit ' + money(rev[i] - exp[i]))}><i class="fin-rev" style="height:${rev[i] * 100 / mx}%"></i><i class="fin-exp" style="height:${exp[i] * 100 / mx}%"></i></span>`).join('')}</div>
+        <div class="fin-axis">${months.map((m, i) => `<span>${esc(m)}<b class="${rev[i] - exp[i] < 0 ? 'fin-neg' : ''}">${iso((rev[i] - exp[i] < 0 ? '−' : '') + esc(short(rev[i] - exp[i])))}</b></span>`).join('')}</div>
+        <div class="fin-axis-l"><span>Profit per month in ${esc(cur)}, under each month</span></div></div>`; };
+    function body(sel) {
+      const one = branchFin.find(f => f.b.id === sel);
+      if (!one) {
+        const rev = months.map((_, i) => sum(branchFin, f => f.rev[i])), exp = months.map((_, i) => sum(branchFin, f => f.exp[i])), colT = sum(branchFin, 'collected');
+        const items = branchFin.map(f => ({ id: f.b.id, name: f.b.name, sub: (n => n + (n === 1 ? ' active department' : ' active departments'))(f.deps.filter(x => x.d).length), rev: f.rev[5], exp: f.exp[5] })).sort((a, b) => (b.rev - b.exp) - (a.rev - a.exp)); items.kind = 'Branch';
+        const rows = branchFin.map(f => { const b = f.b, users = new Set(db.assignments.filter(a => a.branchId === b.id && a.status === 'Active' && UI.assignmentUsable(a).ok).map(a => a.userId)).size;
+          const dep = f.deps.filter(x => x.d).length, wh = db.warehouses.filter(w => w.branchId === b.id).length;
+          const pc = [!!b.phone, !!b.email, dep > 0, wh > 0].filter(Boolean).length * 25, p = f.rev[5] - f.exp[5];
+          return `<tr><td><button class="fin-open" type="button" data-fin="${esc(b.id)}" translate="no">${esc(b.name)}</button><div class="small muted mono">${esc(b.code || '')}</div></td>
+            <td class="num">${esc(money(f.rev[5]))}</td><td class="num">${esc(money(f.exp[5]))}</td><td class="num ${p < 0 ? 'fin-neg' : ''}"><b>${esc(money(p))}</b><div class="small muted">${iso(pctTxt(p, f.rev[5]) + '%')} margin</div></td>
+            <td class="num">${pctTxt(f.collected, f.rev[5])}%</td><td class="num">${dep}</td><td class="num">${wh}</td><td class="num">${users}</td>
+            <td><span class="badge ${pc === 100 ? 'b-ok' : 'b-warn'}">${pc === 100 ? 'Complete' : pc + '%'}</span></td></tr>`; }).join('');
+        return kpis(rev, exp, pctTxt(colT, rev[5]), rev[5] - colT)
+          + `<div class="fin-grid">${rowsChart('By branch', items)}${trendChart('Last 6 months · all branches', rev, exp)}</div>`
+          + `<div class="card fin-tbl"><div class="card-head"><h3>${icon('building-2')} Branch comparison</h3><div class="actions"><span class="small muted">Select a branch to see its departments</span>${can('admin.org.company', 'view') ? `<a class="hx-link" href="${R('companies.html')}">Open branches →</a>` : ''}</div></div>
+            <div class="table-wrap"><table class="tbl"><thead><tr><th>Branch</th><th class="num">Revenue</th><th class="num">Expenses</th><th class="num">Profit</th><th class="num">Collected</th><th class="num">Departments</th><th class="num">Warehouses</th><th class="num">Staff</th><th>Setup</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      }
+      const f = one, b = f.b;
+      const items = f.deps.map(x => x.d ? { name: x.d.name, sub: x.d.type + ((x.d.settings || []).length ? ' · ' + x.d.settings.join(', ') : ''), rev: x.rev[5], exp: x.exp[5], d: x.d, x }
+        : { name: 'Hospital services', sub: 'Not yet linked to a clinical department', rev: x.rev[5], exp: x.exp[5], x }).sort((a, c) => (c.rev - c.exp) - (a.rev - a.exp)); items.kind = 'Department';
+      const rows = items.map(it => { const p = it.rev - it.exp, prevP = it.x ? it.x.rev[4] - it.x.exp[4] : null;
+        return `<tr><td><b translate="no">${esc(it.name)}</b>${it.d ? `<div class="small muted mono">${esc(it.d.code)}</div>` : ''}</td><td>${it.d ? `<span class="tag">${esc(it.d.type)}</span>` : '—'}</td>
+          <td class="num">${it.rev ? esc(money(it.rev)) : '—'}</td><td class="num">${esc(money(it.exp))}</td><td class="num ${p < 0 ? 'fin-neg' : ''}"><b>${esc(money(p))}</b></td><td class="num">${it.rev ? iso(pctTxt(p, it.rev) + '%') : '—'}</td>
+          <td class="num">${prevP == null ? '—' : (p - prevP > 0 ? iso('+' + money(p - prevP)) : esc(money(p - prevP)))}</td></tr>`; }).join('');
+      return kpis(f.rev, f.exp, pctTxt(f.collected, f.rev[5]), f.rev[5] - f.collected)
+        + `<div class="fin-grid">${rowsChart('By department · ' + b.name, items)}${trendChart('Last 6 months · ' + b.name, f.rev, f.exp)}</div>`
+        + `<div class="card fin-tbl"><div class="card-head"><h3>${icon('layers')} Departments in ${esc(b.name)}</h3><div class="actions"><span class="small muted">Admin departments are cost centres: expenses only</span>${can('admin.masters.dept', 'view') ? `<a class="hx-link" href="${R('departments.html')}">Open departments →</a>` : ''}</div></div>
+          <div class="table-wrap"><table class="tbl"><thead><tr><th>Department</th><th>Type</th><th class="num">Revenue</th><th class="num">Expenses</th><th class="num">Profit</th><th class="num">Margin</th><th class="num">Profit change vs ${esc(months[4])}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    }
+    const KEY = 'orbit.homeFin.' + cid;
+    let sel = brs.length === 1 ? brs[0].id : (sessionStorage.getItem(KEY) || 'all');
+    if (sel !== 'all' && !brs.some(b => b.id === sel)) sel = 'all';
+    const pills = () => brs.length < 2 ? '' : `<div class="fin-pills" role="tablist" aria-label="Show finance for">${[['all', 'All branches']].concat(brs.map(b => [b.id, b.name])).map(([id, n]) => `<button type="button" role="tab" data-fin="${esc(id)}" aria-selected="${sel === id}" ${id === 'all' ? '' : 'translate="no"'}>${esc(n)}</button>`).join('')}</div>`;
+    const html = () => `<div class="fin"><div class="hq-sec fin-sec"><h2>Finance</h2><span class="small muted">${brs.length === 1 ? esc(brs[0].name) + ' · departments' : brs.length + ' branches in your scope · select a branch to see its departments'}</span><span class="grow"></span><span class="badge b-warn bv-demo" title="Live figures will come from Finance (Module 11)">${icon('flask-conical')} Demo figures</span></div>
+      ${pills()}<div id="finBody" aria-live="polite">${body(sel)}</div></div>`;
+    const pick = (id) => { sel = id; sessionStorage.setItem(KEY, id);
+      $$('.fin-pills [data-fin]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.fin === id)));
+      $('#finBody').innerHTML = body(id); bindFin(); bindTips($('#finBody')); };
+    function bindFin() { $$('[data-fin]').forEach(x => { if (x.dataset.bound) return; x.dataset.bound = '1'; x.addEventListener('click', () => pick(x.dataset.fin)); }); }
+    return { html, bindFin };
+  })();
+  /* FRD v1.4 scope: only Administration is shown, so Home is the administration home (greeting, quick actions,
+     at a glance, recent activity, Orbit Insights and the workspace). The operations dashboard (HomeDash) is
+     hidden, not removed: it comes back when other modules are shown again (SHOWN_MODULES in data.js). */
+  const adminOnly = db.modules.every(m => m.id === 'admin' || m.hidden);
+  /* Your modules: the main area of Home, right under the greeting. The search shows only when there is something to search. */
+  /* One module only (today Administration, whose screens are already in the menu): the block is not shown, but its
+   * elements stay so the code path is the same; with two or more modules the tiles show again (FRD §3), and with
+   * none the empty state shows (HOM-07). */
+  const modsBlock = mods.length === 1 ? `<div hidden><input type="hidden" id="q" value=""><div id="favWrap"></div><div id="mods"></div></div>` : `
+    <div class="hm-sec-h">
+      <h2>Your modules</h2><span class="tag" id="modCount">${mods.length}</span>
+      <div class="grow"></div>
+      ${mods.length ? `<div class="search hm-q" style="width:300px">${icon('search')}<input class="input" id="q" placeholder="Search modules and screens" aria-label="Search modules and screens"></div>` : '<input type="hidden" id="q" value="">'}
+      <div class="btn-group" role="group" aria-label="Layout" ${mods.length <= 2 ? 'hidden' : ''}><button class="btn sm ${prefs.layout !== 'list' ? 'on' : ''}" data-l="tiles" aria-pressed="${prefs.layout !== 'list'}">${icon('layout-grid')} Tiles</button><button class="btn sm ${prefs.layout === 'list' ? 'on' : ''}" data-l="list" aria-pressed="${prefs.layout === 'list'}">${icon('list')} List</button></div>
+    </div>
+    <div id="favWrap"></div>
+    <div id="mods" aria-live="polite"></div>
+`;
+  $('#page').innerHTML = `
+    ${adminOnly ? `
+    <section class="hq-head">
+      <div class="hq-hi">
+        <span class="hq-date">${esc(dayTxt)} · ${esc(br.name || '')}</span>
+        <h1>${greet}, ${esc(firstName)}</h1>
+        ${mods.length ? `<p>Everything you manage for <b translate="no">${esc(co.name || 'your hospital')}</b>, one click away.</p>` : `<p>You are signed in to <b translate="no">${esc(co.name || 'your hospital')}</b>. No modules are available to you here yet.</p>`}
+      </div>
+      <div class="hq-acts">
+        ${quick.slice(0, 3).map((q, i) => `<a class="btn ${i === 0 ? 'primary' : ''}" href="${R(q[4])}">${icon(q[0])} ${esc(q[2])}</a>`).join('')}
+        ${ctxs.length > 1 ? `<button class="btn" id="hSwitch">${icon('arrow-right-left')} Switch context</button>` : ''}
+      </div>
+    </section>
+    ${modsBlock}
+
+    ${isAdmin ? glance() : ''}
+
+    ${isAdmin ? (() => {
+      /* Real time order, every time shown in this context's timezone (events from other branches included). */
+      const stamp = e => window.Kit && Kit.evStamp ? Kit.evStamp(e) : String(e.at || '').slice(0, 16);
+      const ev = (db.audit || []).filter(e => !UI.eventVisible || UI.eventVisible(e)).slice(0, 40).sort((a, b) => window.Kit && Kit.byEvTime ? Kit.byEvTime(a, b) : 0).slice(0, 15);
+      const tone = o => o === 'Success' ? 'ok' : o === 'Denied' || o === 'Failure' ? 'err' : 'neutral';
+      return `<div class="hx-two">
+      <div class="card hx-card"><div class="card-head"><h3>Recent administration activity</h3><div class="actions">${can('admin.reports.audit', 'view') ? `<a class="hx-link" href="${R('audit.html')}">View all →</a>` : ''}</div></div>
+        ${ev.length ? `<ul class="hq-feed">${ev.map((e, i) => {
+            const day = fmtWhen(stamp(e)).slice(0, 11), prev = i ? fmtWhen(stamp(ev[i - 1])).slice(0, 11) : '';
+            const bad = e.outcome && e.outcome !== 'Success';
+            return `${day !== prev ? `<li class="hq-day">${esc(day === fmtWhen(UI.nowStamp()).slice(0, 11) ? 'Today' : day)}</li>` : ''}<li class="hq-ev"><span class="avatar ${UI.avatarTone(e.actor || '?')}" translate="no">${esc(UI.initials(e.actor || '?'))}</span><div class="hq-ev-t"><b>${esc(e.action || '')}</b><small>${esc(e.actor || '')}${e.record ? ' · ' + esc(e.record) : ''}</small></div>${bad ? `<span class="badge b-err">${esc(e.outcome)}</span>` : ''}<time>${esc(stamp(e).slice(11, 16))}</time></li>`;
+          }).join('')}</ul>`
+          : `<div class="att-ok">${icon('circle-check')}<span>No activity yet.</span></div>`}
+      </div>
+      <div class="hq-side">
+      <div class="card hx-card hq-ins"><div class="card-head"><h3><span class="hx-ins-ico">${icon('sparkles')}</span> Orbit Insights</h3></div>
+        ${attention.length ? `<ul class="hx-ins">${attention.slice(0, 3).map(x => `<li><span class="dot ${x[1]}"></span><div><small>${esc(/approval/i.test(x[2]) ? 'Approvals' : /account|finance/i.test(x[2]) ? 'Finance mapping' : /HR/i.test(x[2]) ? 'HR' : 'Access')}</small><p>${x[3]} · ${esc(x[2])}</p>${x[4] ? `<a class="hx-link" href="${R(x[4])}">Review →</a>` : ''}</div></li>`).join('')}</ul>`
+          : `<ul class="hx-ins"><li><span class="dot ic-ok"></span><div><small>All clear</small><p>Nothing needs your attention in your scope.</p></div></li></ul>`}
+      </div>
+      ${wsCard}
+      </div>
+    </div>`;
+    })() : ''}
+
+    ${isAdmin ? '' : `<div class="hq-solo">${wsCard}</div>`}` : `${HomeDash.html({ greet, name: firstName, hospital: br.name || co.name || '', date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), approvalsHref: can('admin.security.reviews', 'view') ? R('access-reviews.html') : '' })}${modsBlock}`}
+`;
+
+  /* Chart tooltips: one floating label for any mark with data-tip (mouse and keyboard). */
+  bindTips(document);
+  if (!adminOnly) HomeDash.bind($('#page'));
+  if (isAdmin && FIN && !adminOnly) FIN.bindFin();
+
+  /* HOM-03: case-insensitive search over the Administration screens, with an empty state that clears it. */
+  { const q = $('#hqQ');
+    if (q) {
+      const run = () => { const v = q.value.trim().toLowerCase(); let n = 0;
+        $$('#hqTiles .hq-tile').forEach(a => { const on = !v || a.dataset.q.includes(v); a.hidden = !on; if (on) n++; });
+        $('#hqNone').classList.toggle('hidden', n > 0); $('#hqTiles').classList.toggle('hq-searching', !!v); };
+      q.addEventListener('input', run);
+      q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; run(); } });
+      $('#hqClear').addEventListener('click', () => { q.value = ''; run(); q.focus(); });
+    } }
+
+  // Change password and profile live in the user menu (ui.js); open them from here as well.
+  const viaMenu = (a) => { const b = $('#meBtn'); if (!b) return; b.click(); setTimeout(() => { const x = document.querySelector('.menu [data-a="' + a + '"]'); x && x.click(); }, 0); };
+  const openPwd = () => (UI.openChangePassword ? UI.openChangePassword() : viaMenu('pwd'));
+  $('#pwd2') && $('#pwd2').addEventListener('click', (e) => { e.stopPropagation(); openPwd(); });
+  $('#prof') && $('#prof').addEventListener('click', (e) => { e.stopPropagation(); UI.openMyProfile ? UI.openMyProfile() : viaMenu('profile'); });
+  [$('#sw'), $('#hSwitch')].forEach(b => b && b.addEventListener('click', () => $('#ctxBtn').click()));
+
+  /* Conveniences: recents are kept per user and re-checked against the current permissions before display. */
+  function recentAllowed(r) {
+    const [path, qs] = String(r.href || '').split('#')[0].split('?');
+    if (path === 'home.html') return true;
+    if (path === 'admin.html') return hasAnyAdmin();
+    if (path === 'module.html') { const id = new URLSearchParams(qs || '').get('m'); return mods.some(m => m.id === id); }
+    for (const m of db.modules) for (const sb of m.subs) for (const o of sb.opts) if (o.page === path) return (m.status || 'Active') === 'Active' && can(o.id, 'view');
+    return false;   // default deny
+  }
+  const recent = (prefs.recent || []).filter(recentAllowed);
+  /* Recently opened screens: a slim strip of links under the tiles, only screens the user can still open. */
+  /* No separate Recently opened strip: the quick-access tiles below already lead with recently opened screens. */
+  /* Quick access: one row of the screens this admin opens most (recent first), with View all for the rest.
+   * Search always looks through every screen. The choice to keep all open is remembered. */
+  { const grid = $('#hqTiles'), q = $('#hqQ'); const tiles = grid ? $$('.hq-tile', grid) : [];
+    if (tiles.length > 4) {
+      const file = h => String(h || '').split('#')[0].split('?')[0].split('/').pop();
+      /* Most used first: how many times this user opened each screen. Before there is any history, the
+       * everyday admin screens lead: Users, Access mapping, Roles, Departments. */
+      const usage = prefs.usage || {}, DEF = ['users.html', 'access-mapping.html', 'roles.html', 'departments.html'];
+      const uses = a => usage[file(a.getAttribute('href'))] || 0;
+      const def = a => { const i = DEF.indexOf(file(a.getAttribute('href'))); return i < 0 ? 99 : i; };
+      const top = tiles.map((a, i) => ({ a, i, u: uses(a), d: def(a) })).sort((x, y) => y.u - x.u || x.d - y.d || x.i - y.i).slice(0, 4);
+      top.forEach((t, k) => { t.a.classList.add('hq-top'); t.a.style.setProperty('--qo', k); });
+      const KEY = 'orbit.hqAll';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn sm hq-all'; btn.id = 'hqAll';
+      const sec = $('.hq-sec'); sec.appendChild(btn);
+      $('.hq-sec .small.muted').textContent = 'Your most used screens';
+      const set = (all) => { grid.classList.toggle('hq-few', !all); btn.innerHTML = all ? `${icon('chevron-up')}<span>Show less</span>` : `${icon('layout-grid')}<span>View all ${tiles.length}</span>`; btn.setAttribute('aria-expanded', String(all)); $('.hq-sec .small.muted').textContent = all ? 'All screens, by group' : 'Your most used screens';  };
+      let all = localStorage.getItem(KEY) === '1'; set(all);
+      btn.addEventListener('click', () => { all = !all; localStorage.setItem(KEY, all ? '1' : '0'); set(all); });
+      if (q) q.addEventListener('input', () => grid.classList.toggle('hq-searching', !!q.value.trim()));
+    } }
+
+  function href(m) { return R(m.inScope === false ? 'module.html?m=' + m.id : (m.home || 'module.html?m=' + m.id)); }
+  const isFav = (m) => (prefs.favs || []).includes(m.id);
+  const star = (m, cls) => `<button class="${cls} ${isFav(m) ? 'on' : ''}" data-fav="${m.id}" aria-pressed="${isFav(m)}" aria-label="${isFav(m) ? 'Remove ' + esc(m.name) + ' from' : 'Add ' + esc(m.name) + ' to'} favourites" title="${isFav(m) ? 'Remove from' : 'Add to'} favourites">${icon('star')}</button>`;
+  const scr = (n) => plural(n, 'screen');
+  function tile(m) {
+    const n = screensOf(m).length;
+    return `<a class="mod hm-tile" href="${href(m)}">${star(m, 'fav')}<span class="tile ${m.tile}">${icon(m.icon)}</span><div class="hm-t-body"><b>${esc(m.name)}</b><span class="hm-desc">${esc(m.desc)}</span></div><div class="hm-t-foot"><span class="tag">${scr(n)}</span></div></a>`;
+  }
+  function listRow(m) {
+    const sc = screensOf(m);
+    const chips = isAdminMod(m) ? sc.slice(0, 6).map(o => `<a class="chip" href="${R(o.page)}">${icon(o.icon || m.icon)}${esc(o.name)}</a>`).join('') : `<span class="chip">${icon('info')}Screens coming soon</span>`;
+    return `<div class="hm-row" role="listitem"><a class="hm-main" href="${href(m)}"><span class="tile ${m.tile}">${icon(m.icon)}</span><span class="hm-name"><b>${esc(m.name)}</b><span>${esc(m.desc)}</span></span></a>
+      <span class="hm-links">${chips}</span>
+      <a class="hm-n" href="${href(m)}" title="Open ${esc(m.name)}">${scr(sc.length)}${icon('chevron-right')}</a>${star(m, 'icon-btn hm-star')}</div>`;
+  }
+  function tileGrid(list) {
+    const w = $('#mods').clientWidth || 1200, maxC = Math.max(2, Math.floor((w + 14) / (236 + 14)));
+    const gapOf = (c) => (c - list.length % c) % c;
+    let cols = maxC;
+    if (maxC > 3 && gapOf(maxC - 1) <= gapOf(maxC) - 2) cols = maxC - 1;
+    let best = gapOf(cols);
+    if (list.length < cols) { cols = Math.max(list.length, 2); best = 0; }
+    const fill = best ? `<button class="hm-fill" id="hmFind" style="grid-column:span ${best}">${icon('search')}<b>Looking for a screen?</b><span>Search every screen you can open in this context.</span><span class="kbd">⌘K</span></button>` : '';
+    /* Compact tiles of a fixed width: they look the same with one module or many. */
+    return `<div class="hm-grid hm-grid-fix">${list.map(tile).join('')}</div>`;
+  }
+  /* Few modules (this demo has one): show each module with its screens directly, grouped like its menu. */
+  function featureView(list) {
+    return list.map(m => {
+      const groups = UI.moduleScreens(m).map(g => ({ sub: g.sub, opts: g.opts.filter(o => o.nav !== false) })).filter(g => g.opts.length);
+      return `<div class="card hm-feature">
+        <div class="hm-f-head"><span class="tile ${m.tile}">${icon(m.icon)}</span><div class="grow"><b>${esc(m.name)}</b><span>${esc(m.desc)} · ${scr(screensOf(m).length)}</span></div>${star(m, 'icon-btn hm-star')}<a class="btn sm" href="${href(m)}">${icon('layout-dashboard')} Overview</a></div>
+        <div class="hm-f-groups">${groups.map(g => `<div><div class="group-h">${esc(g.sub.name)}</div><div class="hm-f-screens">${g.opts.map(o => `<a class="hm-f-screen" href="${R(o.page)}"><span class="tile ${m.tile}">${icon(o.icon || m.icon)}</span><b>${esc(o.name)}</b>${icon('chevron-right', 'mute')}</a>`).join('')}</div></div>`).join('')}</div>
+      </div>`;
+    }).join('');
+  }
+  function listView(list) { return `<div class="card hm-list" role="list">${list.map(listRow).join('')}</div>`; }
+
+  /* HOM-07: a loading failure is not the same as "no access". Add ?fail=modules to see it once. */
+  let failOnce = UI.param('fail') === 'modules';
+  function loadModules() {
+    if (failOnce) { failOnce = false; throw new Error('Module service did not respond'); }
+    return mods;
+  }
+  function showLoadError() {
+    const ref = 'ERR-' + String(Date.now()).slice(-6);
+    $('#favWrap').innerHTML = '';
+    $('#mods').hidden = false; $('#mods').innerHTML = `<div class="card empty" role="alert">${icon('cloud-off')}<b>Modules could not be loaded</b><span>This is a temporary problem and does not change your access. Try again, or contact the IT Helpdesk if it continues.</span>
+      <div style="margin-top:12px"><button class="btn sm primary" id="retry">${icon('refresh-cw')} Retry</button></div><div class="small mute" style="margin-top:10px">Reference ${ref}</div></div>`;
+    $('#retry').addEventListener('click', () => draw());
+  }
+  function draw() {
+    let all;
+    try { all = loadModules(); } catch (e) { showLoadError(); return; }
+    const q = $('#q').value.trim().toLowerCase();       // HOM-03 case-insensitive
+    const list = all.filter(m => (m.name + ' ' + m.desc + ' ' + screensOf(m).map(o => o.name).join(' ')).toLowerCase().includes(q));
+    const favList = all.filter(isFav);
+    $('#favWrap').innerHTML = !q && favList.length ? `<div class="hm-favs"><span class="hm-fav-l">${icon('star')} Favourites</span>${favList.map(m => `<a class="hm-fav" href="${href(m)}"><span class="tile ${m.tile}">${icon(m.icon)}</span>${esc(m.name)}<button class="hm-unfav" data-fav="${m.id}" aria-label="Remove ${esc(m.name)} from favourites" title="Remove from favourites">${icon('x')}</button></a>`).join('')}</div>` : '';
+    if (!all.length) {   // HOM-07 no authorized modules
+      $('#mods').innerHTML = `<div class="card empty">${icon('lock')}<b>No modules are available in this context</b><span>Your assignment exists but gives no screen permissions here. ${ctxs.length > 1 ? 'Switch to another context, or contact' : 'Contact'} your access administrator.</span></div>`;
+    } else if (!list.length) {
+      $('#mods').innerHTML = `<div class="card empty">${icon('search')}<b>No module matches "${esc(q)}"</b><button class="btn sm" id="clr" style="margin-top:10px">Clear search</button></div>`;
+      $('#clr').addEventListener('click', () => { $('#q').value = ''; draw(); $('#q').focus(); });
+    } else $('#mods').innerHTML = prefs.layout === 'list' ? listView(list) : tileGrid(list);
+    $$('[data-fav]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const id = b.dataset.fav; prefs.favs = (prefs.favs || []).includes(id) ? prefs.favs.filter(x => x !== id) : (prefs.favs || []).concat(id); savePrefs(); draw(); }));
+    const f = $('#hmFind'); if (f) f.addEventListener('click', () => UI.openPalette());
+  }
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (prefs.layout !== 'list') draw(); }, 120); });
+  $('#q').addEventListener('input', draw);
+  $$('[data-l]').forEach(b => b.addEventListener('click', () => { prefs.layout = b.dataset.l; savePrefs(); $$('[data-l]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draw(); }));
+  draw();
+}
+</script>
+</body>
+</html>

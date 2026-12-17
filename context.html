@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose where you work · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=824571a887">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=824571a887">
+<link rel="stylesheet" href="assets/premium.css?v=824571a887">
+<script src="assets/store.js?v=824571a887"></script><script src="assets/icons.js?v=824571a887"></script><script src="assets/data.js?v=824571a887"></script><script src="assets/data-core.js?v=824571a887"></script><script src="assets/data-settings.js?v=824571a887"></script><script src="assets/i18n-ar.js?v=824571a887"></script><script src="assets/i18n.js?v=824571a887"></script><script src="assets/titlecase.js?v=824571a887"></script><script src="assets/ui.js?v=824571a887"></script><script src="assets/workspace.js?v=824571a887"></script><script src="assets/live.js?v=824571a887"></script><script src="assets/keys.js?v=824571a887"></script><script src="assets/combo.js?v=824571a887"></script><script src="assets/mpick.js?v=824571a887"></script><script src="assets/bilingual.js?v=824571a887"></script>
+<style>
+/* ===== Choose a workspace: the last sign-in step, in the same design as the sign-in page =====
+ * Same brand panel (department orbit), language switch, text, card and button sizes and footer as login.html.
+ * Page tokens use the --lg- prefix so the system variables (--line, --error, ...) are not changed. */
+.to-page {
+  --lg-navy: #1F3566; --lg-navy-hover: #18294F; --lg-teal: #33817F; --lg-aqua: #62C6CA;
+  --lg-panel: #16264A; --lg-ink: #2A2B2D; --lg-mist: #F2F7F8;
+  --lg-muted: #5B6475; --lg-border: #CBD4DE; --lg-border-hover: #9EABBA; --lg-ph: #7A8494; --lg-line: #E4E9EE;
+  --lg-ring: color-mix(in srgb, var(--lg-aqua) 25%, transparent);
+  --lg-radius: 10px;
+  --lg-head: 'Montserrat', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --lg-ui: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --edge-y: 40px; --edge-x: 56px;
+  display: grid; grid-template-columns: 42fr 58fr; min-height: 100vh;
+  font-family: var(--lg-ui); font-size: 16px; line-height: normal; font-feature-settings: normal; font-variant-numeric: normal;
+  color: var(--lg-ink); background: #fff; -webkit-font-smoothing: antialiased;
+}
+[dir="rtl"] .to-page { --lg-head: 'IBM Plex Sans Arabic', sans-serif; --lg-ui: 'IBM Plex Sans Arabic', sans-serif; }
+body { margin: 0; background: #fff; }
+html { scrollbar-gutter: auto; }
+
+/* ---------- Left: department orbit (as on the sign-in page) ---------- */
+.to-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: var(--edge-y) var(--edge-x); background: var(--lg-panel); color: #fff; }
+.to-brand::after { content: ""; position: absolute; left: 50%; top: 60%; width: 900px; height: 900px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(98, 198, 202, .10), transparent 60%); pointer-events: none; }
+.to-brand .to-headline { position: relative; margin: 4px 0 0; font-family: var(--lg-head); font-weight: 300; font-size: clamp(34px, 3vw, 46px); line-height: 1.12; letter-spacing: -.01em; color: #fff; }
+.to-brand .to-headline span { display: inline-block; margin-top: 2px; color: var(--lg-aqua); font-weight: 700; letter-spacing: -.015em; }
+[dir="rtl"] .to-brand .to-headline { line-height: 1.45; letter-spacing: -.01em !important; }
+[dir="rtl"] .to-brand .to-headline span { letter-spacing: -.015em !important; }
+.to-page :is(.to-headline, .to-lede, .to-by) { text-wrap: wrap; }
+.to-lede { position: relative; max-width: 440px; margin: 20px 0 0; font-size: 16px; font-weight: 400; line-height: 1.65; color: #B4BFD3; }
+.to-by { position: relative; height: 20px; margin: 0; font-size: 13px; line-height: 20px; color: #8E9BB5; }
+.to-orbit { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 24px 0; }
+.to-orbit svg { width: 100%; height: 100%; max-width: 600px; max-height: min(540px, 62vh); overflow: visible; }
+.to-node { cursor: default; transition: opacity .2s; }
+.to-node circle.bg { fill: #1A2B54; stroke: rgba(98, 198, 202, .28); stroke-width: 1.2; transition: fill .2s, stroke .2s; }
+.to-node path { fill: none; stroke: #9FB3CB; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.to-node text { fill: #9FAEC6; font: 500 17px var(--lg-ui); text-anchor: middle; transition: fill .2s; }
+.to-node:hover circle.bg { fill: #22396B; stroke: var(--lg-aqua); }
+.to-node:hover path { stroke: #DDF1F2; }
+.to-node:hover text { fill: var(--lg-aqua); }
+[dir="rtl"] .to-node text { direction: rtl; unicode-bidi: normal; }
+
+/* ---------- Right: language switch, the workspace list and the footer ---------- */
+.to-auth { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 var(--edge-x); background: #fff; }
+.to-lang { position: absolute; top: var(--edge-y); inset-inline-end: var(--edge-x); z-index: 2; }
+.to-lang-switch { display: flex; gap: 2px; height: 40px; padding: 4px; border: 1px solid var(--lg-border); border-radius: 999px; background: #fff; }
+.to-lang-switch button { min-width: 44px; height: 30px; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--lg-muted); font: 600 13px 'Inter', system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; transition: background-color .15s, color .15s; }
+.to-lang-switch button[lang="ar"] { font: 600 15px 'IBM Plex Sans Arabic', sans-serif; letter-spacing: 0; }
+[dir="rtl"] .to-lang-switch button[lang="en"] { letter-spacing: .04em !important; }
+.to-lang-switch button:hover { color: var(--lg-ink); }
+.to-lang-switch button[aria-pressed="true"] { background: var(--lg-navy); color: #fff; cursor: default; }
+.to-lang-switch button:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 1px; }
+
+.to-auth .auth-card { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 420px; margin: 0; padding: 96px 0 24px; }
+.to-auth .auth-card .cx-panel { padding: 0; border: 0; background: none; box-shadow: none; }
+.to-auth .auth-card h2:not(.sr) { margin: 0; font-family: var(--lg-head); font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--lg-ink); }
+.to-auth .auth-card .sub { margin: 8px 0 24px; font-size: 14.5px; line-height: 1.6; color: var(--lg-muted); }
+.to-auth .auth-card .steps { margin-bottom: 20px; }
+.to-auth .auth-card .steps .st .ico { width: 14px; height: 14px; }
+.to-auth .auth-card .callout { margin: 0 0 16px; border-radius: var(--lg-radius); line-height: 1.45; }
+.to-auth .auth-card .callout .ico { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.la-ico { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px; border-radius: 16px; }
+.la-ico .ico { width: 26px; height: 26px; }
+.la-ico.info { background: var(--info-bg); color: var(--info); }
+
+/* Search (shown when there are more than six workspaces): the sign-in field */
+.cx-search { position: relative; margin-bottom: 14px; }
+body .to-auth .auth-card .cx-search .input { height: 50px !important; margin: 0; padding-inline: 46px 16px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius) !important; background: #fff; color: var(--lg-ink); font: 400 16px var(--lg-ui) !important; box-shadow: none; }
+body .to-auth .auth-card .cx-search .input::placeholder { color: var(--lg-ph); opacity: 1; }
+body .to-auth .auth-card .cx-search .input:hover { border-color: var(--lg-border-hover); }
+body .to-auth .auth-card .cx-search .input:focus { outline: none; border-color: var(--lg-teal) !important; box-shadow: 0 0 0 4px var(--lg-ring) !important; }
+body .to-auth .auth-card .cx-search > .ico { inset-inline-start: 16px; width: 18px; height: 18px; color: var(--lg-muted); }
+body .to-auth .auth-card .cx-search:focus-within > .ico { color: var(--lg-teal); }
+
+/* Workspace cards: one choice each (radio group) */
+.cx-list { display: flex; flex-direction: column; gap: 10px; max-height: min(48vh, 460px); overflow-y: auto; padding: 4px; margin: -4px; }
+.cx-group { display: flex; align-items: center; gap: 6px; margin: 10px 2px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lg-muted); }
+.cx-group:first-child { margin-top: 0; }
+.cx-group .ico { width: 14px; height: 14px; }
+.cx-card { display: flex; align-items: flex-start; gap: 12px; width: 100%; margin: 0; padding: 14px 16px; border: 1px solid var(--lg-border); border-radius: var(--lg-radius); background: #fff; font: inherit; color: var(--lg-ink); text-align: start; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; }
+.cx-card:hover { border-color: var(--lg-border-hover); }
+.cx-card.on { border-color: var(--lg-navy); background: var(--lg-mist); box-shadow: inset 0 0 0 1px var(--lg-navy); }
+.cx-card:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; }
+.cx-card .tile { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--lg-radius); color: var(--lg-navy); }
+.cx-card .tile .ico { width: 18px; height: 18px; }
+.cx-t { flex: 1; min-width: 0; display: block; }
+.cx-t > b { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 15px; font-weight: 600; color: var(--lg-ink); }
+.cx-path { display: block; margin-top: 3px; font-size: 13.5px; color: var(--lg-muted); }
+.cx-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--lg-muted); }
+.cx-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.cx-meta .ico { width: 14px; height: 14px; color: var(--lg-muted); }
+.cx-radio { display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-top: 8px; border: 2px solid var(--lg-border-hover); border-radius: 50%; background: #fff; }
+.cx-card.on .cx-radio { border-color: var(--lg-navy); }
+.cx-card.on .cx-radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--lg-navy); }
+
+/* Continue and Sign out: the sign-in buttons (52px, 10px corners, 16px text) */
+.cx-acts { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+body .to-auth .auth-card :is(#go, #out) { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px !important; margin: 0; padding: 0 16px; border-radius: var(--lg-radius) !important; font: 600 16px var(--lg-ui) !important; box-shadow: none; transform: none; }
+body .to-auth .auth-card #go { border: 0; background: var(--lg-navy); color: #fff; }
+body .to-auth .auth-card #go:hover:not(:disabled) { background: var(--lg-navy-hover); box-shadow: 0 6px 16px rgba(31, 53, 102, .22); }
+body .to-auth .auth-card #go:disabled { background: var(--lg-navy) !important; color: #fff !important; opacity: .75; cursor: not-allowed; }
+body .to-auth .auth-card #out { border: 1px solid var(--lg-border); background: #fff; color: var(--lg-navy); }
+body .to-auth .auth-card #out:hover { border-color: var(--lg-navy); background: var(--lg-mist); color: var(--lg-navy); }
+body .to-auth .auth-card #out .ico { width: 18px; height: 18px; }
+body .to-auth .auth-card :is(#go, #out):focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; box-shadow: none; }
+
+.to-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding: 16px 0 var(--edge-y); font-size: 13px; line-height: 20px; color: var(--lg-muted); }
+.to-foot a { color: var(--lg-muted); text-decoration: none; }
+[dir="rtl"] .to-foot a { direction: rtl; unicode-bidi: normal; }
+.to-foot a:hover { color: var(--lg-teal); text-decoration: underline; text-underline-offset: auto; }
+.to-foot .sep { opacity: .4; }
+
+/* ---------- Short screens (1366 x 768) ---------- */
+@media (max-height: 820px) {
+  .to-page { --edge-y: 32px; --edge-x: 48px; }
+  .to-auth .auth-card { padding: 80px 0 16px; }
+}
+/* ---------- Tablet and phone: the list only ---------- */
+@media (max-width: 960px) {
+  .to-page { grid-template-columns: minmax(0, 1fr); --edge-y: 20px; --edge-x: 20px; }
+  .to-brand { display: none; }
+  .to-auth .auth-card { padding: 80px 0 16px; }
+  .to-foot .sep { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .to-page *, .to-page *::before, .to-page *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="to-page">
+  <!-- ===== Department orbit (the same panel as the sign-in page) ===== -->
+  <aside class="to-brand">
+    <h1 class="to-headline no-tc">Choose where<br><span>you work today.</span></h1>
+    <p class="to-lede">Your modules and permissions depend on the company, branch and department you select. You can switch later from the sidebar.</p>
+    <div class="to-orbit">
+      <svg viewBox="0 0 640 560" role="img" aria-labelledby="orbitTitle">
+        <title id="orbitTitle">Departments: EMR, Laboratory, Pharmacy, Billing, Wards, Radiology</title>
+        <defs>
+          <radialGradient id="toSphere" cx="38%" cy="32%" r="75%">
+            <stop offset="0" stop-color="#5FA9B8" /><stop offset=".55" stop-color="#3B7F99" /><stop offset="1" stop-color="#2A4F86" />
+          </radialGradient>
+          <radialGradient id="toGlow"><stop offset="0" stop-color="#62C6CA" stop-opacity=".1" /><stop offset="1" stop-color="#62C6CA" stop-opacity="0" /></radialGradient>
+        </defs>
+        <g transform="translate(320 280)">
+          <circle r="215" fill="none" stroke="#62C6CA" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="2 7" />
+          <circle r="150" fill="url(#toGlow)" />
+          <ellipse rx="150" ry="56" transform="rotate(-30)" fill="none" stroke="#62C6CA" stroke-opacity=".28" stroke-width="1.3" />
+          <ellipse rx="150" ry="56" transform="rotate(30)" fill="none" stroke="#346EBA" stroke-opacity=".45" stroke-width="1.3" />
+          <circle r="58" fill="url(#toSphere)" opacity=".7" />
+          <ellipse cx="-18" cy="-28" rx="26" ry="10" fill="#fff" fill-opacity=".08" />
+          <path d="M0 -22V22M-22 0H22" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" />
+          <g id="nodes"></g>
+        </g>
+      </svg>
+    </div>
+    <p class="to-by">A Tibbi Enterprise Solutions product</p>
+  </aside>
+
+  <!-- ===== Choose a workspace (drawn into #card) ===== -->
+  <main class="to-auth">
+    <div class="to-lang" id="authLang"></div>
+    <div class="auth-card" id="card"></div>
+    <footer class="to-foot" id="authFoot"></footer>
+  </main>
+</div>
+<script>
+/* Part of sign-in: always shown in the light design, as the sign-in page (the saved theme preference is not changed). */
+document.documentElement.setAttribute('data-theme', 'light');
+document.getElementById('authLang').innerHTML = window.I18N && I18N.switchHtml() ? `<div class="to-lang-switch" role="group" aria-label="Language"><button type="button" lang="en" aria-label="English" ${I18N.lang === 'ar' ? 'data-lang-switch="en" aria-pressed="false"' : 'aria-pressed="true"'} translate="no">EN</button><button type="button" lang="ar" aria-label="العربية" ${I18N.lang === 'ar' ? 'aria-pressed="true"' : 'data-lang-switch="ar" aria-pressed="false"'} translate="no">ع</button></div>` : '';
+const { $, $$, icon, esc, session, setSession, me, contextsFor, ctxKey, tupleText, audit, L } = UI;
+/* Department orbit: six departments evenly spaced on one ring around the care core (as on the sign-in page). */
+{
+  const DEPT_ICONS = {
+    emr: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+    lab: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/>',
+    pha: '<path d="M10.5 20.5l-7-7a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/>',
+    bil: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    war: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
+    rad: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 12h8"/>'
+  };
+  const AR = window.I18N && I18N.lang === 'ar';
+  const DEPTS = AR ? [['emr', 'السجل الطبي'], ['lab', 'المختبر'], ['pha', 'الصيدلية'], ['bil', 'الفوترة'], ['war', 'الأجنحة'], ['rad', 'الأشعة']]
+    : [['emr', 'EMR'], ['lab', 'Laboratory'], ['pha', 'Pharmacy'], ['bil', 'Billing'], ['war', 'Wards'], ['rad', 'Radiology']];
+  const SVG_NS = 'http://www.w3.org/2000/svg', R = 215, ring = document.getElementById('nodes');
+  DEPTS.forEach(([id, label], i) => {
+    const g = document.createElementNS(SVG_NS, 'g'), a = -Math.PI / 2 + i * Math.PI / 3;
+    g.setAttribute('class', 'to-node');
+    g.setAttribute('transform', `translate(${(R * Math.cos(a)).toFixed(1)} ${(R * Math.sin(a)).toFixed(1)})`);
+    g.innerHTML = `<circle class="bg" r="30"/><g transform="translate(-12 -12)">${DEPT_ICONS[id]}</g><text y="54" translate="no">${esc(label)}</text>`;
+    ring.appendChild(g);
+  });
+}
+/* Footer as on the sign-in page: app version, IT Support phone, IT Helpdesk email, privacy policy. */
+{ const s = UI.db.support || {}, priv = s.privacyUrl || UI.PRIVACY_URL, sep = '<span class="sep" aria-hidden="true">|</span>';
+  $('#authFoot').innerHTML = `<span translate="no">v${esc(UI.APP_VERSION)}</span>${sep}<a href="tel:${esc(String(s.phone || '').replace(/\s+/g, ''))}">IT Support: <bdi dir="ltr" translate="no">${esc(s.phone || '')}</bdi></a>${sep}<a href="mailto:${esc(s.email || '')}" title="${esc(s.email || '')}">IT Helpdesk</a>${sep}<a href="${esc(priv)}" target="_blank" rel="noopener">Privacy Policy</a>`; }
+(function () {
+  const s = session();
+  if (!s) { location.replace('login.html'); return; }
+  const why = UI.sessionProblem(s);             // LOG-07: idle, revoked or ended sessions cannot be reused
+  if (why) { UI.endSession(why); return; }
+  const u = me();
+  if (!u || !UI.userUsable(u).ok) { UI.clearSession(); location.replace('login.html?ended=1'); return; }
+  const q = new URLSearchParams(location.search);
+  const ctxs = contextsFor(u.id);
+  if (!ctxs.length) {                           // HOM-06: no valid context left, so the session ends
+    audit('Session ended', 'Session', { id: u.id, label: u.login }, [], { reason: 'No valid context remains' });
+    UI.clearSession(); location.replace('login.html?ended=1'); return;
+  }
+  // MAP-12: preselect the valid default; if it is not valid any more, prompt and flag it.
+  const def = s.defaultCtx && ctxs.some(c => ctxKey(c) === ctxKey(s.defaultCtx)) ? s.defaultCtx : null;
+  const defBroken = s.defaultCtx && !def;
+  const brk = s.defaultBroken || {};
+  const defName = defBroken ? [L.dName(s.defaultCtx.deptId), L.bName(s.defaultCtx.branchId)].filter(Boolean).join(' · ') : '';
+  const strip = c => ({ companyId: c.companyId, branchId: c.branchId, deptId: c.deptId, clinicId: c.clinicId || null, warehouseId: c.warehouseId || null });
+  const defKey = def ? ctxKey(def) : null;
+  // LOG-03: company › branch › department (clinic, warehouse). Default first, then by name.
+  const label = c => [L.cName(c.companyId), L.bName(c.branchId), L.dName(c.deptId)].join(' ');
+  const list = ctxs.slice().sort((a, b) => (ctxKey(b) === defKey) - (ctxKey(a) === defKey) || label(a).localeCompare(label(b)));
+  let picked = def ? strip(list.find(c => ctxKey(c) === defKey)) : (list.length === 1 ? strip(list[0]) : null);
+  const many = list.length > 6;
+
+  $('#card').innerHTML = `<div class="cx-panel">
+    <div class="steps" aria-label="Sign-in steps"><span class="st done">${icon('circle-check')}Sign in</span><span class="st now">${icon('circle')}Workspace</span></div>
+    <div class="la-ico info">${icon('layers')}</div>
+    <h2>Hello, ${esc(u.displayName.split(' ').slice(0, 2).join(' '))}</h2>
+    <p class="sub">${list.length === 1 ? 'You can work in one context. Check it and continue.' : `You can work in ${list.length} contexts. Choose one to continue.`}</p>
+    ${q.get('invalid') ? `<div class="callout warn" role="alert">${icon('triangle-alert')}<span>Your previous context is no longer valid (access changed or a record was deactivated). Choose another one.</span></div>` : ''}
+    ${defBroken ? `<div class="callout warn" role="alert" id="defBroken">${icon('triangle-alert')}<span><span>Your default context</span> <b>${esc(defName)}</b> <span>${esc({ revoked: 'is revoked.', expired: 'has expired.', inactive: 'is inactive.' }[brk.reason] || 'is inactive, expired or revoked.')}</span>${brk.detail && brk.detail !== 'Assignment revoked' ? ` <span dir="auto">(${esc(brk.detail)})</span>` : ''} <span>Choose another context to continue. Your default has been flagged for your administrator to correct.</span></span></div>` : ''}
+    ${many ? `<div class="search cx-search">${icon('search')}<input class="input" id="cxq" placeholder="Search company, branch or department" aria-label="Search company, branch or department"></div>` : ''}
+    <div class="cx-list" id="host" role="radiogroup" aria-label="Contexts"></div>
+    <div class="cx-acts"><button class="btn primary" id="go" disabled>Continue</button><button class="btn ghost" id="out">${icon('log-out')} Sign out</button></div></div>`;
+
+  function card(c) {
+    const k = ctxKey(c), on = !!picked && ctxKey(picked) === k;
+    return `<button type="button" class="cx-card ${on ? 'on' : ''}" role="radio" aria-checked="${on}" tabindex="${on || (!picked && c === list[0]) ? 0 : -1}" data-k="${esc(k)}">
+      <span class="cx-radio" aria-hidden="true"></span>
+      <span class="tile t-sky">${icon('layers')}</span>
+      <span class="cx-t"><b>${esc(L.dName(c.deptId))}${k === defKey ? ' <span class="badge b-info">Default</span>' : ''}</b>
+        <span class="cx-path">${esc(L.cName(c.companyId))} › ${esc(L.bName(c.branchId))}</span>
+        <span class="cx-meta">${c.clinicId ? `<span>${icon('stethoscope')}${esc(L.clName(c.clinicId))}</span>` : ''}<span>${icon('warehouse')}${c.warehouseId ? esc(L.wName(c.warehouseId)) : 'No warehouse'}</span><span>${icon('shield-check')}${esc(c.roles.map(L.rName).join(', '))}</span></span></span>
+    </button>`;
+  }
+  function draw() {
+    const term = ($('#cxq') ? $('#cxq').value : '').trim().toLowerCase();
+    const shown = list.filter(c => !term || [label(c), c.clinicId ? L.clName(c.clinicId) : '', c.warehouseId ? L.wName(c.warehouseId) : '', c.roles.map(L.rName).join(' ')].join(' ').toLowerCase().includes(term));
+    const groups = new Set(list.map(c => c.companyId + '|' + c.branchId));
+    let html = '', grp = null;
+    shown.forEach(c => {
+      const g = c.companyId + '|' + c.branchId;
+      if (groups.size > 1 && g !== grp) { grp = g; html += `<div class="cx-group">${icon('hospital')}${esc(L.cName(c.companyId))} › ${esc(L.bName(c.branchId))}</div>`; }
+      html += card(c);
+    });
+    $('#host').innerHTML = html || `<div class="empty" style="padding:22px 0;border:0">${icon('search')}<b>No context matches "${esc(term)}"</b></div>`;
+    $$('.cx-card').forEach(b => {
+      b.addEventListener('click', () => { picked = strip(list.find(c => ctxKey(c) === b.dataset.k)); draw(); const n = $(`.cx-card[data-k="${CSS.escape(b.dataset.k)}"]`); n && n.focus(); });
+      b.addEventListener('dblclick', () => $('#go').click());
+    });
+    $('#go').disabled = !picked;
+  }
+  // Arrow keys move between cards (radio group behaviour).
+  $('#host').addEventListener('keydown', (e) => {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const cards = $$('.cx-card'); const i = cards.indexOf(document.activeElement); if (i < 0) return;
+    e.preventDefault(); cards[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : cards.length - 1)) % cards.length].click();
+  });
+  if ($('#cxq')) $('#cxq').addEventListener('input', draw);
+  draw();
+  const first = $('.cx-card.on') || $('.cx-card'); if (first) first.focus();
+
+  $('#go').addEventListener('click', () => {
+    // Re-check at the moment of choosing: access may have changed while the page was open.
+    if (!picked || !contextsFor(u.id).some(c => ctxKey(c) === ctxKey(picked))) { location.replace('context.html?invalid=1'); return; }
+    const cur = session(); cur.ctx = picked; setSession(cur);
+    audit('Context selected', 'Session', { id: u.id, label: u.login }, [['Context', '', tupleText(picked, true)]]);
+    const nx = q.get('next');
+    location.href = nx && /^[a-z0-9_\-\/]+\.html(\?[^#]*)?$/i.test(nx) ? nx : 'home.html';   // same-site pages only
+  });
+  $('#out').addEventListener('click', () => {
+    audit('Logout', 'Session', { id: u.id, label: u.login }, [], { reason: 'Signed out before choosing a context' });
+    UI.signOutClean('out=1');   // LOG-07: ends the device session too, so the session cannot be reused
+  });
+})();
+</script>
+</body>
+</html>

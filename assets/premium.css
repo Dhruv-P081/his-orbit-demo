@@ -1,0 +1,236 @@
+/* Tibbi Orbit: premium finish (loaded last, after styles.css).
+ * Calm surfaces, one accent per state, nothing clipped. Layout and colour only:
+ * no element, field or behaviour changes. */
+
+/* ---------- Typography ----------
+ * Tabular figures were on for the whole page, which also widens the hyphen ("sign - in").
+ * They are now used only where numbers line up in columns. */
+body { font-feature-settings: "cv11" 1, "ss03" 1; font-variant-numeric: normal; }
+:is(.num, td.num, .kpi .v, .stat .v, .hx-kpi b, .stat b, .count, .tbl td time, .rung .v) { font-variant-numeric: tabular-nums; }
+.page-head h1 { letter-spacing: -.02em; }
+.ph-sub { max-width: 820px; color: var(--sub); }
+
+/* ---------- Cards and stat tiles ---------- */
+.card { box-shadow: 0 1px 2px rgba(31, 53, 102, .04), 0 1px 1px rgba(31, 53, 102, .02); }
+:is(a, button).stat { transition: border-color .15s, box-shadow .2s, transform .2s; }
+:is(a, button).stat:hover { box-shadow: 0 8px 22px rgba(31, 53, 102, .08); transform: translateY(-1px); }
+
+/* ---------- Tables ---------- */
+.tbl thead th { background: var(--raised); }
+.tbl tbody tr { transition: background-color .12s; }
+[data-theme="dark"] .tbl thead th { background: transparent; }
+
+/* ---------- Row actions: quiet until used ----------
+ * Every icon button in a row is neutral; its meaning (edit, history, remove ...) shows as a tint
+ * on hover and focus only, so a long table reads as data, not as a row of coloured squares. */
+html body td.actions .btn.ghost[aria-label]:not(:hover):not(:focus-visible),
+html body .row-acts .btn.ghost[aria-label]:not(:hover):not(:focus-visible),
+html body .row-acts .icon-btn:not(:hover):not(:focus-visible) {
+  background: transparent; color: var(--mute); border-color: var(--line);
+}
+html body :is(td.actions, .row-acts) .btn.ghost[aria-label]:not(:hover):not(:focus-visible) .ico { color: var(--mute) !important; }
+html body td.actions .btn.ghost[aria-label]:disabled { background: transparent; color: var(--mute); border-color: var(--line); }
+html body td.actions .btn.ghost[aria-label], html body .row-acts .btn.ghost[aria-label] { transition: background-color .15s, color .15s, border-color .15s; }
+
+/* ---------- Nothing clipped ---------- */
+/* Role chips: ellipsis needs a block box, not a flex box */
+.mx-role { display: inline-block; vertical-align: middle; line-height: 22px; }
+.mx-role .ico { vertical-align: -2px; margin-inline-end: 5px; }
+/* Entity rules: a long rule name wraps instead of being cut */
+.rules-tbl .cell-user b, #tb .cell-user b:has(> .tag) { white-space: normal; overflow: visible; text-overflow: clip; }
+/* Role editor: long module names take two lines */
+.tp-item b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* HR employees: the linked user column keeps the login and its status readable */
+.tbl td .small > .mono { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- Drawers and dialogs ---------- */
+.drawer { box-shadow: -24px 0 60px rgba(13, 23, 48, .18); }
+[dir="rtl"] .drawer { box-shadow: 24px 0 60px rgba(13, 23, 48, .18); }
+
+/* ---------- Company and branch filters as compact dropdowns (departments, warehouses) ---------- */
+.fsel { display: inline-flex; align-items: center; margin: 0; }
+.fsel > .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fsel > :is(select, .cbx) { width: 260px; max-width: 100%; height: 36px; }
+#chips2:has(.fsel) { display: flex !important; flex-direction: row; align-items: center; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 640px) { .fsel, .fsel > :is(select, .cbx) { width: 100%; } }
+
+/* Delete buttons carry an inline red: neutral at rest, red on hover and focus */
+html body :is(td.actions, .row-acts) .icon-btn[style*="--error"]:not(:hover):not(:focus-visible) { color: var(--mute) !important; }
+html body :is(td.actions, .row-acts) .icon-btn:is([aria-label^="Delete" i], [aria-label^="Remove" i], [style*="--error"]):is(:hover, :focus-visible) { color: var(--error) !important; background: var(--error-bg); border-color: color-mix(in srgb, var(--error) 35%, transparent); }
+
+/* Sidebar: count on a menu link (Approvals) */
+.sb-link .count { margin-inline-start: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--theme-soft); color: #0D1730; font-size: 11px; font-weight: 800; display: inline-grid; place-items: center; }
+
+/* Desktop: long column headings take two lines instead of pushing the table past its card */
+@media (min-width: 1101px) { .table-wrap .tbl th { white-space: normal; } }
+.tbl td .tag { white-space: nowrap; }
+
+/* Sort arrow stays on the same line as the last word of its heading */
+.th-sort { white-space: nowrap; }
+.th-sort .ico { margin-inline-start: 4px; vertical-align: -2px; }
+/* Access mapping: the full role name is readable (two lines at most) */
+.am-role .mx-role { white-space: normal; text-overflow: clip; height: auto; min-height: 24px; padding: 3px 9px; line-height: 1.3; display: -webkit-inline-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#list .tbl td.am-role { max-width: 200px; }
+/* Access reviews: role on one line, its context on one short line (full text on hover) */
+.ar-role { min-width: 170px; max-width: 210px; }
+.ar-role .ar-ctx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nowrap { white-space: nowrap; }
+
+/* ---------- Tablet: summary cards fill whole rows (no single card left on its own line) ---------- */
+@media (min-width: 641px) {
+  .stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stats:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  /* five cards: three on the first row, the last two centred under them at the same width */
+  .stats:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .stats:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .stats:has(> :nth-child(5):last-child) > :nth-child(4) { grid-column: 2 / span 2; }
+}
+
+/* =====================================================================
+ * One control system for every page
+ * Fields, dropdowns, search boxes, buttons, chips, switches and tabs take their size, font, border,
+ * corner and hover from this block, so the same control looks the same on every screen.
+ * Pages do not set their own control sizes.
+ *   Medium: fields, dropdowns, search boxes, buttons ......... 40px high, text 14px
+ *   Small: small buttons, table row actions, chips, pager ...... 32px high, text 13px
+ *   Labels above fields ........................................ 13px, weight 600
+ * The look follows the sign-in design: 1px #CBD4DE border, #9EABBA on hover, the theme accent border
+ * with a soft ring on focus, corners from the theme (10px standard) and button text in weight 600.
+ * The sign-in form itself keeps its own, larger size.
+ * ===================================================================== */
+:root {
+  --ctl-h: 40px; --ctl-h-sm: 32px; --ctl-h-xs: 26px;
+  --ctl-fs: 14px; --ctl-fs-sm: 13px; --ctl-fs-xs: 12px; --ctl-fw: 600;
+  --ctl-line: #CBD4DE; --ctl-line-hover: #9EABBA; --ctl-ph: #7A8494;
+  --ctl-focus: var(--theme-accent, #33817F);
+  --ctl-ring: 0 0 0 4px color-mix(in srgb, var(--theme-soft, #62C6CA) 25%, transparent);
+}
+[data-theme="dark"] { --ctl-line: var(--line-strong); --ctl-line-hover: #50648F; --ctl-ph: var(--mute); --ctl-focus: var(--theme-soft, #62C6CA); }
+
+/* ---------- Fields: text boxes, dropdowns, multi-pickers, phone boxes ---------- */
+:is(.input, select.input, textarea.input, .cbx, .tel-wrap) { border-color: var(--ctl-line); }
+:root :is(input.input, select.input:not(.cbx-native), button.cbx) { height: var(--ctl-h) !important; }
+:root :is(.mp-btn, .tel-wrap) { min-height: var(--ctl-h); }
+:root .tel-wrap .input { height: calc(var(--ctl-h) - 2px) !important; }
+:root textarea.input { height: auto !important; }
+:root :is(.input:not(.cbx-native), .cbx, .tel-cc) { font-size: var(--ctl-fs) !important; }
+:root :is(.input:not(.cbx-native), .cbx, .tel-wrap) { border-radius: var(--r-ctl) !important; }
+:root .tel-wrap > .tel-cc { border-start-start-radius: calc(var(--r-ctl) - 1px) !important; border-end-start-radius: calc(var(--r-ctl) - 1px) !important; }
+:root :is(input.input.sm, select.input.sm, .cbx.sm) { height: var(--ctl-h-sm) !important; font-size: var(--ctl-fs-sm) !important; }
+:root .input::placeholder { color: var(--ctl-ph); opacity: 1; }
+:root :is(.cbx.cbx-ph .cbx-v, .mp-ph) { color: var(--ctl-ph); }
+/* hover: a darker grey border */
+:root :is(.input:not(:focus):not(:disabled):not([readonly]), .cbx:not(:disabled):not(.open), .tel-wrap:not(:focus-within)):not(.bad):not(.invalid):not(.ar-latin):not([aria-invalid="true"]):hover { border-color: var(--ctl-line-hover); }
+/* focus: the theme accent border and a soft ring */
+:root :is(.input:focus, textarea.input:focus, .cbx:focus-visible, .cbx.open, .tel-wrap:focus-within, .cbx-s input:focus, select.input:open, .mp-btn:focus-visible, .mp-btn.open) { border-color: var(--ctl-focus) !important; box-shadow: var(--ctl-ring) !important; outline: none; }
+/* filters (filter bars, their chips and search boxes, and the search inside an open filter list): focus shows by
+   the border only, with no ring */
+:root :is(.search, .toolbar, .filters, .fsel, .fchips, .cbx-pop-f) :is(.input, .cbx, .mp-btn, .fchip, .cbx-s input):is(:focus, :focus-visible, .open) { box-shadow: none !important; }
+:root :is(.toolbar, .filters, .fchips) .fchip:focus-visible { border-color: var(--ctl-focus); }
+/* a field with an error keeps its red border, also on hover and focus */
+:root :is(.input, .cbx, .tel-wrap):is(.bad, .invalid, [aria-invalid="true"]),
+:root :is(.input, .cbx):is(.bad, .invalid, [aria-invalid="true"]):is(:hover, :focus, :focus-visible, .open),
+:root .tel-wrap.bad:focus-within { border-color: var(--error) !important; }
+:root :is(.input, .cbx):is(.bad, .invalid, [aria-invalid="true"]):is(:focus, :focus-visible, .open),
+:root .tel-wrap.bad:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--error) 14%, transparent) !important; }
+/* search boxes in filter bars: one width, wide enough for the longest hint at 14px */
+@media (min-width: 761px) { :root :is(.toolbar, .filters) > :is(.search, .search.grow) { flex: 0 1 340px !important; max-width: 340px !important; } }
+/* search boxes: icon inside, vertically centred */
+:root .search > .ico { top: 50% !important; transform: translateY(-50%); }
+/* dropdown search inside an open list: one compact size */
+:root .cbx-s input, :root .menu > .search .input { height: 36px !important; border-radius: calc(var(--r-ctl) - 2px) !important; font-size: var(--ctl-fs-sm) !important; }
+/* switches built like a field (two or three choices) */
+:root .seg.seg-field { min-height: var(--ctl-h); border-color: var(--ctl-line); }
+:root .seg.seg-field > button { min-height: calc(var(--ctl-h) - 8px); font-size: var(--ctl-fs-sm); font-weight: 600; }
+
+/* ---------- Labels above fields ---------- */
+:root .field > label:not(.check):not(.sw-row):not(.st-row) { font-size: 13px; font-weight: 600; color: var(--ink); opacity: 1; letter-spacing: 0; }
+
+/* ---------- Buttons ---------- */
+:root .btn { height: var(--ctl-h) !important; padding-inline: 16px; gap: 8px; font-size: var(--ctl-fs) !important; font-weight: var(--ctl-fw) !important; border-radius: var(--r-btn) !important; }
+:root .btn > .ico { width: 16px; height: 16px; }
+:root .btn.sm { height: var(--ctl-h-sm) !important; padding-inline: 12px; gap: 6px; font-size: var(--ctl-fs-sm) !important; }
+:root .btn.sm > .ico { width: 15px; height: 15px; }
+:root .btn.xs { height: var(--ctl-h-xs) !important; padding-inline: 10px; gap: 5px; font-size: var(--ctl-fs-xs) !important; }
+:root .btn.xs > .ico { width: 14px; height: 14px; }
+:root .btn.lg { height: 48px !important; padding-inline: 20px; font-size: 15px !important; }
+:root .btn.icon { width: var(--ctl-h); padding: 0; }
+:root .btn.sm.icon { width: var(--ctl-h-sm); }
+/* a button beside a field is as tall as the field */
+:root .row:has(> :is(.cbx, .input:not(.cbx-native), .tel-wrap, .mpick, .mp-btn)) > .btn { height: var(--ctl-h) !important; }
+:root .row:has(> :is(.cbx, .input:not(.cbx-native), .tel-wrap, .mpick, .mp-btn)) > .icon-btn { width: var(--ctl-h); height: var(--ctl-h); }
+/* grouped buttons share one outline */
+:root .btn-group > .btn { border-radius: 0 !important; }
+:root .btn-group > .btn:first-child { border-start-start-radius: var(--r-btn) !important; border-end-start-radius: var(--r-btn) !important; }
+:root .btn-group > .btn:last-child { border-start-end-radius: var(--r-btn) !important; border-end-end-radius: var(--r-btn) !important; }
+/* outlined (default): grey border, darker on hover with a soft theme fill */
+.btn { border-color: var(--ctl-line); }
+:root .btn:not(.primary, .ghost, .danger, .danger-ghost, .destructive, .success, .teal, .on):hover:not(:disabled) { border-color: var(--ctl-line-hover); background: var(--hover); color: var(--ink); }
+/* hover changes colour only: no lift, no zoom, no glow (as on the sign-in page) */
+:root .btn:is(:hover, :active):not(:disabled) { transform: none; filter: none; }
+:root .btn:hover:not(:disabled):not(:focus-visible) { box-shadow: none; }
+:root:not([data-theme="dark"]) .btn.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent); }
+/* red outlined buttons: icon, text and border in one red; hover fills a light red */
+:root :is(.btn.danger, .btn.danger-ghost):not(td.actions *, .row-acts *):hover:not(:disabled) { border-color: var(--error); background: color-mix(in srgb, var(--error) 8%, var(--card)); color: var(--error); }
+
+/* keyboard focus: the same soft ring as fields */
+:root :is(.btn, .icon-btn, .fchip, .chip):focus-visible { outline: none; box-shadow: var(--ctl-ring); }
+
+/* ---------- Icon buttons (close, remove, previous / next) ---------- */
+:root .icon-btn { width: var(--ctl-h-sm); height: var(--ctl-h-sm); border-radius: var(--r-btn); }
+:root .icon-btn:is(:hover, :active) { transform: none; }
+
+/* ---------- Table row actions: 32px square buttons, quiet until used ---------- */
+:root :is(.row-acts, .mx-acts, td.actions, .acts) :is(.icon-btn, .btn.ghost) { width: auto; min-width: var(--ctl-h-sm); height: var(--ctl-h-sm) !important; padding: 0 8px; border-radius: var(--r-btn) !important; justify-content: center; }
+/* text buttons in a row (Confirm, Remove) keep the small size, with tighter sides so tables keep their columns */
+:root :is(.row-acts, .mx-acts, td.actions, .acts) .btn.sm:not(.ghost) { padding-inline: 8px; gap: 4px; }
+
+/* ---------- Filter chips and dropdown filters in filter bars: one 32px pill ---------- */
+:root :is(.fchip, :is(.toolbar, .filters) > .cbx.input, .fsel > :is(.cbx, select)) {
+  height: var(--ctl-h-sm) !important; min-height: var(--ctl-h-sm); border-radius: 999px !important;
+  font-size: var(--ctl-fs-sm) !important; font-weight: 600 !important; border-color: var(--ctl-line);
+}
+:root .fchip { padding-inline: 12px; }
+:root :is(:is(.toolbar, .filters) > .cbx.input, .fsel > :is(.cbx, select)) { width: auto; min-width: 140px; padding-inline: 14px 34px; color: var(--ink); background-position: right 13px center; }
+[dir="rtl"] :is(:is(.toolbar, .filters) > .cbx.input, .fsel > :is(.cbx, select)) { background-position: left 13px center; }
+:root :is(:is(.toolbar, .filters) > .cbx.input, .fsel > .cbx).cbx-ph .cbx-v { color: var(--ink); }
+:root :is(.fchip:not(.on):not([aria-pressed="true"]), :is(.toolbar, .filters) > .cbx.input:not(.open), .fsel > .cbx:not(.open)):hover { border-color: var(--ctl-line-hover); background-color: var(--hover); color: var(--ink); }
+:root :is(.fchip, .fchip:hover):is(.on, [aria-pressed="true"]) { border-color: var(--primary-light); background: var(--sel); color: var(--sel-ink); }
+:root .fchip .n { font-size: 11.5px; }
+
+/* ---------- Switches (Today / 7 days, Key / All events): a 40px box with 32px options ---------- */
+:root :is(.seg:not([role="tablist"]):not(.seg-field), .presets, .fin-pills) { padding: 3px; gap: 2px; border-radius: var(--r-ctl); }
+:root :is(.seg:not([role="tablist"]):not(.seg-field), .presets, .fin-pills) > button { height: auto; min-height: calc(var(--ctl-h) - 8px); padding: 0 12px; border-radius: calc(var(--r-ctl) - 3px); font-size: var(--ctl-fs-sm); font-weight: 600; white-space: nowrap; }
+/* hover: ink text on a soft fill; selected: a white card with the theme text (the same on every switch) */
+:root :is(.seg:not([role="tablist"]):not(.seg-field), .presets, .fin-pills) > button:not(.on):not([aria-pressed="true"]):not([aria-selected="true"]):not(:disabled):hover { color: var(--ink); background: var(--hover); }
+:root :is(.seg:not([role="tablist"]):not(.seg-field), .presets, .fin-pills) > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { background: var(--card); color: var(--sel-ink); box-shadow: 0 1px 2px rgba(15, 27, 45, .1); }
+[data-theme="dark"] :is(.seg:not([role="tablist"]):not(.seg-field), .presets, .fin-pills) > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { background: var(--sel); color: var(--sel-ink); box-shadow: inset 0 0 0 1px var(--outline); }
+/* chips and switch options change colour only when pressed, like buttons (no shrink) */
+:root :is(.fchip, .tpill, .seg > button, .presets > button, .fin-pills > button):active { transform: none; }
+
+/* ---------- Status chips on dashboard lists: the same pill and selected look as filter chips ---------- */
+:root .dv-tabs > button { height: var(--ctl-h-sm); padding-inline: 12px; border-color: var(--ctl-line); font-size: var(--ctl-fs-sm); font-weight: 600; }
+:root .dv-tabs > button:hover:not([aria-selected="true"]) { border-color: var(--ctl-line-hover); background: var(--hover); color: var(--ink); }
+:root .dv-tabs > button[aria-selected="true"] { border-color: var(--primary-light); background: var(--sel); color: var(--sel-ink); }
+:root .dv-tabs > button span { padding: 0 6px; border-radius: 999px; background: var(--soft); color: var(--sub); font-size: 11.5px; font-weight: 800; }
+:root .dv-tabs > button[aria-selected="true"] span { background: var(--card); color: var(--sel-ink); }
+
+/* ---------- Back links above a page title: one small outlined button ---------- */
+:root :is(.ph-back, .dv-back) { display: inline-flex; align-items: center; gap: 6px; height: var(--ctl-h-sm); padding: 0 12px 0 10px; border: 1px solid var(--ctl-line); border-radius: var(--r-btn); background: var(--card); color: var(--primary); font-size: var(--ctl-fs-sm); font-weight: 600; text-decoration: none; }
+:root :is(.ph-back, .dv-back):hover { border-color: var(--ctl-line-hover); background: var(--hover); color: var(--primary); text-decoration: none; }
+:root :is(.ph-back, .dv-back) > .ico { width: 16px; height: 16px; }
+[data-theme="dark"] :is(.ph-back, .dv-back), [data-theme="dark"] :is(.ph-back, .dv-back):hover { color: var(--ink); }
+
+/* ---------- Tabs: one height, font and underline ---------- */
+:root :is(.tabs > button, .tabs > a, :is(.toolbar, .filters) > .seg[role="tablist"] > button) { height: var(--ctl-h); padding-block: 0; padding-inline: 12px; border-radius: 0; font-size: var(--ctl-fs-sm); font-weight: 600; }
+/* tabs sit side by side with no gap: the side padding spaces them (the same on every strip) */
+:root :is(.tabs, :is(.toolbar, .filters) > .seg[role="tablist"]) { gap: 0; }
+/* a long strip (seven tabs or more) sits a little tighter so every tab stays in view */
+:root :is(.tabs, :is(.toolbar, .filters) > .seg[role="tablist"]):has(> :nth-child(7)) > :is(button, a) { padding-inline: 8px; }
+/* hover: the theme colour, no fill (same on every tab strip) */
+:root :is(.tabs > button, .tabs > a, :is(.toolbar, .filters) > .seg[role="tablist"] > button):hover:not(.on) { color: var(--primary); background: none; }
+:root :is(.tabs > button, .tabs > a, :is(.toolbar, .filters) > .seg[role="tablist"] > button).on::after { left: 8px; right: 8px; }
+[data-theme="dark"] :is(.tabs > button, .tabs > a, :is(.toolbar, .filters) > .seg[role="tablist"] > button):hover:not(.on) { color: var(--ink); }

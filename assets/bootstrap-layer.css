@@ -1,0 +1,6 @@
+/* Bootstrap 5.3.3 (assets/vendor/bootstrap, MIT licence) for the whole app.
+ * Built as bootstrap.orbit.css (see vendor/bootstrap/build_orbit.py). It sits in its own cascade layer, so the Tibbi Orbit styles (styles.css, premium.css and page styles,
+ * which are not in a layer) always win where both style the same thing. Bootstrap classes that the app
+ * does not define itself (grid columns, utilities such as d-flex, gap-2, mb-3, form-select and so on)
+ * work as documented. */
+@import url("vendor/bootstrap/bootstrap.orbit.css") layer(bootstrap);
