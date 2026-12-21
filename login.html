@@ -265,7 +265,7 @@
     function stepper(now) {
       const list = ['Sign in'].concat(forced ? ['New password'] : []).concat(pending && mfaRequired(pending) ? ['Verify'] : []).concat(['Workspace']);
       const i = list.indexOf(now);
-      return `<div class="steps" aria-label="Sign-in steps">${list.map((t, k) => `<span class="st ${k < i ? 'done' : k === i ? 'now' : ''}">${icon(k < i ? 'circle-check' : 'circle')}${esc(t)}</span>`).join('')}</div>`;
+      return '';   // no step labels above the form
     }
     const panel = html => `<div class="la-panel">${html}</div>`;
     const backBtn = id => `<button type="button" class="link-btn la-back" id="${id}">${icon('arrow-left')}Back to sign in</button>`;

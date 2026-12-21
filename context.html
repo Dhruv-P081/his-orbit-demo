@@ -191,7 +191,6 @@ const { $, $$, icon, esc, session, setSession, me, contextsFor, ctxKey, tupleTex
   const many = list.length > 6;
 
   $('#card').innerHTML = `<div class="cx-panel">
-    <div class="steps" aria-label="Sign-in steps"><span class="st done">${icon('circle-check')}Sign in</span><span class="st now">${icon('circle')}Workspace</span></div>
     <div class="la-ico info">${icon('layers')}</div>
     <h2>Hello, ${esc(u.displayName.split(' ').slice(0, 2).join(' '))}</h2>
     <p class="sub">${list.length === 1 ? 'You can work in one context. Check it and continue.' : `You can work in ${list.length} contexts. Choose one to continue.`}</p>
