@@ -1,6 +1,6 @@
 /* Tibbi Orbit - searchable dropdowns and phone country codes.
- * Every <select class="input"> is shown as a button that opens a panel with a search box,
- * keyboard support and a full-width list. The native select stays in the page and keeps the
+ * Every <select class="input"> is shown as a button that opens a panel with keyboard support and a
+ * full-width list (long lists also get a search box). The native select stays in the page and keeps the
  * value, so page code and validation keep working unchanged. Country selects show flags;
  * phone fields get a country code picker. */
 (function () {
@@ -24,7 +24,7 @@
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-  const SEARCH_MIN = 0; // every dropdown has a search box
+  const SEARCH_MIN = 7; // a search box only on long lists (and lists that take new values); short ones are picked straight from the list
 
   /* ---------- shared popover ---------- */
   let pop = null, popState = null;
@@ -58,7 +58,7 @@
   function openList(anchor, items, current, onPick, opts) {
     closePop(false);
     opts = opts || {};
-    const searchable = opts.search != null ? opts.search : items.filter(i => !i.disabled).length > SEARCH_MIN;
+    const searchable = opts.search != null ? opts.search : !!opts.add || items.filter(i => !i.disabled).length > SEARCH_MIN;
     pop = document.createElement('div');
     pop.className = 'cbx-pop' + (opts.cls ? ' ' + opts.cls : '') + (anchor.closest && anchor.closest('.toolbar, .filters, .fsel') ? ' cbx-pop-f' : '');
     pop.setAttribute('role', 'dialog');
@@ -122,13 +122,20 @@
     const keys = e => {
       if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-      else if (e.key === 'Enter') { if (e.target.closest && e.target.closest('.cbx-rm')) return; e.preventDefault(); pick(popState.active); }
+      else if (e.key === 'Enter' || (e.key === ' ' && !input)) { if (e.target.closest && e.target.closest('.cbx-rm')) return; e.preventDefault(); pick(popState.active); }
       else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (confirmV != null) { confirmV = null; redraw(); return; } closePop(true); }
-      else if (e.key === 'Tab') closePop(false);
+      else if (e.key === 'Tab') closePop(!input);   // without a search box, Tab goes on from the dropdown button
+      else if (!input && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); jump(e.key); }
     };
+    /* Without a search box a typed letter moves to the next choice starting with it, as a plain list does. */
+    function jump(ch) {
+      const c = norm(ch), n = shown.length;
+      for (let s = 1; s <= n; s++) { const k = (popState.active + s) % n; if (!shown[k].disabled && norm(shown[k].label).startsWith(c)) { setActive(k); return; } }
+    }
     pop.addEventListener('keydown', keys);
     if (input) { input.addEventListener('input', () => draw(input.value)); if (opts.query) input.value = opts.query; }
-    draw(opts.query || '');
+    draw(input ? opts.query || '' : '');
+    if (!input && opts.query) jump(opts.query);
     // size the list area so that the search stays visible
     const fit = () => { place(); list.style.maxHeight = (parseFloat(pop.style.maxHeight) - (input ? 52 : 8)) + 'px'; };
     fit(); requestAnimationFrame(fit);

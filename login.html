@@ -8,123 +8,77 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
   <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=e26e353688">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=a7ff6a0a6e">
-<link rel="stylesheet" href="assets/premium.css?v=a7ff6a0a6e">
-  <script src="assets/store.js?v=a7ff6a0a6e"></script><script src="assets/icons.js?v=a7ff6a0a6e"></script>
-  <script src="assets/data.js?v=a7ff6a0a6e"></script>
-  <script src="assets/data-core.js?v=a7ff6a0a6e"></script>
-  <script src="assets/data-settings.js?v=a7ff6a0a6e"></script>
-  <script src="assets/i18n-ar.js?v=a7ff6a0a6e"></script>
-  <script src="assets/i18n.js?v=a7ff6a0a6e"></script><script src="assets/titlecase.js?v=a7ff6a0a6e"></script>
-  <script src="assets/ui.js?v=a7ff6a0a6e"></script>
-  <script src="assets/combo.js?v=a7ff6a0a6e"></script><script src="assets/mpick.js?v=a7ff6a0a6e"></script>
-  <script src="assets/bilingual.js?v=a7ff6a0a6e"></script>
+<link rel="stylesheet" href="assets/styles.css?v=e26e353688">
+<link rel="stylesheet" href="assets/premium.css?v=e26e353688">
+<link rel="stylesheet" href="assets/signin-panel.css?v=e26e353688">
+  <script src="assets/store.js?v=e26e353688"></script><script src="assets/icons.js?v=e26e353688"></script>
+  <script src="assets/data.js?v=e26e353688"></script>
+  <script src="assets/data-core.js?v=e26e353688"></script>
+  <script src="assets/data-settings.js?v=e26e353688"></script>
+  <script src="assets/i18n-ar.js?v=e26e353688"></script>
+  <script src="assets/i18n.js?v=e26e353688"></script><script src="assets/titlecase.js?v=e26e353688"></script>
+  <script src="assets/ui.js?v=e26e353688"></script>
+  <script src="assets/combo.js?v=e26e353688"></script><script src="assets/mpick.js?v=e26e353688"></script>
+  <script src="assets/bilingual.js?v=e26e353688"></script>
+  <script src="assets/signin-design.js?v=e26e353688"></script>
   <style>
     /* ===== Sign-in: Tibbi Orbit design (department orbit on the left, sign-in form on the right) =====
      * Brand colours come from the theme (Tibbi Navy, Care Teal, Orbit Aqua). The sign-in screen is always light.
      * Page tokens use the --lg- prefix so the system variables (--line, --error, ...) are not changed. */
-    .to-page {
-      /* Tibbi Orbit brand colours exactly as in the design (fixed: the sign-in page does not take the hospital theme). */
-      --lg-navy: #1F3566; --lg-navy-hover: #18294F; --lg-teal: #33817F; --lg-aqua: #62C6CA; --lg-error: #C0392B;
-      --lg-panel: #16264A; --lg-ink: #2A2B2D; --lg-mist: #F2F7F8;
-      --lg-muted: #5B6475; --lg-border: #CBD4DE; --lg-border-hover: #9EABBA; --lg-ph: #7A8494; --lg-line: #E4E9EE;
-      --lg-danger: #C2410C; --lg-warn: #9A6700; --lg-warn-bg: #FFF6DB;
-      --lg-ring: color-mix(in srgb, var(--lg-aqua) 25%, transparent);
-      --lg-radius: 10px;
-      --lg-head: 'Montserrat', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-      --lg-ui: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-      --edge-y: 40px; --edge-x: 56px;
-      display: grid; grid-template-columns: 42fr 58fr; min-height: 100vh;
-      /* Same text base as the design: 16px, normal line height, Inter without the app's stylistic alternates. */
-      font-family: var(--lg-ui); font-size: 16px; line-height: normal; font-feature-settings: normal; font-variant-numeric: normal;
-      color: var(--lg-ink); background: #fff; -webkit-font-smoothing: antialiased;
-    }
-    [dir="rtl"] .to-page { --lg-head: 'IBM Plex Sans Arabic', sans-serif; --lg-ui: 'IBM Plex Sans Arabic', sans-serif; }
     body { margin: 0; background: #fff; }
     /* No reserved scrollbar space on the sign-in page: the layout uses the full window width, as in the design. */
     html { scrollbar-gutter: auto; }
 
-    /* ---------- Left: department orbit ---------- */
-    .to-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: var(--edge-y) var(--edge-x); background: var(--lg-panel); color: #fff; }
-    .to-brand::after { content: ""; position: absolute; left: 50%; top: 60%; width: 900px; height: 900px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(98, 198, 202, .10), transparent 60%); pointer-events: none; }
-    .to-brand .to-headline { position: relative; margin: 4px 0 0; font-family: var(--lg-head); font-weight: 300; font-size: clamp(34px, 3vw, 46px); line-height: 1.12; letter-spacing: -.01em; color: #fff; }
-    .to-brand .to-headline span { display: inline-block; margin-top: 2px; color: var(--lg-aqua); font-weight: 700; letter-spacing: -.015em; }
-    /* Arabic headline as in the design: taller lines, same slight negative spacing (the app sets 0 for Arabic text;
-     * a negative value only tightens the letters, the joins stay connected). */
-    [dir="rtl"] .to-brand .to-headline { line-height: 1.45; letter-spacing: -.01em !important; }
-    [dir="rtl"] .to-brand .to-headline span { letter-spacing: -.015em !important; }
-    /* Normal line breaking, as in the design (the app balances headings and paragraphs). */
-    .to-page :is(.to-headline, .to-lede, .to-by, .to-caps, .to-msg) { text-wrap: wrap; }
-    .to-lede { position: relative; max-width: 440px; margin: 20px 0 0; font-size: 16px; font-weight: 400; line-height: 1.65; color: #B4BFD3; }
-    .to-by { position: relative; height: 20px; margin: 0; font-size: 13px; line-height: 20px; color: #8E9BB5; }
-    .to-orbit { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 24px 0; }
-    .to-orbit svg { width: 100%; height: 100%; max-width: 600px; max-height: min(540px, 62vh); overflow: visible; }
-    .to-node { cursor: default; transition: opacity .2s; }
-    .to-node circle.bg { fill: #1A2B54; stroke: rgba(98, 198, 202, .28); stroke-width: 1.2; transition: fill .2s, stroke .2s; }
-    .to-node path { fill: none; stroke: #9FB3CB; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .to-node text { fill: #9FAEC6; font: 500 17px var(--lg-ui); text-anchor: middle; transition: fill .2s; }
-    .to-node:hover circle.bg { fill: #22396B; stroke: var(--lg-aqua); }
-    .to-node:hover path { stroke: #DDF1F2; }
-    .to-node:hover text { fill: var(--lg-aqua); }
-    [dir="rtl"] .to-node text { direction: rtl; unicode-bidi: normal; }
-
     /* ---------- Right: sign in ---------- */
-    .to-auth { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 var(--edge-x); background: #fff; }
+    .to-auth { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 var(--edge-x); background: var(--lg-form, #fff); }
     .to-lang { position: absolute; top: var(--edge-y); inset-inline-end: var(--edge-x); z-index: 2; }
-    .to-lang-switch { display: flex; gap: 2px; height: 40px; padding: 4px; border: 1px solid var(--lg-border); border-radius: 999px; background: #fff; }
-    .to-lang-switch button { min-width: 44px; height: 30px; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--lg-muted); font: 600 13px 'Inter', system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; transition: background-color .15s, color .15s; }
-    .to-lang-switch button[lang="ar"] { font: 600 15px 'IBM Plex Sans Arabic', sans-serif; letter-spacing: 0; }
-    [dir="rtl"] .to-lang-switch button[lang="en"] { letter-spacing: .04em !important; }   /* Latin "EN" keeps its spacing on the Arabic page */
-    .to-lang-switch button:hover { color: var(--lg-ink); }
-    .to-lang-switch button[aria-pressed="true"] { background: var(--lg-navy); color: #fff; cursor: default; }
-    .to-lang-switch button:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 1px; }
-
     .to-auth .auth-card { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 420px; margin: 0; padding: 96px 0 24px; }
     .to-auth .auth-card .la-panel { padding: 0; border: 0; background: none; box-shadow: none; }
     .to-logo { display: block; width: 270px; max-width: 100%; height: auto; margin: 0 auto 36px; }
+    .to-logo.wide { width: 320px; }
 
     .to-field { margin-bottom: 20px; }
     .to-field > label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--lg-ink); }
     .to-control { position: relative; }
-    .to-control > .to-lead { position: absolute; inset-inline-start: 16px; top: 50%; z-index: 1; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--lg-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .to-control > .to-lead { position: absolute; inset-inline-start: 16px; top: 50%; z-index: 1; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--lg-field-muted, #5B6475); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
     .to-control:focus-within > .to-lead { stroke: var(--lg-teal); }
-    body .to-auth .to-input { display: block; width: 100%; height: 50px; margin: 0; padding: 0; padding-inline: 46px 16px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius); background: #fff; color: var(--lg-ink); font: 400 16px var(--lg-ui); box-shadow: none; transition: border-color .15s, box-shadow .15s; }
+    body .to-auth .to-input { display: block; width: 100%; height: 50px; margin: 0; padding: 0; padding-inline: 46px 16px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius); background: var(--lg-field, #fff); color: var(--lg-field-ink, #2A2B2D); font: 400 16px var(--lg-ui); box-shadow: none; transition: border-color .15s, box-shadow .15s; }
     body .to-auth .to-input--pw { padding-inline-end: 54px; }
     body .to-auth .to-input::placeholder { color: var(--lg-ph); opacity: 1; }
     body .to-auth .to-input:hover { border-color: var(--lg-border-hover); }
     body .to-auth .to-input:focus { outline: none; border-color: var(--lg-teal); box-shadow: 0 0 0 4px var(--lg-ring); }
-    body .to-auth .to-pw { position: absolute; inset-inline-end: 6px; top: 50%; display: grid; place-items: center; width: 40px; height: 38px; margin: 0; padding: 0; transform: translateY(-50%); border: 0; border-radius: 8px; background: none; color: var(--lg-muted); cursor: pointer; }
-    body .to-auth .to-pw:hover { background: var(--lg-mist); color: var(--lg-ink); }
+    body .to-auth .to-pw { position: absolute; inset-inline-end: 6px; top: 50%; display: grid; place-items: center; width: 40px; height: 38px; margin: 0; padding: 0; transform: translateY(-50%); border: 0; border-radius: 8px; background: none; color: var(--lg-field-muted, #5B6475); cursor: pointer; }
+    body .to-auth .to-pw:hover { background: var(--lg-mist); color: var(--lg-field-ink, #2A2B2D); }
     .to-pw:focus-visible { outline: 2px solid var(--lg-aqua); }
     body .to-auth .to-pw svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     /* Empty field on Sign In: red border and a message under the field, as in the design. */
-    .to-msg { display: none; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13.5px; color: var(--lg-error); }
+    .to-msg { display: none; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 14px; color: var(--lg-error); }
     .to-field.has-error .to-msg { display: flex; }
     body .to-auth .to-field.has-error .to-input { border-color: var(--lg-error); }
-    .to-caps { display: flex; align-items: center; gap: 6px; width: fit-content; margin: 8px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--lg-warn-bg); color: var(--lg-warn); font-size: 13.5px; }
+    .to-caps { display: flex; align-items: center; gap: 6px; width: fit-content; margin: 8px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--lg-warn-bg); color: var(--lg-warn); font-size: 14px; }
 
     .to-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 0 24px; }
-    .to-check { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--lg-ink); }
+    .to-check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--lg-ink); }
     /* The design uses the browser's own checkbox in Tibbi Navy (the app's drawn checkbox is turned off here). */
     body .to-auth .to-check input[type=checkbox] { -webkit-appearance: checkbox; appearance: auto; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; accent-color: var(--lg-navy); cursor: pointer; }
     body .to-auth .to-check input[type=checkbox]::before { content: none; display: none; }
     body .to-auth .to-check input[type=checkbox]:hover { box-shadow: none; }
     body .to-auth .to-check input[type=checkbox]:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; box-shadow: none; }
-    .to-check label { margin: 0; font-size: 14.5px; font-weight: 400; color: var(--lg-ink); cursor: pointer; }
+    .to-check label { margin: 0; font-size: 14px; font-weight: 400; color: var(--lg-ink); cursor: pointer; }
     .to-tip { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--lg-muted); cursor: help; }
     body .to-auth .to-tip > svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
     .to-tip:focus-visible { outline: 2px solid var(--lg-aqua); }
     /* --tip-shift moves the box sideways only when it would leave a narrow screen (see fitTip); the arrow stays on the icon. */
-    .to-tip__box { position: absolute; bottom: calc(100% + 10px); left: 50%; z-index: 5; width: 240px; padding: 10px 12px; transform: translateX(calc(-50% + var(--tip-shift, 0px))); border-radius: 8px; background: var(--lg-ink); color: #fff; font-size: 12.5px; font-weight: 400; line-height: 1.45; text-align: start; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; }
-    .to-tip__box::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: calc(-6px - var(--tip-shift, 0px)); border: 6px solid transparent; border-top-color: var(--lg-ink); }
+    .to-tip__box { position: absolute; bottom: calc(100% + 10px); left: 50%; z-index: 5; width: 240px; padding: 10px 12px; transform: translateX(calc(-50% + var(--tip-shift, 0px))); border-radius: 8px; background: #2A2B2D; color: #fff; font-size: 13px; font-weight: 400; line-height: 1.45; text-align: start; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; }
+    .to-tip__box::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: calc(-6px - var(--tip-shift, 0px)); border: 6px solid transparent; border-top-color: #2A2B2D; }
     .to-tip:hover .to-tip__box, .to-tip:focus .to-tip__box { opacity: 1; visibility: visible; }
-    body .to-auth .to-link { margin: 0; padding: 0; border: 0; background: none; color: var(--lg-teal); font: 600 14.5px var(--lg-ui); text-decoration: none; white-space: nowrap; cursor: pointer; }
+    body .to-auth .to-link { margin: 0; padding: 0; border: 0; background: none; color: var(--lg-teal); font: 600 14px var(--lg-ui); text-decoration: none; white-space: nowrap; cursor: pointer; }
     body .to-auth .to-link:hover { text-decoration: underline; }
     .to-link:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; border-radius: 2px; }
 
-    body .to-auth .to-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; margin: 0; padding: 0; border: 0; border-radius: var(--lg-radius); background: var(--lg-navy); color: #fff; font: 600 16px var(--lg-ui); cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+    body .to-auth .to-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; margin: 0; padding: 0; border: 0; border-radius: var(--lg-radius); background: var(--lg-navy); color: var(--lg-btn-ink, #fff); font: 600 16px var(--lg-ui); cursor: pointer; transition: background-color .15s, box-shadow .15s; }
     body .to-auth .to-btn:hover:not(:disabled) { background: var(--lg-navy-hover); box-shadow: 0 6px 16px rgba(31, 53, 102, .22); }
     .to-btn:focus-visible { outline: 3px solid var(--lg-aqua); outline-offset: 2px; }
     body .to-auth .to-btn:disabled { opacity: .75; cursor: not-allowed; }
@@ -135,29 +89,22 @@
     .to-divider { display: flex; align-items: center; gap: 14px; margin: 24px 0 16px; font-size: 13px; color: var(--lg-muted); }
     .to-divider::before, .to-divider::after { content: ""; flex: 1; height: 1px; background: var(--lg-line); }
     .to-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    body .to-auth .to-qbtn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; margin: 0; padding: 0 12px; border: 1px solid var(--lg-border); border-radius: var(--lg-radius); background: #fff; color: var(--lg-navy); font: 600 14px var(--lg-ui); text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color .15s, background-color .15s; }
-    body .to-auth .to-qbtn:hover { border-color: var(--lg-navy); background: var(--lg-mist); color: var(--lg-navy); text-decoration: none; }
+    body .to-auth .to-qbtn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; margin: 0; padding: 0 12px; border: 1px solid var(--lg-border); border-radius: var(--lg-radius); background: var(--lg-field, #fff); color: var(--lg-field-ink, var(--lg-navy)); font: 600 14px var(--lg-ui); text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color .15s, background-color .15s; }
+    body .to-auth .to-qbtn:hover { border-color: var(--lg-field-ink, var(--lg-navy)); background: var(--lg-mist); color: var(--lg-field-ink, var(--lg-navy)); text-decoration: none; }
     .to-qbtn:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; }
     body .to-auth .to-qbtn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     /* Toned quick buttons: icon, text and border in one colour family (same proportions as the app's outline danger
      * button: 35% tint border), hover = full-colour border on a light tint of the same colour. */
     .to-qbtn--danger { --q: var(--lg-danger); }
     .to-qbtn--teal { --q: var(--lg-teal); }
-    body .to-auth :is(.to-qbtn--danger, .to-qbtn--teal) { border-color: color-mix(in srgb, var(--q) 35%, #fff); color: var(--q); }
-    body .to-auth :is(.to-qbtn--danger, .to-qbtn--teal):hover { border-color: var(--q); background: color-mix(in srgb, var(--q) 8%, #fff); color: var(--q); }
-
-    .to-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding: 16px 0 var(--edge-y); font-size: 13px; line-height: 20px; color: var(--lg-muted); }
-    .to-foot a { color: var(--lg-muted); text-decoration: none; }
-    /* Arabic: "IT Support:" reads first, then the number (the number itself is kept left-to-right by its <bdi>). */
-    [dir="rtl"] .to-foot a { direction: rtl; unicode-bidi: normal; }
-    .to-foot a:hover { color: var(--lg-teal); text-decoration: underline; text-underline-offset: auto; }
-    .to-foot .sep { opacity: .4; }
+    body .to-auth :is(.to-qbtn--danger, .to-qbtn--teal) { border-color: color-mix(in srgb, var(--q) 35%, var(--lg-field, #fff)); color: var(--q); }
+    body .to-auth :is(.to-qbtn--danger, .to-qbtn--teal):hover { border-color: var(--q); background: color-mix(in srgb, var(--q) 8%, var(--lg-field, #fff)); color: var(--q); }
 
     /* ---------- The other steps in the same card: new password, verification, forgot password,
      * emergency access, reset link, device limit. Same fields and buttons as the sign-in form.
      * Their sizes are !important because the app-wide control sizes (premium.css) are. ---------- */
-    .to-auth .auth-card h2:not(.sr) { margin: 0; font-family: var(--lg-head); font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--lg-ink); }
-    .to-auth .auth-card .sub { margin: 8px 0 24px; font-size: 14.5px; line-height: 1.6; color: var(--lg-muted); }
+    .to-auth .auth-card h2:not(.sr) { margin: 0; font-family: var(--lg-head); font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--lg-ink); }
+    .to-auth .auth-card .sub { margin: 8px 0 24px; font-size: 14px; line-height: 1.6; color: var(--lg-muted); }
     .to-auth .auth-card .callout { margin: 0 0 20px; border-radius: var(--lg-radius); }
     /* Messages, password rules, step labels and device rows keep their comfortable line spacing (labels and links follow the design). */
     .to-auth .auth-card :is(.callout, .rules, .steps, .dev-list) { line-height: 1.45; }
@@ -170,25 +117,25 @@
     .to-auth .auth-card .lg-form > * + * { margin-top: 0; }
     .to-auth .auth-card .field { margin: 0; }
     .to-auth .auth-card .field > label { display: block; margin: 0 0 8px; font-size: 14px !important; font-weight: 600 !important; color: var(--lg-ink) !important; }
-    body .to-auth .auth-card .input { height: 50px !important; margin: 0; padding-inline: 16px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius) !important; background: #fff; color: var(--lg-ink); font: 400 16px var(--lg-ui) !important; box-shadow: none; }
+    body .to-auth .auth-card .input { height: 50px !important; margin: 0; padding-inline: 16px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius) !important; background: var(--lg-field, #fff); color: var(--lg-field-ink, #2A2B2D); font: 400 16px var(--lg-ui) !important; box-shadow: none; }
     body .to-auth .auth-card textarea.input { height: auto !important; min-height: 96px; padding-block: 12px; line-height: 1.5; }
     body .to-auth .auth-card .input::placeholder { color: var(--lg-ph); opacity: 1; }
     body .to-auth .auth-card .input:hover { border-color: var(--lg-border-hover); }
     /* styles.css sets its blue focus with !important; the sign-in card keeps the teal focus of its own fields. */
     body .to-auth .auth-card .input:focus { outline: none; border-color: var(--lg-teal) !important; box-shadow: 0 0 0 4px var(--lg-ring) !important; }
     body .to-auth .auth-card .input-wrap .input { padding-inline-end: 54px; }
-    body .to-auth .auth-card .input-wrap .in-btn { inset-inline-end: 6px; top: 50%; width: 40px; height: 38px; transform: translateY(-50%); border-radius: 8px; color: var(--lg-muted); }
-    body .to-auth .auth-card .input-wrap .in-btn:hover { background: var(--lg-mist); color: var(--lg-ink); }
+    body .to-auth .auth-card .input-wrap .in-btn { inset-inline-end: 6px; top: 50%; width: 40px; height: 38px; transform: translateY(-50%); border-radius: 8px; color: var(--lg-field-muted, #5B6475); }
+    body .to-auth .auth-card .input-wrap .in-btn:hover { background: var(--lg-mist); color: var(--lg-field-ink, #2A2B2D); }
     body .to-auth .auth-card .btn.primary, body .to-auth .auth-card .btn.destructive { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px !important; border-radius: var(--lg-radius) !important; font: 600 16px var(--lg-ui) !important; box-shadow: none; }
-    body .to-auth .auth-card .btn.primary { border: 0; background: var(--lg-navy); color: #fff; }
+    body .to-auth .auth-card .btn.primary { border: 0; background: var(--lg-navy); color: var(--lg-btn-ink, #fff); }
     body .to-auth .auth-card .btn.primary:hover:not(:disabled) { background: var(--lg-navy-hover); }
-    body .to-auth .auth-card .btn.primary:disabled { background: var(--lg-navy) !important; color: #fff !important; opacity: .75; cursor: not-allowed; }
-    body .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #toIn, #emBack, #devBack) { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px !important; border: 1px solid var(--lg-border); border-radius: var(--lg-radius) !important; background: #fff; color: var(--lg-navy); font: 600 16px var(--lg-ui) !important; box-shadow: none; }
-    body .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #toIn, #emBack, #devBack):hover { border-color: var(--lg-navy); background: var(--lg-mist); color: var(--lg-navy); }
+    body .to-auth .auth-card .btn.primary:disabled { background: var(--lg-navy) !important; color: var(--lg-btn-ink, #fff) !important; opacity: .75; cursor: not-allowed; }
+    body .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #toIn, #emBack, #devBack) { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px !important; border: 1px solid var(--lg-border); border-radius: var(--lg-radius) !important; background: var(--lg-field, #fff); color: var(--lg-field-ink, var(--lg-navy)); font: 600 16px var(--lg-ui) !important; box-shadow: none; }
+    body .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #toIn, #emBack, #devBack):hover { border-color: var(--lg-field-ink, var(--lg-navy)); background: var(--lg-mist); color: var(--lg-field-ink, var(--lg-navy)); }
     body .to-auth .auth-card :is(.btn, .link-btn):focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; box-shadow: none; }
     body .to-auth .auth-card .link-btn { color: var(--lg-teal); font-weight: 600; }
     body .to-auth .auth-card .link-btn:hover { text-decoration: underline; }
-    body .to-auth .auth-card .lg-forgot { align-self: center; font-size: 14.5px; }
+    body .to-auth .auth-card .lg-forgot { align-self: center; font-size: 14px; }
     .la-ico { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px; border-radius: 16px; }
     .la-ico .ico { width: 26px; height: 26px; }
     .la-ico.warn { background: var(--warning-bg); color: var(--warning); }
@@ -205,7 +152,7 @@
     /* MFA code as six digit boxes. The real #otp input stays on top (transparent), so typing, paste and
      * one-time-code autofill work exactly as before. */
     .otp-box { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; direction: ltr; }
-    .otp-box .cell { display: grid; place-items: center; height: 50px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius); background: #fff; color: var(--lg-ink); font: 700 22px var(--mono, ui-monospace, monospace); transition: border-color .12s, box-shadow .12s; }
+    .otp-box .cell { display: grid; place-items: center; height: 50px; border: 1.5px solid var(--lg-border); border-radius: var(--lg-radius); background: var(--lg-field, #fff); color: var(--lg-field-ink, #2A2B2D); font: 700 22px var(--mono, ui-monospace, monospace); transition: border-color .12s, box-shadow .12s; }
     .otp-box .cell.cur { border-color: var(--lg-teal); box-shadow: 0 0 0 4px var(--lg-ring); }
     .otp-box .cell.cur::after { content: ""; width: 2px; height: 24px; background: var(--lg-teal); animation: otp-blink 1s steps(1) infinite; }
     .otp-box .cell.cur:not(:empty)::after { display: none; }
@@ -215,15 +162,21 @@
 
     /* ---------- Short screens (1366 x 768) ---------- */
     @media (max-height: 820px) {
-      .to-page { --edge-y: 32px; --edge-x: 48px; }
       .to-auth .auth-card { padding: 80px 0 16px; }
       .to-logo { width: 230px; margin-bottom: 28px; }
       .to-field { margin-bottom: 16px; }
       .to-divider { margin: 20px 0 14px; }
     }
+    .to-auth .auth-card h2.to-title { margin: 0 0 24px; text-align: center; }
+
+    /* Own field colours (Settings > Sign-in page) also reach autofill and the app's dropdown used in some steps. */
+    .to-page.si-field .to-auth input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--lg-field, #fff) inset !important; -webkit-text-fill-color: var(--lg-field-ink, #2A2B2D) !important; }
+    body .to-page.si-field .to-auth .auth-card .cbx { background-color: var(--lg-field, #fff); color: var(--lg-field-ink, #2A2B2D); border-color: var(--lg-border); }
+    .to-page.si-ink .to-auth .dev-row { color: var(--lg-ink); }
+
     /* ---------- Tablet and phone: the form only ---------- */
     @media (max-width: 960px) {
-      .to-page { grid-template-columns: minmax(0, 1fr); --edge-y: 20px; --edge-x: 20px; }
+      .to-page, .to-page.si-left { grid-template-columns: minmax(0, 1fr); --edge-y: 20px; --edge-x: 20px; }
       .to-brand { display: none; }
       .to-auth .auth-card { padding: 80px 0 16px; }
       .to-logo { width: 240px; }
@@ -242,35 +195,8 @@
 
 <body>
   <div class="to-page">
-    <!-- ===== Department orbit ===== -->
-    <aside class="to-brand">
-      <h2 class="to-headline no-tc">Every department<br><span>in one orbit.</span></h2>
-      <p class="to-lede">Patients, clinicians, labs, pharmacy and finance working from one live record.</p>
-      <div class="to-orbit">
-        <svg viewBox="0 0 640 560" role="img" aria-labelledby="orbitTitle">
-          <title id="orbitTitle">Departments: EMR, Laboratory, Pharmacy, Billing, Wards, Radiology</title>
-          <defs>
-            <radialGradient id="toSphere" cx="38%" cy="32%" r="75%">
-              <stop offset="0" stop-color="#5FA9B8" /><stop offset=".55" stop-color="#3B7F99" /><stop offset="1" stop-color="#2A4F86" />
-            </radialGradient>
-            <radialGradient id="toGlow"><stop offset="0" stop-color="#62C6CA" stop-opacity=".1" /><stop offset="1" stop-color="#62C6CA" stop-opacity="0" /></radialGradient>
-          </defs>
-          <g transform="translate(320 280)">
-            <!-- outer ring that carries the departments -->
-            <circle r="215" fill="none" stroke="#62C6CA" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="2 7" />
-            <!-- logo orbits -->
-            <circle r="150" fill="url(#toGlow)" />
-            <ellipse rx="150" ry="56" transform="rotate(-30)" fill="none" stroke="#62C6CA" stroke-opacity=".28" stroke-width="1.3" />
-            <ellipse rx="150" ry="56" transform="rotate(30)" fill="none" stroke="#346EBA" stroke-opacity=".45" stroke-width="1.3" />
-            <circle r="58" fill="url(#toSphere)" opacity=".7" />
-            <ellipse cx="-18" cy="-28" rx="26" ry="10" fill="#fff" fill-opacity=".08" />
-            <path d="M0 -22V22M-22 0H22" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" />
-            <g id="nodes"></g>
-          </g>
-        </svg>
-      </div>
-      <p class="to-by">A Tibbi Enterprise Solutions product</p>
-    </aside>
+    <!-- ===== Department orbit: drawn by SigninDesign.panel(), shared with the module screen ===== -->
+    <aside class="to-brand"></aside>
 
     <!-- ===== Sign in (each step is drawn into #card) ===== -->
     <main class="to-auth">
@@ -286,8 +212,17 @@
     document.getElementById('authLang').innerHTML = window.I18N && I18N.switchHtml() ? `<div class="to-lang-switch" role="group" aria-label="Language"><button type="button" lang="en" aria-label="English" ${I18N.lang === 'ar' ? 'data-lang-switch="en" aria-pressed="false"' : 'aria-pressed="true"'} translate="no">EN</button><button type="button" lang="ar" aria-label="العربية" ${I18N.lang === 'ar' ? 'aria-pressed="true"' : 'data-lang-switch="ar" aria-pressed="false"'} translate="no">ع</button></div>` : '';
     const { db, save, $, $$, icon, esc, audit, setSession, contextsFor, effectiveRule, passwordRules, pwField, bindEyes, L } = UI;
     db.resetTokens = db.resetTokens || [];
-    /* Tibbi Orbit logo from the brand sheet; a logo set in App Settings replaces it. */
-    const LOGO = ((db.appSettings || {}).theme || {}).logo || 'assets/brand/logo-login.png';
+    /* The design saved in Settings > Sign-in page. ?preview=1 is that screen's live preview: it receives the unsaved
+     * design from the settings page and cannot be used to sign in. */
+    const PREVIEW = new URLSearchParams(location.search).get('preview') === '1' && window.parent !== window;
+    let DESIGN = (db.appSettings || {}).signIn || {};
+    /* Own text for the form (escaped), else the standard wording. */
+    const own = (key, std) => { const v = SigninDesign.text(DESIGN, key); return v ? `<span class="no-tc" translate="no">${esc(v)}</span>` : std; };
+    /* Logo: the sign-in page's own, else the one set in App Settings, else Tibbi Orbit's from the brand sheet. The
+     * standard one has a white box, so an own form background takes the wide transparent one (light lettering on dark). */
+    const ownLogo = () => SigninDesign.image(DESIGN.logo) || ((db.appSettings || {}).theme || {}).logo;
+    const wideLogo = () => (ownLogo() ? '' : ({ dark: 'logo-reversed', tint: 'logo-primary' })[SigninDesign.shade(DESIGN.cForm)] || '');
+    const logo = () => ownLogo() || `assets/brand/${wideLogo() || 'logo-login'}.png`;
     /* Sign-in icons drawn exactly as in the Tibbi Orbit design. */
     const LG_SVG = {
       user: '<svg class="to-lead" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
@@ -298,29 +233,7 @@
       alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
       building: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M9 7h2M9 11h2M9 15h2"/></svg>'
     };
-    /* Department orbit: six departments evenly spaced on one ring around the care core. */
-    {
-      const DEPT_ICONS = {
-        emr: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
-        lab: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/>',
-        pha: '<path d="M10.5 20.5l-7-7a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/>',
-        bil: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
-        war: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
-        rad: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 12h8"/>'
-      };
-      /* Labels as in the design, in English and Arabic (the page's own wording, so "EMR" elsewhere in the app keeps its translation). */
-      const AR = window.I18N && I18N.lang === 'ar';
-      const DEPTS = AR ? [['emr', 'السجل الطبي'], ['lab', 'المختبر'], ['pha', 'الصيدلية'], ['bil', 'الفوترة'], ['war', 'الأجنحة'], ['rad', 'الأشعة']]
-        : [['emr', 'EMR'], ['lab', 'Laboratory'], ['pha', 'Pharmacy'], ['bil', 'Billing'], ['war', 'Wards'], ['rad', 'Radiology']];
-      const SVG_NS = 'http://www.w3.org/2000/svg', R = 215, ring = document.getElementById('nodes');
-      DEPTS.forEach(([id, label], i) => {
-        const g = document.createElementNS(SVG_NS, 'g'), a = -Math.PI / 2 + i * Math.PI / 3;
-        g.setAttribute('class', 'to-node');
-        g.setAttribute('transform', `translate(${(R * Math.cos(a)).toFixed(1)} ${(R * Math.sin(a)).toFixed(1)})`);
-        g.innerHTML = `<circle class="bg" r="30"/><g transform="translate(-12 -12)">${DEPT_ICONS[id]}</g><text y="54" translate="no">${esc(label)}</text>`;
-        ring.appendChild(g);
-      });
-    }
+    SigninDesign.panel();   // the department orbit beside the form
     /* Sign-in footer: app version, IT Support phone, IT Helpdesk email, privacy policy. No hospital or account information before sign-in. */
     { const s = db.support || {}, priv = s.privacyUrl || UI.PRIVACY_URL, sep = '<span class="sep" aria-hidden="true">|</span>';
       $('#authFoot').innerHTML = `<span translate="no">v${esc(UI.APP_VERSION)}</span>${sep}<a href="tel:${esc(String(s.phone || '').replace(/\s+/g, ''))}">IT Support: <bdi dir="ltr" translate="no">${esc(s.phone || '')}</bdi></a>${sep}<a href="mailto:${esc(s.email || '')}" title="${esc(s.email || '')}">IT Helpdesk</a>${sep}<a href="${esc(priv)}" target="_blank" rel="noopener">Privacy Policy</a>`; }
@@ -377,18 +290,19 @@
     function viewLogin() {
       pending = null; forced = false;
       $('#card').innerHTML = panel(`
-    <img class="to-logo" src="${esc(LOGO)}" alt="${esc(UI.brandName())}: Intelligent Healthcare Management">
+    <img class="to-logo${wideLogo() ? ' wide' : ''}" src="${esc(logo())}" alt="${esc(UI.brandName())}: Intelligent Healthcare Management">
     <h2 class="sr">Sign in to ${esc(UI.brandName())}</h2>
+    ${own('title', '') ? `<h2 class="to-title">${own('title', '')}</h2>` : ''}
     ${maintHtml()}
     ${notice ? `<div class="callout ${notice[0]}" role="status">${icon(notice[1])}<span>${notice[2]}</span></div>` : ''}
     <div class="callout err hidden" id="authErr" role="alert">${icon('circle-alert')}<span>${AUTH_ERR}</span></div>
     <form id="f" novalidate autocomplete="on">
-      <div class="to-field"><label for="uid">Username or Email</label><div class="to-control">${LG_SVG.user}<input class="to-input" id="uid" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. name@hospital.com"></div><p class="to-msg" id="uidErr">Enter your username or email.</p></div>
-      <div class="to-field"><label for="pw">Password</label><div class="to-control">${LG_SVG.lock}<input class="to-input to-input--pw" type="password" id="pw" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="to-pw" data-eye="pw" aria-label="Show password" aria-pressed="false">${LG_SVG.eye}</button></div>
+      <div class="to-field"><label for="uid">${own('userLabel', 'Username or Email')}</label><div class="to-control">${LG_SVG.user}<input class="to-input" id="uid" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. name@hospital.com"></div><p class="to-msg" id="uidErr">Enter your username or email.</p></div>
+      <div class="to-field"><label for="pw">${own('passLabel', 'Password')}</label><div class="to-control">${LG_SVG.lock}<input class="to-input to-input--pw" type="password" id="pw" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="to-pw" data-eye="pw" aria-label="Show password" aria-pressed="false">${LG_SVG.eye}</button></div>
         <p class="to-msg" id="pwErr">Enter your password.</p>
         <p class="to-caps hidden" id="caps" role="status"><span aria-hidden="true">⇪</span><span>Caps Lock is on</span></p></div>
       <div class="to-row"><span class="to-check"><input type="checkbox" id="sharedWs" aria-describedby="swTip"><label for="sharedWs">Shared Workstation</label><button type="button" class="to-tip" aria-label="What is a shared workstation?" aria-describedby="swTip">${LG_SVG.info}<span class="to-tip__box" role="tooltip" id="swTip">For a computer used by more than one person. You are signed out sooner when idle, can lock the screen quickly, and enter your password again for sensitive actions.</span></button></span><button type="button" class="to-link" id="forgot">Forgot Password?</button></div>
-      <button class="to-btn" id="go" type="submit">Sign In</button>
+      <button class="to-btn" id="go" type="submit">${own('button', 'Sign In')}</button>
     </form>
     <div class="to-divider">Other options</div>
     <div class="to-quick"><button type="button" class="to-qbtn to-qbtn--danger" id="emergBtn" title="Emergency Administrator Access">${LG_SVG.alert}<span>Emergency Access</span></button><a class="to-qbtn to-qbtn--teal" href="onboarding.html" id="onbLink" title="Onboard a New Hospital">${LG_SVG.building}<span>Onboard Hospital</span></a></div>`);
@@ -412,14 +326,14 @@
       const eb = $('#emergBtn'); if (eb) eb.addEventListener('click', viewEmergency);
       $('#sharedWs').addEventListener('change', e => { sharedWs = e.target.checked; });
       $('#f').addEventListener('submit', (e) => {
-        e.preventDefault(); if (go.disabled) return;   // already signing in
+        e.preventDefault(); if (go.disabled || PREVIEW) return;   // already signing in
         const emptyU = !uid.value.trim(), emptyP = !pw.value;
         mark(uid, emptyU); mark(pw, emptyP);
         if (emptyU || emptyP) { (emptyU ? uid : pw).focus(); return; }
         go.disabled = true; go.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="no-tc">Signing in…</span>';   // prevent duplicate submit
         setTimeout(() => attempt(uid.value.trim().toLowerCase(), pw.value), 650);
       });
-      uid.focus();
+      if (!PREVIEW) uid.focus();
     }
 
     function homeBranch(u) {
@@ -436,7 +350,7 @@
       if (fails >= lim) UI.raiseAlert('Repeated failed sign-ins', `${fails} failed sign-ins within one hour on the sign-in page.`, 'High', u ? (L.branch(homeBranch(u)) || {}).companyId : null);
       $('#authErr > span:last-child').textContent = AUTH_ERR;
       $('#authErr').classList.remove('hidden');
-      $('#pw').value = ''; $('#go').innerHTML = 'Sign In'; $('#go').disabled = false; $('#pw').focus();
+      $('#pw').value = ''; $('#go').innerHTML = own('button', 'Sign In'); $('#go').disabled = false; $('#pw').focus();
     }
 
     /* An administrator-initiated reset that has not been completed forces a new password, like a first login. */
@@ -492,7 +406,7 @@
         const ms = UI.maintState('web');
         $('#authErr > span:last-child').textContent = `${UI.brandName()} is under maintenance until ${UI.fmtLocal(ms.m.to)}. Only administrators can sign in now. Please try again later.`;
         $('#authErr').classList.remove('hidden');
-        $('#pw').value = ''; $('#go').innerHTML = 'Sign In'; $('#go').disabled = false;
+        $('#pw').value = ''; $('#go').innerHTML = own('button', 'Sign In'); $('#go').disabled = false;
         return;
       }
       pending = u;
@@ -623,7 +537,7 @@
       const rawNext = Q.get('next');
       // L-17: only pages of this application: a relative path, no leading slash, no '//' and no '..'.
       const next = rawNext && /^[a-z0-9_\-]+(\/[a-z0-9_\-]+)*\.html(\?[^#]*)?$/i.test(rawNext) && !/\.\./.test(rawNext) ? rawNext : null;
-      location.href = auto ? (next || 'home.html') : 'context.html' + (next ? '?next=' + encodeURIComponent(next) : '');
+      location.href = auto ? (next && next !== 'home.html' ? next : 'modules.html') : 'context.html' + (next ? '?next=' + encodeURIComponent(next) : '');
     }
     /* LOG-11: the new sign-in would exceed the device limit. Show the active sessions after identity verification. */
     function viewDevices(u, others, dl) {
@@ -776,7 +690,15 @@
       });
     }
 
-    if (Q.get('token')) viewToken(Q.get('token')); else viewLogin();
+    SigninDesign.apply(DESIGN);
+    if (PREVIEW) {
+      window.addEventListener('message', e => {
+        if (e.source !== window.parent || !e.data || e.data.type !== 'signin-design') return;
+        DESIGN = e.data.cfg || {}; SigninDesign.apply(DESIGN); viewLogin();
+      });
+      viewLogin();
+      window.parent.postMessage({ type: 'signin-ready' }, '*');
+    } else if (Q.get('token')) viewToken(Q.get('token')); else viewLogin();
   </script>
 </body>
 

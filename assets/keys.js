@@ -117,7 +117,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mountButton, 0)); else setTimeout(mountButton, 0);
   const st = document.createElement('style');
-  st.textContent = `kbd.kb-hint{margin-inline-start:6px;padding:0 5px;border-radius:5px;font:700 10px/16px ui-monospace,monospace;border:1px solid currentColor;opacity:.7}
+  st.textContent = `kbd.kb-hint{margin-inline-start:6px;padding:0 5px;border-radius:5px;font:700 11px/16px ui-monospace,monospace;border:1px solid currentColor;opacity:.7}
     @media (max-width:900px),(pointer:coarse){kbd.kb-hint{display:none}}
     .kb-chord{position:fixed;inset-block-end:18px;inset-inline-start:50%;transform:translateX(-50%);z-index:90;background:#1F3566;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;box-shadow:0 8px 30px rgba(15,27,45,.3);display:flex;gap:10px;flex-wrap:wrap;max-width:min(760px,92vw)}
     tr.kb-sel td{background:var(--hover)} tr.kb-sel td:first-child{box-shadow:inset 3px 0 0 var(--theme-accent)}

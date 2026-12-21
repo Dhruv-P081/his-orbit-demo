@@ -1,0 +1,214 @@
+/* The frame of the sign-in screens: the department orbit panel beside the content, the language switch and the footer.
+ * Used by login.html and modules.html, so the panel looks the same on both. Page tokens use the --lg- prefix. */
+.to-page {
+  /* Tibbi Orbit brand colours exactly as in the design (fixed: the sign-in page does not take the hospital theme). */
+  --lg-navy: #1F3566; --lg-navy-hover: #18294F; --lg-teal: #33817F; --lg-aqua: #62C6CA; --lg-error: #C0392B;
+  --lg-panel: #16264A; --lg-ink: #2A2B2D; --lg-mist: #F2F7F8;
+  --lg-muted: #5B6475; --lg-border: #CBD4DE; --lg-border-hover: #9EABBA; --lg-ph: #7A8494; --lg-line: #E4E9EE;
+  --lg-danger: #C2410C; --lg-warn: #9A6700; --lg-warn-bg: #FFF6DB;
+  --lg-ring: color-mix(in srgb, var(--lg-aqua) 25%, transparent);
+  --lg-radius: 10px;
+  --lg-head: 'Montserrat', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --lg-ui: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --edge-y: 40px; --edge-x: 56px;
+  display: grid; grid-template-columns: var(--lg-panel-fr, 42fr) var(--lg-form-fr, 58fr); min-height: 100vh;
+  /* Same text base as the design: 16px, normal line height, Inter without the app's stylistic alternates. */
+  font-family: var(--lg-ui); font-size: 16px; line-height: normal; font-feature-settings: normal; font-variant-numeric: normal;
+  color: var(--lg-ink); background: var(--lg-form, #fff); -webkit-font-smoothing: antialiased;
+}
+[dir="rtl"] .to-page { --lg-head: 'IBM Plex Sans Arabic', sans-serif; --lg-ui: 'IBM Plex Sans Arabic', sans-serif; }
+
+/* ---------- Left: department orbit ---------- */
+.to-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: var(--edge-y) var(--edge-x); background: var(--lg-panel); color: #fff; }
+.to-brand::after { content: ""; position: absolute; left: 50%; top: 60%; width: 900px; height: 900px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(98, 198, 202, .10), transparent 60%); pointer-events: none; }
+.to-brand .to-headline { position: relative; margin: 4px 0 0; font-family: var(--lg-head); font-weight: 300; font-size: clamp(34px, 3vw, 46px); line-height: 1.12; letter-spacing: -.01em; color: var(--lg-head-ink, #fff); }
+.to-brand .to-headline span { display: inline-block; margin-top: 2px; color: var(--lg-hl, var(--lg-aqua)); font-weight: 700; letter-spacing: -.015em; }
+/* Arabic headline as in the design: taller lines, same slight negative spacing (the app sets 0 for Arabic text;
+ * a negative value only tightens the letters, the joins stay connected). */
+[dir="rtl"] .to-brand .to-headline { line-height: 1.45; letter-spacing: -.01em !important; }
+[dir="rtl"] .to-brand .to-headline span { letter-spacing: -.015em !important; }
+/* Normal line breaking, as in the design (the app balances headings and paragraphs). */
+.to-page :is(.to-headline, .to-lede, .to-by, .to-caps, .to-msg) { text-wrap: wrap; }
+.to-lede { position: relative; max-width: 440px; margin: 20px 0 0; font-size: 16px; font-weight: 400; line-height: 1.65; color: var(--lg-panel-ink, #B4BFD3); }
+.to-by { position: relative; height: 20px; margin: 0; font-size: 13px; line-height: 20px; color: var(--lg-by, #8E9BB5); }
+.to-orbit { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 24px 0; }
+.to-orbit svg { width: 100%; height: 100%; max-width: 600px; max-height: min(540px, 62vh); overflow: visible; }
+.to-node { cursor: default; transition: opacity .2s; }
+.to-node circle.bg { fill: var(--lg-node, #1A2B54); stroke: rgba(98, 198, 202, .28); stroke-width: 1.2; transition: fill .2s, stroke .2s; }
+.to-node path { fill: none; stroke: #9FB3CB; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.to-node text { fill: var(--lg-panel-ink, #9FAEC6); font: 500 17px var(--lg-ui); text-anchor: middle; transition: fill .2s; }
+.to-node:hover circle.bg { fill: #22396B; stroke: var(--lg-aqua); }
+.to-node:hover path { stroke: #DDF1F2; }
+.to-node:hover text { fill: var(--lg-aqua); }
+[dir="rtl"] .to-node text { direction: rtl; unicode-bidi: normal; }
+
+.to-lang-switch { display: flex; gap: 2px; height: 40px; padding: 4px; border: 1px solid var(--lg-border); border-radius: 999px; background: var(--lg-field, #fff); }
+.to-lang-switch button { min-width: 44px; height: 30px; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--lg-field-muted, #5B6475); font: 600 13px 'Inter', system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; transition: background-color .15s, color .15s; }
+.to-lang-switch button[lang="ar"] { font: 600 15px 'IBM Plex Sans Arabic', sans-serif; letter-spacing: 0; }
+[dir="rtl"] .to-lang-switch button[lang="en"] { letter-spacing: .04em !important; }   /* Latin "EN" keeps its spacing on the Arabic page */
+.to-lang-switch button:hover { color: var(--lg-field-ink, #2A2B2D); }
+.to-lang-switch button[aria-pressed="true"] { background: var(--lg-navy); color: var(--lg-btn-ink, #fff); cursor: default; }
+.to-lang-switch button:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 1px; }
+
+.to-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding: 16px 0 var(--edge-y); font-size: 13px; line-height: 20px; color: var(--lg-muted); }
+.to-foot a { color: var(--lg-muted); text-decoration: none; }
+/* Arabic: "IT Support:" reads first, then the number (the number itself is kept left-to-right by its <bdi>). */
+[dir="rtl"] .to-foot a { direction: rtl; unicode-bidi: normal; }
+.to-foot a:hover { color: var(--lg-teal); text-decoration: underline; text-underline-offset: auto; }
+.to-foot .sep { opacity: .4; }
+
+/* ---------- Own design (Settings > Sign-in page) ---------- */
+.to-page.si-left { grid-template-columns: var(--lg-form-fr, 58fr) var(--lg-panel-fr, 42fr); }
+.to-page.si-left .to-brand { order: 2; }
+.to-page.si-solo { grid-template-columns: minmax(0, 1fr); }
+.to-page.si-solo .to-brand { display: none; }
+/* Their own photo sits where the department orbit is, whole (never cropped). */
+.to-page.si-photo .to-orbit svg { display: none; }
+.to-orbit .to-photo { position: absolute; inset: 24px 0; margin: auto; max-width: min(100%, 600px); max-height: calc(100% - 48px); border-radius: var(--lg-radius); }
+
+/* ---------- Styles (Settings > Sign-in page): each a look of its own, on the same fields and texts ---------- */
+
+/* Centred and Full screen: the panel colour (or their photo) behind the whole page, the form in a card. */
+.to-page.si-center { position: relative; grid-template-columns: minmax(0, 1fr); background: var(--lg-panel) center / cover no-repeat; }
+.to-page.si-s-full { position: relative; --lg-card-radius: 20px; background: var(--lg-panel) center / cover no-repeat; }
+.to-page:is(.si-center, .si-s-full).si-photo::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--lg-panel) 55%, transparent); }
+.to-page:is(.si-center, .si-s-full) > main { position: relative; }
+.to-page.si-center .to-brand { display: none; }
+.to-page:is(.si-center, .si-s-full) .to-auth { background: transparent; padding-top: 80px; }
+.to-page:is(.si-center, .si-s-full) .auth-card { flex: 0 0 auto; max-width: 484px; margin: auto 0; padding: 32px; border-radius: var(--lg-card-radius, 16px); background: var(--lg-form, #fff); box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+.to-page:is(.si-center, .si-s-full) .to-auth > .to-foot, .to-page:is(.si-center, .si-s-full) .to-auth > .to-foot a { color: var(--lg-panel-ink, #B4BFD3); }
+/* Full screen keeps the heading and description beside the card, large, straight on the background. */
+.to-page.si-s-full .to-brand { justify-content: center; background: transparent; }
+.to-page.si-s-full .to-brand::after, .to-page.si-s-full .to-orbit { display: none; }
+.to-page.si-s-full .to-brand .to-headline { font-size: clamp(36px, 3.6vw, 64px); }
+.to-page.si-s-full .to-lede { max-width: 520px; font-size: 18px; }
+.to-page.si-s-full .to-by { position: absolute; bottom: var(--edge-y); inset-inline-start: var(--edge-x); }
+
+/* Floating card: the panel and the form together in one card on a soft background; filled fields. */
+.to-page.si-s-card { --lg-field: #F3F5F9; --lg-border: #DFE5EE; --lg-card-radius: 24px; --edge-y: 32px; --edge-x: 40px; position: relative; box-sizing: border-box; padding: 32px max(32px, calc((100% - 1120px) / 2)); grid-template-rows: minmax(min(704px, calc(100vh - 64px)), max-content); align-content: center; background: color-mix(in srgb, var(--lg-panel) 10%, #fff); }
+.to-page.si-s-card::before { content: ""; grid-area: 1 / 1 / 2 / -1; border-radius: var(--lg-card-radius); box-shadow: 0 24px 60px rgba(16, 24, 40, .16); }
+.to-page.si-s-card .to-brand { grid-area: 1 / 1; border-start-start-radius: var(--lg-card-radius); border-end-start-radius: var(--lg-card-radius); }
+.to-page.si-s-card > main { grid-area: 1 / 2; border-start-end-radius: var(--lg-card-radius); border-end-end-radius: var(--lg-card-radius); }
+.to-page.si-s-card.si-left .to-brand { grid-area: 1 / 2; border-radius: 0; border-start-end-radius: var(--lg-card-radius); border-end-end-radius: var(--lg-card-radius); }
+.to-page.si-s-card.si-left > main { grid-area: 1 / 1; border-radius: 0; border-start-start-radius: var(--lg-card-radius); border-end-start-radius: var(--lg-card-radius); }
+.to-page.si-s-card.si-solo { padding-inline: max(16px, calc((100% - 560px) / 2)); }
+.to-page.si-s-card.si-solo > main { grid-area: 1 / 1; border-radius: var(--lg-card-radius); }
+.to-page.si-s-card .to-brand .to-headline { font-size: clamp(30px, 2.4vw, 40px); }
+.to-page.si-s-card .to-lang { top: 24px; inset-inline-end: 24px; }
+.to-page.si-s-card .to-auth .auth-card { padding: 72px 0 8px; }
+.to-page.si-s-card .to-logo { width: 190px; margin-bottom: 20px; }
+.to-page.si-s-card .to-logo.wide { width: 280px; }
+.to-page.si-s-card .to-foot { padding-bottom: 24px; }
+
+/* Top banner: the heading across the top in the panel colour, the form in a card over its lower edge. */
+.to-page.si-s-banner { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; background: color-mix(in srgb, var(--lg-panel) 7%, var(--lg-form, #fff)); }
+.to-page.si-s-banner .to-brand { align-items: center; padding: 28px 24px 92px; background: var(--lg-panel) center / cover no-repeat; text-align: center; }
+.to-page.si-s-banner .to-brand::after, .to-page.si-s-banner .to-orbit { display: none; }
+.to-page.si-s-banner.si-photo .to-brand::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--lg-panel) 55%, transparent); }
+.to-page.si-s-banner .to-brand .to-headline { margin: 0; font-size: clamp(28px, 2.6vw, 40px); }
+.to-page.si-s-banner .to-headline br { display: none; }
+.to-page.si-s-banner .to-headline span { margin-inline-start: .3em; }
+.to-page.si-s-banner .to-lede { max-width: 640px; margin-top: 6px; font-size: 15px; }
+.to-page.si-s-banner .to-by { margin-top: 4px; }
+.to-page.si-s-banner > main { position: static; background: transparent; }
+.to-page.si-s-banner .to-lang { top: 24px; inset-inline-end: 24px; }
+.to-page.si-s-banner .to-auth .auth-card { position: relative; flex: 0 0 auto; max-width: 484px; margin: -60px 0 0; padding: 24px 32px 28px; border-radius: var(--lg-card-radius, 16px); background: var(--lg-form, #fff); box-shadow: 0 16px 40px rgba(16, 24, 40, .14); }
+.to-page.si-s-banner .to-logo { width: 170px; margin-bottom: 16px; }
+.to-page.si-s-banner .to-logo.wide { width: 270px; }
+.to-page.si-s-banner .to-foot { margin-top: auto; padding-bottom: 20px; }
+
+/* Minimal: a white page with a thin colour bar, a large plain heading and underlined fields. */
+.to-page.si-s-minimal { --lg-radius: 4px; --lg-card-radius: 6px; --lg-field: transparent; --lg-border: #B9C4D2; box-sizing: border-box; border-top: 6px solid var(--lg-panel); }
+.to-page.si-s-minimal .to-brand { justify-content: center; background: transparent; color: var(--lg-ink); border-inline-end: 1px solid var(--lg-line); }
+.to-page.si-s-minimal.si-left .to-brand { border-inline-end: 0; border-inline-start: 1px solid var(--lg-line); }
+.to-page.si-s-minimal .to-brand::after, .to-page.si-s-minimal:not(.si-photo) .to-orbit { display: none; }
+.to-page.si-s-minimal .to-orbit { flex: 0 1 340px; margin-top: 16px; }
+.to-page.si-s-minimal .to-brand .to-headline { font-size: clamp(36px, 3.6vw, 56px); color: var(--lg-ink); }
+.to-page.si-s-minimal .to-brand .to-headline span { color: var(--lg-teal); }
+.to-page.si-s-minimal .to-lede { color: var(--lg-muted); }
+.to-page.si-s-minimal .to-by { position: absolute; bottom: var(--edge-y); inset-inline-start: var(--edge-x); color: var(--lg-muted); }
+.to-page.si-s-minimal .to-auth { background: transparent; }
+body .to-page.si-s-minimal .to-auth .to-input, body .to-page.si-s-minimal .to-auth .auth-card .input, body .to-page.si-s-minimal .to-auth .otp-box .cell { border-width: 0 0 2px; border-radius: 0 !important; }
+body .to-page.si-s-minimal .to-auth .to-input { padding-inline: 32px 0; }
+body .to-page.si-s-minimal .to-auth .to-input--pw { padding-inline-end: 48px; }
+body .to-page.si-s-minimal .to-auth .to-control > .to-lead { inset-inline-start: 4px; }
+body .to-page.si-s-minimal .to-auth .auth-card .input { padding-inline: 2px; }
+body .to-page.si-s-minimal .to-auth .auth-card .input-wrap .input { padding-inline-end: 48px; }
+body .to-page.si-s-minimal .to-auth .auth-card .cx-search .input { padding-inline: 46px 2px; }
+body .to-page.si-s-minimal .to-auth .to-input:focus { box-shadow: none; }
+body .to-page.si-s-minimal .to-auth .auth-card .input:focus { box-shadow: none !important; }
+
+/* Curved: the panel with a rounded inner edge, pill-shaped fields and buttons. */
+.to-page.si-s-curve { --lg-radius: 999px; --lg-card-radius: 22px; }
+.to-page.si-s-curve .to-brand { border-start-end-radius: 140px 50%; border-end-end-radius: 140px 50%; padding-inline-end: calc(var(--edge-x) + 32px); }
+.to-page.si-s-curve.si-left .to-brand { border-radius: 0; border-start-start-radius: 140px 50%; border-end-start-radius: 140px 50%; padding-inline: calc(var(--edge-x) + 32px) var(--edge-x); }
+.to-page.si-s-curve.si-left .to-by { margin-inline-start: 24px; }
+.to-page.si-s-curve .to-auth :is(textarea.input, .callout, .cx-card) { border-radius: 20px !important; }
+
+/* Their own HTML and CSS (Settings > Sign-in page > Custom HTML, assets/signin-design.js). Their rules win over
+ * these, which only seat the system's own form well inside their design. */
+.to-page.si-custom-page { display: block; position: relative; grid-template-columns: none; }
+.to-page.si-custom-page > .to-brand, .to-page.si-has-logo .to-auth .to-logo { display: none; }
+.to-page.si-custom-page .to-auth { display: block; width: 100%; max-width: 420px; margin: 0 auto; padding: 0; background: transparent; color: inherit; --lg-ink: currentColor; --lg-muted: color-mix(in srgb, currentColor 72%, transparent); --lg-line: color-mix(in srgb, currentColor 18%, transparent); }
+.to-page.si-custom-page > .to-auth { padding-block: 32px; }
+.to-page.si-custom-page .to-auth.si-dark { color: #fff; }
+/* Our labels stay above our fields: a floating-label design would otherwise lay them over the typed text. */
+.to-page.si-custom .to-auth :is(.to-field, .field) > label { position: static !important; transform: none !important; }
+.to-page.si-custom-page .to-auth .auth-card { flex: none; width: 100%; max-width: none; margin: 0; padding: 0; }
+.to-page.si-custom-page .to-lang { top: 16px; inset-inline-end: 16px; }
+.to-page.si-custom-page [data-lang] .to-lang { position: static; }
+.to-page.si-custom [data-lang] .to-lang-switch { width: max-content; }
+.to-page.si-custom-page .to-logo { width: min(200px, 72%); margin-bottom: 20px; }
+.to-page.si-custom-page .to-logo.wide { width: min(260px, 90%); }
+.to-page.si-custom-page .to-quick { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.to-page.si-custom-page .to-row { flex-wrap: wrap; }
+.to-page.si-custom-page .to-row > .to-link { margin-inline-start: auto; }
+.to-page.si-custom-page .to-foot { gap: 4px 14px; padding: 18px 0 0; color: inherit; }
+.to-page.si-custom-page .to-foot .sep { display: none; }
+.to-page.si-custom-page .to-foot a { color: inherit; }
+/* Their input styles must not push the text under the icon or the eye button off the field. */
+.to-page.si-custom .to-auth .to-control > .to-input { box-sizing: border-box !important; width: 100% !important; margin-block: 0 !important; }
+.to-page.si-custom .to-auth .to-control > .to-lead ~ .to-input { padding-inline-start: 46px !important; }
+.to-page.si-custom .to-auth .to-field.has-error .to-input { border-color: var(--lg-error) !important; }
+/* The second buttons sit on their design's own background, light or dark. */
+body .to-page.si-custom-page .to-auth .to-qbtn { background: transparent; }
+body .to-page.si-custom-page .to-auth .to-qbtn:hover { background: color-mix(in srgb, var(--q, currentColor) 10%, transparent); }
+body .to-page.si-custom-page .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #toIn, #emBack, #devBack, #out) { background: transparent; border-color: var(--lg-line); color: inherit; }
+body .to-page.si-custom-page .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #toIn, #emBack, #devBack, #out):hover { background: color-mix(in srgb, currentColor 8%, transparent); border-color: currentColor; color: inherit; }
+/* Other content of theirs takes the side panel's place. */
+.to-page.si-custom-panel .to-brand > :not([data-si-user]), .to-page.si-custom-panel .to-brand::after { display: none; }
+@media (min-width: 961px) { .to-page.si-center.si-custom-panel .to-brand { display: block; position: absolute; inset: 0; padding: 0; background: none; } }
+
+/* Phones show the form only; each style keeps its colours and field shapes. */
+@media (max-width: 960px) {
+  .to-page:is(.si-center, .si-s-full) .to-auth { padding-inline: 12px; padding-top: 72px; }
+  .to-page:is(.si-center, .si-s-full) .auth-card { padding: 24px 18px; }
+  .to-page.si-s-card { --edge-x: 16px; padding: 12px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: stretch; }
+  .to-page.si-s-card::before { grid-area: 1 / 1; }
+  .to-page.si-s-card > main, .to-page.si-s-card.si-left > main { grid-area: 1 / 1; border-radius: var(--lg-card-radius); }
+  .to-page.si-s-banner { grid-template-rows: none; }
+  .to-page.si-s-banner .to-auth { padding-inline: 12px; }
+  .to-page.si-s-banner .to-auth .auth-card { margin-top: 72px; padding: 24px 18px; }
+}
+
+/* Own form text colour: the step labels and notes follow it (done and failed states keep their colours). */
+.to-page:is(.si-ink, .si-custom-page) .to-auth .steps .st:not(.done) { color: var(--lg-muted); }
+.to-page:is(.si-ink, .si-custom-page) .to-auth .steps .st.now { color: var(--lg-ink); }
+.to-page:is(.si-ink, .si-custom-page) .to-auth .rules li:not(.ok):not(.no) { color: var(--lg-muted); }
+/* Dark form or field background: errors and done marks in lighter shades, so they stay readable. */
+.to-page.si-dark { --lg-error: #FF9B8F; }
+.to-page.si-dark .to-auth .req { color: var(--lg-error); }
+.to-page.si-dark .to-auth .steps .st.done, .to-page.si-dark .to-auth .rules li.ok { color: #6CE9A6; }
+.to-page.si-dark .to-auth .rules li.no { color: var(--lg-error); }
+.to-page.si-dark-field .to-auth .to-qbtn--danger { --q: #FF9D66; }
+
+/* Short screens (1366 x 768): less space around. */
+@media (max-height: 820px) { .to-page { --edge-y: 32px; --edge-x: 48px; } }
+/* Short screens: the card styles fit without scrolling, also with the taller Arabic lines. */
+@media (max-height: 820px) and (min-width: 961px) {
+  .to-page:is(.si-center, .si-s-full) .to-auth > .to-foot { padding-block: 12px 16px; }
+  .to-page.si-s-banner .to-brand { padding: 18px 24px 80px; }
+  .to-page.si-s-banner .to-auth .auth-card { margin-top: -54px; padding: 18px 32px 22px; }
+  .to-page.si-s-banner .to-logo { margin-bottom: 10px; }
+  .to-page.si-s-banner .to-foot { padding: 12px 0 14px; }
+}

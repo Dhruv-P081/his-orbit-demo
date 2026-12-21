@@ -467,13 +467,69 @@
     return t.innerHTML;
   }
   function scopeBar(brs, sel) {
-    return `<nav class="rd-scope" role="tablist" aria-label="Branch">${icon('map-pin')}<span>Showing</span>
-      <button type="button" role="tab" data-act="bscope" data-b="all" aria-selected="${sel === 'all'}">All branches <i>${brs.length}</i></button>
-      ${brs.map(b => `<button type="button" role="tab" data-act="bscope" data-b="${esc(b.id)}" aria-selected="${sel === b.id}">${esc(b.name)}</button>`).join('')}</nav>`;
+    return `<nav class="rd-scope" aria-label="Branch">${icon('map-pin')}<span>Showing</span>
+      <select class="input hq-br" id="rdBr" aria-label="Branch"><option value="all">All branches</option>${brs.map(b => `<option value="${esc(b.id)}" translate="no"${sel === b.id ? ' selected' : ''}>${esc(b.name)}${b.status === 'Inactive' ? ' · Inactive' : ''}</option>`).join('')}</select></nav>`;
   }
 
   /* Hospital overview: the mockup's cards, taken from HomeDash so they look the same, as movable widgets. */
   const OV = [['kpis', 'Key figures', 12], ['calendar', 'Calendar', 12], ['flow', 'Patient flow today', 7], ['beds', 'Bed occupancy', 5], ['revenue', 'Revenue and claims', 4], ['appts', 'Appointments today', 4], ['waiting', 'Waiting and turnaround', 4], ['decisions', 'Needs your decision', 3], ['insights', 'Orbit Insights', 3], ['depts', 'Departments today', 3], ['services', 'Key services at a glance', 3]];
+
+  /* ---------- every module on Home ---------- */
+  /* The module each overview card reports on: a card shows when the user can open one of them. */
+  const OV_MODS = {
+    k0: ['reception'], k1: ['reception'], k2: ['reception', 'nursing'], k3: ['reception', 'appointments'], k4: ['finance'], k5: ['hr'],
+    flow: ['reception'], beds: ['reception', 'nursing'], revenue: ['finance', 'insurance'], appts: ['appointments'], waiting: ['reception', 'lab', 'radiology'],
+    decisions: ['finance', 'material', 'hr'], depts: ['reception', 'emr'], services: ['lab', 'radiology', 'pharmacy', 'insurance', 'material'],
+  };
+  /* Modules a role dashboard already draws, and the overview cards that draw the modules without a module card. */
+  const COVERS = { doctor: ['emr', 'appointments'], nurse: ['nursing'], frontdesk: ['reception', 'appointments'], finance: ['finance', 'insurance'], hr: ['hr'], lab: ['lab'], pharmacy: ['pharmacy'], stores: ['material'] };
+  const OV_FOR = { reception: 'flow', appointments: 'appts', finance: 'revenue' };
+
+  /* One chart per module the overview has no graph for: [columns, what it shows, draw]. Sample figures, like the rest
+     of this dashboard; f scales the counts down to one branch. The order fills rows of 12 columns. */
+  function moduleCharts(f) {
+    const n = v => v ? Math.max(1, Math.round(v * f)) : 0;
+    const days = Array.from({ length: 7 }, (_, i) => plusDays(i - 6).toLocaleDateString('en-GB', { weekday: 'short' }));
+    const months = Array.from({ length: 6 }, (_, i) => new Date(today.getFullYear(), today.getMonth() - 5 + i, 1).toLocaleDateString(window.I18N && I18N.rtl ? 'ar-KW' : 'en-GB', { month: 'short' }));
+    const pie = (list, sub, aria) => { const segs = list.map(([l, v, cls, href]) => [l, n(v), cls, href]), tot = segs.reduce((a, s) => a + s[1], 0); return donut(segs, nf(tot), sub, aria); };
+    const bars = list => hbars(list.map(([l, v, href, unit]) => [l, n(v), href, unit ? unit.replace('#', nf(n(v))) : undefined]));
+    const tasks = list => progress(list.map(([l, d, t, href]) => [l, n(d), n(t), href, nf(n(d)) + ' / ' + nf(n(t))]));
+    const RAD = dv('services', 's=radiology'), LAB = dv('services', 's=lab'), PH = dv('services', 's=pharmacy'), BED = dv('beds'),
+      CLM = dv('revenue', 'tab=claims'), INV = dv('services', 's=inventory'), STAFF = dv('staff');
+    return {
+      emr: [8, 'Consultations in the last 7 days', () => {
+        const nw = [138, 146, 152, 141, 149, 96, 150].map(n), fu = [430, 452, 468, 431, 447, 268, 474].map(n), top = nice(Math.max(...nw.map((v, i) => v + fu[i])));
+        return vbars(days, [{ name: 'New patient', cls: 's1', vals: nw }, { name: 'Follow-up', cls: 's2', vals: fu }], { max: top, ticks: [nf(top), nf(top / 2), 0], aria: 'Consultations per day, new and follow-up', href: () => dv('appointments') });
+      }],
+      radiology: [4, 'Studies today by type', () => pie([['X-ray', 128, 's1', RAD], ['Ultrasound', 64, 's2', RAD], ['CT', 42, 's3', RAD], ['MRI', 21, 's4', RAD], ['Mammography', 9, 's5', RAD]], 'studies', 'Radiology studies today by type')],
+      lab: [4, 'Samples today by section', () => bars([['Chemistry', 248, LAB], ['Haematology', 176, LAB], ['Microbiology', 84, LAB], ['Immunology', 72, LAB], ['Urine and stool', 60, LAB]])],
+      pharmacy: [4, 'Prescriptions today by payment type', () => pie([['Insurance', 228, 's1', PH], ['Cash', 112, 's2', PH], ['Inpatient', 72, 's3', PH]], 'prescriptions', 'Prescriptions today by payment type')],
+      nursing: [4, 'Care tasks done today', () => tasks([['Medications given', 1142, 1310, BED], ['Vitals recorded', 388, 412, BED], ['Nursing assessments', 96, 104, BED], ['Progress notes', 251, 366, BED]])],
+      insurance: [4, 'Claims this month by status', () => bars([['Submitted', 3940, CLM], ['Approved', 2486, CLM], ['Paid', 2310, CLM], ['Under review', 1284, CLM], ['Rejected', 162, CLM]])],
+      material: [4, 'Stock value by store (KWD thousands)', () => bars([['Main store', 214, INV, 'KWD #K'], ['Pharmacy store', 96, INV, 'KWD #K'], ['Ward sub-stores', 54, INV, 'KWD #K'], ['Laboratory store', 31, INV, 'KWD #K'], ['ER store', 17, INV, 'KWD #K']])],
+      hr: [4, 'Staff by category', () => pie([['Nursing', 486, 's1', STAFF], ['Doctors', 214, 's4', STAFF], ['Allied health', 198, 's3', STAFF], ['Administration', 206, 's2', STAFF], ['Support services', 144, 's5', STAFF]], 'employees', 'Employees by staff category')],
+      experience: [8, 'Patient satisfaction, last 6 months', m => lines(months, [{ name: 'Satisfaction %', cls: 's1', vals: [81, 82, 84, 83, 86, 88].map(v => v - 60), fill: true }],
+        { max: 40, ticks: [100, 80, 60], target: 25, targetLabel: 'Target 85%', aria: 'Patient satisfaction for the last 6 months against the 85% target' })],
+      incident: [4, 'Incidents this month by type', m => bars([['Medication error', 7, m.href], ['Patient fall', 5, m.href], ['Equipment failure', 4, m.href], ['Needle stick injury', 3, m.href], ['Other', 6, m.href]])],
+    };
+  }
+  /* mods: the modules the user can open ({ id, name, icon, href }). skip: modules already drawn. */
+  function moduleCards(mods, f, skip) {
+    const charts = moduleCharts(f);
+    return Object.keys(charts).map(id => mods.find(m => m.id === id)).filter(m => m && !skip.has(m.id)).map(m => {
+      const [span, cap, draw] = charts[m.id];
+      return { id: 'mod-' + m.id, title: m.name, span, html: `<div class="card dc rd-mod"><div class="dc-h"><h3>${icon(m.icon)}<span>${esc(m.name)}</span></h3><span class="grow"></span>${more('Open module', m.href)}</div>
+        <p class="rd-cap">${esc(cap)}</p>${draw(m)}</div>` };
+    });
+  }
+  /* What is waiting for an administrator joins the Orbit Insights card, so one card holds both. */
+  function addAttention(model, list) {
+    const w = model.widgets.find(x => x.id === 'insights'); if (!w) return;
+    const d = document.createElement('div'); d.innerHTML = w.html; const ul = d.querySelector('.di-list');
+    ul.insertAdjacentHTML('afterbegin', list.map(([ic, tone, t, num, href]) => `<li>${A(href ? R(href) : '', `<i class="di-ic ${tone === 'ic-err' ? 'err' : 'warn'}">${icon(ic)}</i><span>${num} · ${esc(t)}</span>${href ? icon('chevron-right', 'flip-rtl') : ''}`)}</li>`).join(''));
+    if (!ul.children.length) ul.innerHTML = `<li>${A('', `<i class="di-ic ok">${icon('circle-check')}</i><span>Nothing needs your attention in your scope.</span>`)}</li>`;
+    w.html = d.innerHTML;
+  }
   /* One branch: every overview card shows that branch's own figures. The sample data is swapped in
      while the cards are built and put back straight after. */
   const KEYS = ['flow', 'beds', 'rev', 'appts', 'wait', 'insights', 'depts', 'services'];
@@ -559,14 +615,14 @@
   function tabs(view) {
     const vs = viewsFor(); if (vs.length < 2) return '';
     const admin = UI.hasAnyAdmin && UI.hasAnyAdmin();
-    return `<nav class="rd-tabs" role="tablist" aria-label="${admin ? 'Department dashboards' : 'Your dashboards'}">${vs.map(k =>
-      `<button type="button" role="tab" data-act="view" data-view="${k}" aria-selected="${k === view}"${k === view ? '' : ' tabindex="-1"'}>${icon(TAB_ICON[k] || 'layout-dashboard')}<span>${esc(VIEWS[k])}</span></button>`).join('')}</nav>`;
+    return `<nav class="tabs rd-tabs" role="tablist" aria-label="${admin ? 'Department dashboards' : 'Your dashboards'}">${vs.map(k =>
+      `<button type="button" role="tab" class="${k === view ? 'on' : ''}" data-act="view" data-view="${k}" aria-selected="${k === view}"${k === view ? '' : ' tabindex="-1"'}>${icon(TAB_ICON[k] || 'layout-dashboard')}<span>${esc(VIEWS[k])}</span></button>`).join('')}</nav>`;
   }
-  function bar(view, L) {
+  function bar(view, L, scope) {
     const changed = L.order.length || L.hide.length || Object.keys(L.size).length || Object.keys(L.ht).length;
     return `<div class="rd-top"><div><b>${esc(view === 'overview' ? 'Hospital overview' : VIEWS[view] + ' dashboard')}</b>
-      <span>${icon('grip-vertical')} Drag a card by its handle to move it, drag its bottom edge or corner to make it shorter, taller, narrower or wider, and use ${icon('eye-off')} to hide it.</span></div><span class="grow"></span>
-      ${changed ? `<button type="button" class="btn sm" data-act="reset">${icon('rotate-ccw')} Reset layout</button>` : ''}</div>`;
+      <span>${icon('grip-vertical')} Drag a card by its handle to move it, drag its bottom edge or corner to make it shorter, taller, narrower or wider, and use ${icon('eye-off')} to hide it.</span></div>${scope || ''}
+      ${changed ? `<button type="button" class="btn" data-act="reset">${icon('rotate-ccw')} Reset layout</button>` : ''}</div>`;
   }
   function grid(view, model, L) {
     const byId = {}; model.widgets.forEach(w => { byId[w.id] = w; w.scope = view; });
@@ -592,25 +648,45 @@
     const view = current(), L = getLay(view);
     let hero, model;
     let scopeHtml = '';
+    const mods = o.mods || [], has = new Set(mods.map(m => m.id));
     if (view === 'overview' || !ROLE[view]) {
-      const brs = view === 'overview' ? ownBranches() : [];
+      const owner = view === 'overview' ? ownBranches() : [];
+      /* Home passes its own list of branches and the chosen one, so one dropdown drives the whole page. */
+      const brs = view === 'overview' && o.branches && o.branches.length > 1 ? o.branches : owner;
+      let fig = null, closed = false;
       if (brs.length > 1) {
-        let sel = pref().branch || 'all'; if (sel !== 'all' && !brs.some(b => b.id === sel)) sel = 'all';
+        const isOwner = owner.length > 1;
+        let sel = (o.branches ? o.branch : pref().branch) || 'all'; if (sel !== 'all' && !brs.some(b => b.id === sel)) sel = 'all';
         const co = UI.L.company(UI.session().ctx.companyId) || {}, one = brs.find(b => b.id === sel);
-        const oo = Object.assign({}, o, { hospital: one ? `${co.name || ''} · ${one.name}` : `${co.name || o.hospital} · All ${brs.length} branches` });
-        const figs = branchFigures(brs, totalsFrom(overviewModel(oo).widgets)), fig = one && figs.find(x => x.b.id === sel);
+        /* The owner's branch cards cover active branches only; a closed branch picked in the dropdown still gets figures. */
+        const owned = isOwner && (!one || owner.some(b => b.id === one.id)), pool = owned ? owner : brs;
+        const oo = Object.assign({}, o, { hospital: one ? `${co.name || ''} · ${one.name}` : `${co.name || o.hospital} · All ${pool.length} branches` });
+        const figs = branchFigures(pool, totalsFrom(overviewModel(oo).widgets));
+        fig = one && figs.find(x => x.b.id === sel);
+        closed = !!one && one.status === 'Inactive';
         const m = overviewModel(oo, fig);
         if (fig) scopeKpis(m.widgets, fig);
-        else { const at = m.widgets.findIndex(w => !/^k\d$/.test(w.id)); m.widgets.splice(at < 0 ? m.widgets.length : at, 0, { id: 'branches', title: 'Branches', span: 12, html: branchesCard(figs, sel) }); }
-        const own = ownerCards(brs, sel), at2 = m.widgets.findIndex(w => !/^k\d$/.test(w.id) && w.id !== 'branches');
-        m.widgets.splice(at2 < 0 ? m.widgets.length : at2, 0, ...own);
-        hero = ownerHero(m.hero); model = m; scopeHtml = scopeBar(brs, sel);
+        else if (isOwner) { const at = m.widgets.findIndex(w => !/^k\d$/.test(w.id)); m.widgets.splice(at < 0 ? m.widgets.length : at, 0, { id: 'branches', title: 'Branches', span: 12, html: branchesCard(figs, sel) }); }
+        if (owned) { const own = ownerCards(owner, sel), at2 = m.widgets.findIndex(w => !/^k\d$/.test(w.id) && w.id !== 'branches');
+          m.widgets.splice(at2 < 0 ? m.widgets.length : at2, 0, ...own); }
+        hero = isOwner ? ownerHero(m.hero) : m.hero; model = m; scopeHtml = scopeBar(brs, sel);
       } else { const m = overviewModel(o); hero = m.hero; model = m; }
+      if (o.mods) model.widgets = model.widgets.filter(w => !OV_MODS[w.id] || OV_MODS[w.id].some(id => has.has(id)));
+      /* A closed branch has no activity of its own: only the calendar and what needs the administrator stay. */
+      if (closed) { model.widgets = model.widgets.filter(w => w.id === 'calendar' || w.id === 'insights');
+        model.widgets.forEach(w => { if (w.id === 'insights') w.html = w.html.replace(/(<ul class="di-list">)[\s\S]*?(<\/ul>)/, '$1$2'); }); }
+      addAttention(model, o.attention ? o.attention() : []);
+      if (!closed) model.widgets.push(...moduleCards(mods, fig ? fig.f : 1, new Set(fig && !fig.beds ? ['nursing'] : [])));
     }
     else { const R0 = ROLE[view](); hero = roleHero(o, view, R0.hero); const calW = R0.widgets.filter(w => w.id === 'calendar'), rest = R0.widgets.filter(w => w.id !== 'calendar');   // calendar sits right under the key figures
-      model = { widgets: R0.kpis.map((k, i) => ({ id: 'k' + i, title: k[1], span: 2, kpi: true, html: kpi(k) })).concat(calW, rest) }; }
+      model = { widgets: R0.kpis.map((k, i) => ({ id: 'k' + i, title: k[1], span: 2, kpi: true, html: kpi(k) })).concat(calW, rest) };
+      /* Modules the user can open that none of their dashboards draw get a card too. */
+      const covered = new Set([].concat(...viewsFor().map(v => COVERS[v] || [])));
+      const extra = Object.keys(OV_FOR).filter(id => has.has(id) && !covered.has(id)).map(id => OV_FOR[id]);
+      if (extra.length) model.widgets.push(...overviewModel(o).widgets.filter(w => extra.includes(w.id)));
+      model.widgets.push(...moduleCards(mods, 1, covered)); }
     cur = { view, model };
-    return `<div class="dh rd" data-view="${view}">${tabs(view)}${hero}${scopeHtml}${bar(view, L)}${grid(view, model, L)}</div>`;
+    return `<div class="dh rd" data-view="${view}">${tabs(view)}${hero}${bar(view, L, scopeHtml)}${grid(view, model, L)}</div>`;
   }
 
   function bind(root) {
@@ -628,15 +704,24 @@
       if (msg) UI.toast(msg);
     };
     const update = (fn, focus, msg) => { const L = getLay(view); fn(L); setLay(view, L); rerender(focus, msg); };
+    const pickBranch = id => {
+      const one = id !== 'all' && UI.L.branch(id);
+      if (lastO.onBranch) lastO.onBranch(id); else { const p = pref(); p.branch = id; savePref(p); rerender(); }
+      UI.toast(one ? `Showing ${one.name}.` : 'Showing all branches.');
+    };
+    const brPick = dh.querySelector('#rdBr');
+    if (brPick) brPick.addEventListener('change', () => pickBranch(brPick.value));
     const move = (id, to, focus) => update(L => { const ids = idsOf(model, L).filter(x => x !== id); ids.splice(to < 0 ? 0 : Math.min(to, ids.length), 0, id); L.order = ids; }, focus);
     const titleOf = id => (model.widgets.find(w => w.id === id) || {}).title || '';
-    const setView = k => { const p = pref(); p.view = k; savePref(p); rerender(`[data-act="view"][data-view="${k}"]`); };
+    /* After a keyboard choice the focus stays on the chosen tab; a mouse click leaves no focus ring behind. */
+    const setView = (k, keys) => { const p = pref(); p.view = k; savePref(p); rerender(keys ? `[data-act="view"][data-view="${k}"]` : null); };
 
     dh.addEventListener('click', e => {
-      const b = e.target.closest('[data-act]'); if (!b) return;
+      /* The calendar answers its own buttons. It redraws before the click gets here, so ask the click's path. */
+      const b = e.target.closest('[data-act]'); if (!b || e.composedPath().some(n => n.id === 'homeCal')) return;
       const a = b.dataset.act, id = b.dataset.id;
-      if (a === 'bscope') { const p = pref(); p.branch = b.dataset.b; savePref(p); rerender(`.rd-scope [data-b="${b.dataset.b}"]`); const one = b.dataset.b !== 'all' && UI.L.branch(b.dataset.b); UI.toast(one ? `Showing ${one.name}.` : 'Showing all branches.'); return; }
-      if (a === 'view') { if (b.dataset.view !== view) setView(b.dataset.view); }
+      if (a === 'bscope') { pickBranch(b.dataset.b); return; }
+      if (a === 'view') { if (b.dataset.view !== view) setView(b.dataset.view, e.detail === 0); }
       else if (a === 'reset') UI.confirm({ tone: 'warn', icon: 'rotate-ccw', title: 'Reset this layout?', body: 'Cards go back to their original order and size, and every hidden card is shown again.', confirm: 'Reset', onConfirm: () => { setLay(view, { order: [], hide: [], size: {}, ht: {} }); rerender(null, 'Layout reset.'); } });
       else if (a === 'hide') update(L => { L.hide = Array.from(new Set(L.hide.concat(id))); }, '.rd-chip:last-of-type', `${titleOf(id)} hidden. Show it again from Hidden cards.`);
       else if (a === 'show') update(L => { L.hide = L.hide.filter(x => x !== id); }, `[data-act="drag"][data-id="${id}"]`, `${titleOf(id)} shown.`);
@@ -645,7 +730,7 @@
     dh.addEventListener('keydown', e => {
       const tab = e.target.closest('[role="tab"]');
       if (tab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
-        const all = Array.from(dh.querySelectorAll('[role="tab"]')), i = all.indexOf(tab), rtl = document.dir === 'rtl';
+        const all = Array.from((tab.closest('[role="tablist"]') || dh).querySelectorAll('[role="tab"]')), i = all.indexOf(tab), rtl = document.dir === 'rtl';
         const j = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (i + ((e.key === 'ArrowRight') !== rtl ? 1 : -1) + all.length) % all.length;
         e.preventDefault(); all[j].focus(); return;
       }

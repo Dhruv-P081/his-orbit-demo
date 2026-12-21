@@ -154,12 +154,11 @@
 
   function appts() {
     const A = D.appts, mx = Math.max(...A.rows.map(r => r[1]));
-    return `<div class="card dc dc-appt" data-w="appts"><div class="dc-h"><h3>Appointments today</h3>${src('appts')}</div>
+    return `<div class="card dc dc-appt" data-w="appts"><div class="dc-h"><h3>Appointments today</h3>${src('appts')}<span class="grow"></span><a class="dc-link" ${go('appointments')}>View details ${icon('arrow-right', 'flip-rtl')}</a></div>
       <div class="da-body">
         <div class="da-tot"><small>Total</small><b>${A.total}</b><small>No-show rate</small><b>${A.noShow}</b></div>
         <ul class="da-rows">${A.rows.map(([n, v]) => `<li><a ${go('appointments', 'spec=' + encodeURIComponent(n))}><span>${esc(n)}</span><em><i style="width:${(v * 100) / mx}%"></i></em><b>${v}</b></a></li>`).join('')}</ul>
       </div>
-      <div class="dc-foot"><a class="dc-link" ${go('appointments')}>View details ${icon('arrow-right', 'flip-rtl')}</a></div>
     </div>`;
   }
 

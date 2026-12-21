@@ -131,7 +131,7 @@
   const DONE = new WeakMap();   // text we wrote ourselves is not processed again (no loops when labels swap words)
   function doText(n) {
     const p = n.parentElement;
-    if (!p || p.closest(SKIP)) return;
+    if (!p || p.closest(SKIP) || p.classList.contains('avatar')) return;   // initials are not words ("NA" is not "N/A")
     const orig = n.nodeValue;
     if (!orig || !hasLatin(orig) || DONE.get(n) === orig) return;
     const v = XL(orig);

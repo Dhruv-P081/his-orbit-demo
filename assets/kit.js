@@ -219,7 +219,7 @@
     const pf = o.format || UI.defaultFormat(o.formatType || 'report') || {};
     /* More than one active format of this type: the person printing picks one; the default comes first. */
     const choices = (UI.printFormats() || []).filter(f => f.type === (pf.type || o.formatType || 'report') && f.status === 'Active');
-    const picker = choices.length > 1 ? `<label class="row" style="gap:8px;margin-inline-end:auto;font-size:12.5px;color:var(--sub)">${(window.I18N ? I18N.t('Format') : 'Format')}<select class="input" data-pf style="height:34px;min-width:190px">${choices.map(f => `<option value="${esc(f.id)}" ${f.id === pf.id ? 'selected' : ''}>${esc(f.name)}${f.isDefault ? ' (' + (window.I18N ? I18N.t('default') : 'default') + ')' : ''}</option>`).join('')}</select></label>` : '';
+    const picker = choices.length > 1 ? `<label class="row" style="gap:8px;margin-inline-end:auto;font-size:13px;color:var(--sub)">${(window.I18N ? I18N.t('Format') : 'Format')}<select class="input" data-pf style="height:34px;min-width:190px">${choices.map(f => `<option value="${esc(f.id)}" ${f.id === pf.id ? 'selected' : ''}>${esc(f.name)}${f.isDefault ? ' (' + (window.I18N ? I18N.t('default') : 'default') + ')' : ''}</option>`).join('')}</select></label>` : '';
     const land = a4 && (o.landscape || pf.orient === 'landscape');
     /* Paper size from the print format; A4 is the standard. */
     const paper = ({ A4: 'A4', A5: 'A5', Letter: 'letter' })[pf.paper] || 'A4';

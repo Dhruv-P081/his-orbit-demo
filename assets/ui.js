@@ -318,10 +318,10 @@
   function settingsAllowed(coId) { coId = coId || ctxCompany(); const gr = (db.platformGrants || {})[coId] || {}, g = gr.settings; return gr.limited && Array.isArray(g) ? g.filter(k => HS_SECTIONS.some(x => x[0] === k)) : HS_SECTIONS.map(x => x[0]); }
   /* Settings sections, each its own screen under Settings in the menu. Language and Maintenance are for system administrators. */
   const SETTINGS_TABS = [['brand', 'Branding', 'palette'], ['labels', 'Labels', 'tag'], ['forms', 'Forms and fields', 'list-checks'], ['features', 'Features', 'toggle-right'],
-    ['formats', 'Print formats', 'printer'], ['plugins', 'Plugins', 'puzzle'], ['lang', 'Language', 'languages'], ['maint', 'Maintenance', 'construction']];
+    ['formats', 'Print formats', 'printer'], ['plugins', 'Plugins', 'puzzle'], ['signin', 'Sign-in page', 'log-in'], ['lang', 'Language', 'languages'], ['maint', 'Maintenance', 'construction']];
   /* Features is hidden for now: the modules it turns on and off come in later phases. Saved choices are kept. */
   const SETTINGS_HIDDEN = ['features'];
-  function settingsTabsFor(coId) { return SETTINGS_TABS.filter(t => !SETTINGS_HIDDEN.includes(t[0])).filter(t => ['lang', 'maint'].includes(t[0]) ? isSystemAdmin() : (isSystemAdmin() || settingsAllowed(coId).includes(t[0]))); }
+  function settingsTabsFor(coId) { return SETTINGS_TABS.filter(t => !SETTINGS_HIDDEN.includes(t[0])).filter(t => t[0] === 'signin' ? isSystemAdmin() || can('admin.system.settings', 'edit')   /* the hospital's own admin designs it too */ : ['lang', 'maint'].includes(t[0]) ? isSystemAdmin() : (isSystemAdmin() || settingsAllowed(coId).includes(t[0]))); }
   function isSystemAdmin() { try { return scopeFor('admin.system.settings', 'view').all; } catch (e) { return false; } }
   function settingsVisible() { return isSystemAdmin() || settingsAllowed().length > 0; }
   /* Plugins switched on for this hospital, with their catalogue entry. */
@@ -342,7 +342,7 @@
   }
   const CX_TYPES = { text: 'Text', textarea: 'Long text', number: 'Number', date: 'Date', select: 'Dropdown list', yesno: 'Yes or no', email: 'Email', phone: 'Phone' };
   function customInput(f, v, idp) {
-    const id = (idp || 'cx_') + f.key, lab = esc(f.label) + (f.plugin ? ` <span class="badge b-info" style="font-size:10px">${esc(f.plugin)}</span>` : '');
+    const id = (idp || 'cx_') + f.key, lab = esc(f.label) + (f.plugin ? ` <span class="badge b-info" style="font-size:11px">${esc(f.plugin)}</span>` : '');
     const hint = f.help ? esc(f.help) : '';
     if (f.type === 'yesno') return `<div class="field"><label>${lab}</label><label class="check"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}> <span>Yes</span></label>${hint ? `<div class="hint">${hint}</div>` : ''}<div class="err hidden" data-err="${id}"></div></div>`;
     if (f.type === 'select') { const opts = (f.options || []).slice(); if (v && !opts.includes(v)) opts.push(v);
@@ -752,7 +752,7 @@ html{scrollbar-gutter:auto!important}[hidden],.hidden{display:none!important}.hi
    * load) and the hospital's own code always win over it. */
   const FRAME_VARS = ['--ink', '--sub', '--mute', '--line', '--line-strong', '--card', '--soft', '--hover', '--sel', '--sel-ink', '--primary', '--primary-light', '--error', '--ring', '--ctl-line', '--ctl-line-hover', '--ctl-focus', '--r-ctl', '--r-btn'];
   const FRAME_BASE = `*,*::before,*::after{box-sizing:border-box}
-body{font:13.5px/1.45 Inter,"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+body{font:14px/1.45 Inter,"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;color:var(--ink)}
 .form-grid{display:grid;gap:16px;align-items:start}.form-grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.full{grid-column:1/-1}
 @media (max-width:640px){.form-grid.c2,.form-grid.c3{grid-template-columns:minmax(0,1fr)}}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}.field>label{display:block;margin:0;font-size:13px;font-weight:600}.req{color:var(--error)}
@@ -774,9 +774,9 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
 .sec-tabs button{gap:8px;margin:0 0 -1px;padding:8px 12px 10px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--sub);font-size:13px;font-weight:700}
 .sec-tabs button.on{border-bottom-color:var(--primary);color:var(--primary)}
 .sec-tabs .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:var(--soft);font-size:11px;font-weight:800}.sec-tabs button.on .n{background:var(--primary);color:var(--card)}
-.section-t{margin:0 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.hint{font-size:11.5px;color:var(--mute)}.small{font-size:12.5px}.muted{color:var(--sub)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:600}.chip button{height:auto;padding:0;border:0;background:none}
+.section-t{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hint{font-size:12px;color:var(--mute)}.small{font-size:13px}.muted{color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600}.chip button{height:auto;padding:0;border:0;background:none}
 .ico{display:inline-flex;flex:none;width:16px;height:16px}.ico svg{width:100%;height:100%}
 .fx-up{display:flex;align-items:center;gap:12px}.fx-up .row{margin-top:8px}.fx-thumb{display:grid;place-items:center;flex:none;width:64px;height:64px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--sub)}`;
   function frameBase() {
@@ -1658,12 +1658,12 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     const ovHref = m => m.home ? R(m.home) : R('module.html?m=' + m.id);
     const ovOn = m => m.home ? (m.home === activeKey || (m.home === here && !o.opt)) : onPlanned && qp.get('m') === m.id && !qp.get('s');
     const pendN = pendingFor().length;
-    /* Every level collapses (users manage their own menu): area groups, modules (one open at a time) and the
-     * screen groups inside a module. What the user opens or closes is remembered; the branch holding the current
-     * page always opens. "Setup and reports" starts closed: it is used less often than the work screens. */
+    /* Users manage their own menu: modules (one open at a time) and the screen groups inside a module collapse.
+     * What the user opens or closes is remembered; the branch holding the current page always opens. "Setup and
+     * reports" starts closed: it is used less often than the work screens. */
     let navState = {};
     try { navState = JSON.parse(localStorage.getItem('orbit.sb.state') || '{}') || {}; } catch (e) { navState = {}; }
-    navState.g = navState.g || {}; navState.s = navState.s || {};
+    navState.s = navState.s || {};
     const isSetupSub = sb => /\.(setup|reports)$/.test(sb.id) || /setup|reports/i.test(sb.name);
     const subHas = (m, g) => g.opts.some(x => optOn(m, x));
     const subOpen = (m, g) => subHas(m, g) || (g.sub.id in navState.s ? navState.s[g.sub.id] : !isSetupSub(g.sub));
@@ -1676,7 +1676,8 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     /* Each group of the menu has its own icon: beside its heading when the menu is open, and as its tile in the collapsed rail. */
     const GROUP_ICON = { 'admin.org': 'network', 'admin.masters': 'database', 'admin.security': 'user-cog', 'admin.reports': 'chart-pie', 'admin.system': 'monitor-cog' };
     const groupIcon = (m, sb) => GROUP_ICON[sb.id] || (/\.reports$/.test(sb.id) ? 'chart-pie' : isSetupSub(sb) ? 'settings-2' : m.icon);
-    const subHtml = (m, top) => navScreens(m).map(g => `<details class="sb-sg${top ? ' sb-sg-top' : ''}${top && subHas(m, g) ? ' cur' : ''}" data-s="${esc(g.sub.id)}" ${subOpen(m, g) ? 'open' : ''}>
+    /* Inside a module a group of one screen has no heading (it read Cashier over Cashier and Shift): a line sets it apart. */
+    const subHtml = (m, top) => navScreens(m).map(g => !top && g.opts.length === 1 ? `<div class="sb-one">${linkHtml(m, g.opts[0])}</div>` : `<details class="sb-sg${top ? ' sb-sg-top' : ''}${top && subHas(m, g) ? ' cur' : ''}" data-s="${esc(g.sub.id)}" ${subOpen(m, g) ? 'open' : ''}>
         <summary class="${top ? 'sb-label' : 'sb-sublabel'} sb-sum">${top ? icon(groupIcon(m, g.sub), 'sb-gi') : ''}<span class="sb-gn">${esc(g.sub.name)}</span><span class="sb-n">${g.opts.length}</span>${icon('chevron-down', 'sb-chev')}</summary>
         <div class="sb-sg-b">${top ? `<div class="sb-fly-h">${esc(g.sub.name)}</div>` : ''}${g.opts.map(x => linkHtml(m, x)).join('')}</div></details>`).join('');
     let navHtml;
@@ -1694,14 +1695,15 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
       navHtml = NAV_GROUPS.map(([gid, gname]) => {
         const list = navMods.filter(m => (m.group || 'admin') === gid);
         if (!list.length) return '';
-        const gOpen = list.includes(activeMod) || (gid in navState.g ? navState.g[gid] : true);
-        return `<details class="sb-grp" data-g="${gid}" ${gOpen ? 'open' : ''}><summary class="sb-label sb-sum"><span class="sb-gn">${esc(gname)}</span><span class="sb-n">${list.length}</span>${icon('chevron-down', 'sb-chev')}</summary>` + list.map(m => {
+        /* No heading over an area: it would write a name twice (Administration over Administration). A line divides
+         * the areas; the area is still named for screen readers. */
+        return `<div class="sb-grp" data-g="${gid}" role="group" aria-label="${esc(gname)}">` + list.map(m => {
           const planned = m.inScope === false;
           const badge = m.id === 'admin' && pendN ? `<span class="count">${pendN}</span>` : '';
           return `<details class="sb-acc${activeMod === m ? ' cur' : ''}" data-m="${esc(m.id)}" ${openId === m.id ? 'open' : ''}>
             <summary class="sb-link sb-modrow" title="${esc(m.name)}">${icon(m.icon)}<span>${esc(m.short || m.name)}</span>${badge}${icon('chevron-down', 'sb-chev')}</summary>
             <div class="sb-sub"><div class="sb-fly-h">${esc(m.name)}</div><a href="${ovHref(m)}" class="sb-link ${ovOn(m) ? 'on' : ''}" title="Overview">${icon(m.id === 'admin' ? 'inbox' : 'layout-dashboard')}<span>${m.id === 'admin' ? 'Overview and approvals' : 'Overview'}</span></a>${subHtml(m, false)}</div></details>`;
-        }).join('') + '</details>';
+        }).join('') + '</div>';
       }).join('');
     }
     const navTools = `<div class="sb-tbar"><label class="sb-find">${icon('search')}<input id="sbFind" type="search" placeholder="Find in menu" aria-label="Find a screen in the menu" autocomplete="off"></label>
@@ -1776,11 +1778,10 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     const allBtn = $('#sbAll');
     const syncAll = () => {
       if (!allBtn) return;
-      const anyOpen = $$('.sb-acc[open], .sb-sg[open], .sb-grp[open]').length > 0;
+      const anyOpen = $$('.sb-acc[open], .sb-sg[open]').length > 0;
       allBtn.innerHTML = icon(anyOpen ? 'chevrons-down-up' : 'chevrons-up-down');
       const t = anyOpen ? 'Collapse all' : 'Expand all'; allBtn.title = t; allBtn.setAttribute('aria-label', t);
     };
-    $$('.sb-grp').forEach(d => d.addEventListener('toggle', () => { if (finding || isMini()) return; navState.g[d.dataset.g] = d.open; saveNav(); syncAll(); }));
     $$('.sb-sg').forEach(d => d.addEventListener('toggle', () => { if (finding || isMini()) return; navState.s[d.dataset.s] = d.open; saveNav(); syncAll(); }));
     /* Collapsed rail: every entry is a tile with its name under it. A module (or group of screens) opens a list beside
      * it, headed by its name, on hover or click, so a screen is always seen together with the module it belongs to. */
@@ -1810,9 +1811,9 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     }));
     /* Collapse all / expand all. */
     if (allBtn) allBtn.addEventListener('click', () => {
-      const anyOpen = $$('.sb-acc[open], .sb-sg[open], .sb-grp[open]').length > 0;
-      if (anyOpen) $$('.sb-acc, .sb-sg, .sb-grp').forEach(d => { d.open = false; });
-      else { $$('.sb-grp, .sb-sg').forEach(d => { d.open = true; }); const cur = $('.sb-acc.cur') || $('.sb-acc'); if (cur) cur.open = true; }
+      const anyOpen = $$('.sb-acc[open], .sb-sg[open]').length > 0;
+      if (anyOpen) $$('.sb-acc, .sb-sg').forEach(d => { d.open = false; });
+      else { $$('.sb-sg').forEach(d => { d.open = true; }); const cur = $('.sb-acc.cur') || $('.sb-acc'); if (cur) cur.open = true; }
       syncAll();
     });
     syncAll();
@@ -1838,6 +1839,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
           $$('.sb-nav .sb-link, .sb-nav details').forEach(x => { x.hidden = false; });
           if (before) dets.forEach((d, i) => { d.open = before[i]; });
           before = null; $('#sbNone').classList.add('hidden');
+          $$('.sb-nav .sb-grp, .sb-nav .sb-one').forEach(x => { x.hidden = false; });
         } else {
           let hits = 0;
           dets.forEach(d => { d.hidden = false; });
@@ -1847,6 +1849,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
             a.hidden = !ok; if (ok) hits++;
           });
           dets.forEach(d => { const any = $$('a.sb-link', d).some(a => !a.hidden); d.hidden = !any; d.open = any; });
+          $$('.sb-nav .sb-grp, .sb-nav .sb-one').forEach(x => { x.hidden = !$$('a.sb-link', x).some(a => !a.hidden); });   // no divider without a match
           $('#sbNone').classList.toggle('hidden', hits > 0);
           $$('.sb-nav a.sb-link').filter(x => !x.hidden).forEach(x => markIn(x, q));
           $$('.sb-nav details').filter(d => !d.hidden).forEach(d => { const sm = d.querySelector(':scope > summary'); if (sm) markIn(sm, q); });
@@ -1864,11 +1867,11 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     const railState = () => {
       finding = true;
       if (isRail()) {
-        $$('.sb-grp, .sb-sg').forEach(d => { if (!d.dataset.was) d.dataset.was = d.open ? '1' : '0'; d.open = !d.classList.contains('sb-sg-top'); });
+        $$('.sb-sg').forEach(d => { if (!d.dataset.was) d.dataset.was = d.open ? '1' : '0'; d.open = !d.classList.contains('sb-sg-top'); });
         $$('.sb-acc[open]').forEach(x => { x.open = false; });
         $$('.sb-nav [title]').forEach(x => { if (x.title) { x.dataset.sbtip = x.title; x.removeAttribute('title'); } });   // the names show: no browser tooltip over the list
       } else {
-        $$('.sb-grp, .sb-sg').forEach(d => { if (d.dataset.was) { d.open = d.dataset.was === '1'; d.dataset.was = ''; } });
+        $$('.sb-sg').forEach(d => { if (d.dataset.was) { d.open = d.dataset.was === '1'; d.dataset.was = ''; } });
         const cur = $('.sb-acc.cur'); if (cur) cur.open = true;
         $$('.sb-nav [data-sbtip]').forEach(x => { if (!x.title) x.title = x.dataset.sbtip; });
       }

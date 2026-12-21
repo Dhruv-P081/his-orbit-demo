@@ -7,12 +7,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=a7ff6a0a6e">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=e26e353688">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=a7ff6a0a6e">
-<link rel="stylesheet" href="assets/premium.css?v=a7ff6a0a6e">
-<link rel="stylesheet" href="assets/fix-masters.css?v=a7ff6a0a6e">
-<script src="assets/store.js?v=a7ff6a0a6e"></script><script src="assets/icons.js?v=a7ff6a0a6e"></script><script src="assets/data.js?v=a7ff6a0a6e"></script><script src="assets/data-core.js?v=a7ff6a0a6e"></script><script src="assets/data-settings.js?v=a7ff6a0a6e"></script><script src="assets/i18n-ar.js?v=a7ff6a0a6e"></script><script src="assets/i18n.js?v=a7ff6a0a6e"></script><script src="assets/titlecase.js?v=a7ff6a0a6e"></script><script src="assets/ui.js?v=a7ff6a0a6e"></script><script src="assets/workspace.js?v=a7ff6a0a6e"></script><script src="assets/live.js?v=a7ff6a0a6e"></script><script src="assets/keys.js?v=a7ff6a0a6e"></script><script src="assets/combo.js?v=a7ff6a0a6e"></script><script src="assets/mpick.js?v=a7ff6a0a6e"></script><script src="assets/bilingual.js?v=a7ff6a0a6e"></script><script src="assets/kit.js?v=a7ff6a0a6e"></script><script src="assets/print-list.js?v=a7ff6a0a6e"></script>
+<link rel="stylesheet" href="assets/styles.css?v=e26e353688">
+<link rel="stylesheet" href="assets/premium.css?v=e26e353688">
+<link rel="stylesheet" href="assets/fix-masters.css?v=e26e353688">
+<script src="assets/store.js?v=e26e353688"></script><script src="assets/icons.js?v=e26e353688"></script><script src="assets/data.js?v=e26e353688"></script><script src="assets/data-core.js?v=e26e353688"></script><script src="assets/data-settings.js?v=e26e353688"></script><script src="assets/i18n-ar.js?v=e26e353688"></script><script src="assets/i18n.js?v=e26e353688"></script><script src="assets/titlecase.js?v=e26e353688"></script><script src="assets/ui.js?v=e26e353688"></script><script src="assets/workspace.js?v=e26e353688"></script><script src="assets/live.js?v=e26e353688"></script><script src="assets/keys.js?v=e26e353688"></script><script src="assets/combo.js?v=e26e353688"></script><script src="assets/mpick.js?v=e26e353688"></script><script src="assets/bilingual.js?v=e26e353688"></script><script src="assets/kit.js?v=e26e353688"></script><script src="assets/print-list.js?v=e26e353688"></script>
 </head>
 <body>
 <script>
@@ -27,8 +27,8 @@ if (page({ active: 'entity-rules.html', opt: OPT, title: 'Entity rules', crumbs:
   body: `<style>
     .rtile { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--primary); }
     [data-theme="dark"] .rtile { color: var(--ink); }
-    .effv { font-size: 17px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
-    .eff-period { display: block; font-size: 11.5px; color: var(--mute); margin-top: 2px; }
+    .effv { font-size: 16px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+    .eff-period { display: block; font-size: 12px; color: var(--mute); margin-top: 2px; }
     .rules-tbl td { vertical-align: middle; }
     /* Each field on one line: the columns grow to fit and the table scrolls sideways. */
     .rules-tbl { width: 100%; min-width: 980px; }
@@ -43,7 +43,7 @@ if (page({ active: 'entity-rules.html', opt: OPT, title: 'Entity rules', crumbs:
     .rules-tbl .inherit { flex: none; }
     .rules-tbl .desc { font-size: 12px; color: var(--sub); display: block; max-width: 270px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .scope-pick { display: flex; align-items: center; gap: 8px; }
-    .scope-pick label { font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    .scope-pick label { font-size: 13px; font-weight: 700; color: var(--sub); white-space: nowrap; }
     .scope-pick select { height: 36px; min-width: 240px; max-width: 320px; }
     .dhead { display: flex; gap: 14px; align-items: center; padding-bottom: 14px; flex-wrap: wrap; }
     .dhead .rtile { width: 52px; height: 52px; border-radius: 14px; }
@@ -58,21 +58,21 @@ if (page({ active: 'entity-rules.html', opt: OPT, title: 'Entity rules', crumbs:
     .rung { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card); min-width: 0; }
     .rung.win { border-color: var(--primary-light); box-shadow: var(--ring); }
     .rung.none .v { color: var(--mute); font-size: 14px; font-weight: 700; }
-    .rung .k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--mute); letter-spacing: .04em; text-transform: uppercase; }
+    .rung .k { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--mute); letter-spacing: .04em; text-transform: uppercase; }
     .rung .k .grow { flex: 1; }
     .rung .v { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin-top: 6px; }
     .rung .p { font-size: 12px; color: var(--sub); margin-top: 2px; overflow-wrap: anywhere; }
     .vlist .tl-item { padding-bottom: 14px; }
     .vhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .vhead .grow { flex: 1; }
-    .vhead .vval { font-size: 15px; font-weight: 800; }
+    .vhead .vval { font-size: 16px; font-weight: 800; }
     .vacts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-    .preview-tbl td, .preview-tbl th { font-size: 12.5px; }
+    .preview-tbl td, .preview-tbl th { font-size: 13px; }
   </style>
   <div class="stats" id="stats"></div>
   <div id="pendingBox"></div>
   <div class="card" id="rulesCard"><div class="toolbar">
-    <div class="search" style="max-width:300px;flex:1">${icon('search')}<input class="input" id="q" placeholder="Search rules" aria-label="Search rules" style="height:34px;font-size:12.5px"></div>
+    <div class="search" style="max-width:300px;flex:1">${icon('search')}<input class="input" id="q" placeholder="Search rules" aria-label="Search rules" style="height:34px;font-size:13px"></div>
     <div class="fchips" id="chips"></div>
   </div><div class="table-wrap" id="rulesBody"></div></div>
   <div class="small muted" style="margin-top:10px;display:flex;gap:8px;align-items:center">${icon('shield-check')} Your scope: <b>${esc(SC.view.label)}</b></div>` })) {

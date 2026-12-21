@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your modules · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=e26e353688">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=e26e353688">
+<link rel="stylesheet" href="assets/premium.css?v=e26e353688">
+<link rel="stylesheet" href="assets/signin-panel.css?v=e26e353688">
+<script src="assets/store.js?v=e26e353688"></script><script src="assets/icons.js?v=e26e353688"></script><script src="assets/data.js?v=e26e353688"></script><script src="assets/data-core.js?v=e26e353688"></script><script src="assets/data-settings.js?v=e26e353688"></script><script src="assets/i18n-ar.js?v=e26e353688"></script><script src="assets/i18n.js?v=e26e353688"></script><script src="assets/titlecase.js?v=e26e353688"></script><script src="assets/ui.js?v=e26e353688"></script><script src="assets/workspace.js?v=e26e353688"></script><script src="assets/live.js?v=e26e353688"></script><script src="assets/keys.js?v=e26e353688"></script><script src="assets/combo.js?v=e26e353688"></script><script src="assets/mpick.js?v=e26e353688"></script><script src="assets/bilingual.js?v=e26e353688"></script><script src="assets/signin-design.js?v=e26e353688"></script>
+<style>
+/* ===== Your modules: the last step of signing in, after the code and the workspace =====
+ * The frame is the sign-in page's (assets/signin-panel.css): the department orbit stays beside, the modules take the
+ * place of the form. One tile per module the role can open. */
+body { margin: 0; background: #fff; }
+html { scrollbar-gutter: auto; }
+/* The orbit panel stays in view; only the module side scrolls when the screen is too short for all the tiles. */
+.to-page.lnch-page { height: 100vh; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.lnch-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; padding: 0 var(--edge-x); background: var(--lg-form, #fff); }
+
+/* Top row: who is signed in, then Home, Sign out and language (all 40px high). */
+.lnch-top { display: flex; align-items: center; gap: 10px; flex: none; padding-top: var(--edge-y); container-type: inline-size; }
+.lnch-top .grow { flex: 1; }
+.lnch-me { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lnch-me .avatar { flex: none; width: 40px; height: 40px; font-size: 13px; }
+.lnch-me-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lnch-me b, .lnch-me small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.lnch-me b { font-size: 14px; font-weight: 600; color: var(--lg-ink); }
+.lnch-me small { font-size: 13px; color: var(--lg-muted); }
+.lnch-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; box-sizing: border-box; height: 40px; margin: 0; padding: 0 14px; border: 1px solid var(--lg-border); border-radius: var(--lg-radius); background: var(--lg-field, #fff); color: var(--lg-field-ink, var(--lg-navy)); font: 600 14px/1 var(--lg-ui); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.lnch-btn:hover { border-color: var(--lg-field-ink, var(--lg-navy)); background: var(--lg-mist); color: var(--lg-field-ink, var(--lg-navy)); text-decoration: none; }
+.lnch-btn:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; }
+.lnch-btn .ico { width: 16px; height: 16px; flex: none; }
+
+/* Heading and tiles, centred in the space between the top row and the footer. */
+.lnch-main { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 740px; margin: 0 auto; padding: 24px 0 8px; }
+.lnch-main h1 { margin: 0; font-family: var(--lg-head); font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--lg-ink); text-align: center; }
+.lnch-page .lnch-main .lnch-sub { margin: 8px 0 28px; font-size: 14px; line-height: 1.6; color: var(--lg-muted); text-align: center; }   /* centred in Arabic too */
+#mods { container-type: inline-size; }
+.lnch-grid { --cols: 3; --gap: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+.lnch-grid.quad { --cols: 2; max-width: 500px; margin: 0 auto; }   /* four modules: two rows of two */
+.lnch-card { display: flex; align-items: center; gap: 10px; flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; min-height: 68px; box-sizing: border-box; padding: 10px; border: 1px solid var(--lg-border); border-radius: var(--lg-card-radius, 12px); background: var(--lg-field, #fff); color: var(--lg-field-ink, var(--lg-navy)); text-align: start; text-decoration: none; box-shadow: 0 2px 6px color-mix(in srgb, var(--lg-navy) 10%, transparent); cursor: pointer; }
+.lnch-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--lg-radius); background: color-mix(in srgb, var(--lg-navy) 9%, var(--lg-field, #fff)); color: var(--lg-field-ink, var(--lg-navy)); }
+.lnch-ico .ico { width: 20px; height: 20px; }
+.lnch-card b { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: break-word; }
+.lnch-go { flex: none; width: 16px; height: 16px; margin-inline-start: -2px; }   /* the arrow that says "open"; same colour as the name */
+/* Hover and keyboard focus: the whole tile in the theme colour (solid), icon and name white. */
+.lnch-card:hover, .lnch-card:focus-visible { border-color: var(--lg-navy); background: var(--lg-navy); color: var(--lg-btn-ink, #fff); text-decoration: none; box-shadow: 0 6px 16px color-mix(in srgb, var(--lg-navy) 22%, transparent); }
+.lnch-card:focus-visible { outline: 2px solid var(--lg-aqua); outline-offset: 2px; }
+.lnch-card:hover .lnch-ico, .lnch-card:focus-visible .lnch-ico { background: color-mix(in srgb, var(--lg-navy) 84%, #fff); color: var(--lg-btn-ink, #fff); }
+.lnch-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 24px; border: 1px solid var(--lg-line); border-radius: var(--lg-card-radius, 12px); text-align: center; color: var(--lg-muted); font-size: 14px; line-height: 1.6; }
+.lnch-empty .ico { width: 28px; height: 28px; color: var(--lg-navy); }
+.lnch-empty b { color: var(--lg-ink); font-size: 16px; }
+
+/* Short screens (1366 x 768): tighter, so all the tiles stay on screen. */
+@media (max-height: 820px) {
+  .lnch-main { padding: 16px 0 0; }
+  .lnch-page .lnch-main .lnch-sub { margin: 6px 0 20px; }
+  .lnch-grid { --gap: 10px; }
+}
+/* Fewer columns as the module side gets narrower. */
+@container (max-width: 619px) { .lnch-grid, .lnch-grid.quad { --cols: 2; --gap: 10px; } }
+@container (max-width: 399px) { .lnch-grid, .lnch-grid.quad { --cols: 1; } }
+/* Tablet and phone: the modules only, as the sign-in page shows the form only. */
+@media (max-width: 960px) {
+  .to-page.lnch-page { height: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; --edge-y: 20px; --edge-x: 20px; }
+  .lnch-page .to-brand { display: none; }
+  .lnch-side { overflow: visible; }
+  .lnch-page .to-foot .sep { display: none; }
+}
+/* Centred layout: the modules on a sheet over the panel colour. */
+.to-page.lnch-page.si-center .lnch-side { width: min(840px, calc(100% - 48px)); margin: 24px auto; border-radius: var(--lg-card-radius, 16px); box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+@media (max-width: 960px) { .to-page.lnch-page.si-center .lnch-side { width: calc(100% - 24px); margin: 12px auto; } }
+/* The other sign-in styles: the same tiles inside that style's frame. */
+.to-page.lnch-page.si-s-full .lnch-side { margin: 24px; padding-inline: 32px; border-radius: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+@media (min-width: 961px) {
+  .to-page.lnch-page.si-s-card { grid-template-rows: minmax(0, 1fr); padding: 24px max(24px, calc((100% - 1320px) / 2)); }
+  .to-page.lnch-page.si-s-banner { grid-template-rows: auto minmax(0, 1fr); }
+  .to-page.lnch-page.si-s-banner .to-brand { padding: 16px 24px; }
+  .lnch-page.si-s-banner .to-brand .to-headline { font-size: 24px; }
+  .lnch-page.si-s-banner .to-lede, .lnch-page.si-s-banner .to-by { display: none; }
+}
+@media (max-width: 960px) { .to-page.lnch-page.si-s-full .lnch-side { margin: 12px; } .to-page.lnch-page.si-s-card { padding: 12px; } }
+/* A narrow module side keeps room for the name: Home and Sign out show their icons only. */
+@container (max-width: 559px) { .lnch-btn { width: 40px; padding: 0; } .lnch-btn .lnch-t { display: none; } }
+@media (max-width: 560px) { .lnch-top { gap: 8px; } }
+@media (max-width: 420px) { .lnch-me-t { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lnch-page * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="to-page lnch-page">
+  <!-- Department orbit: drawn by SigninDesign.panel(), the same panel as on the sign-in page -->
+  <aside class="to-brand"></aside>
+
+  <main class="lnch-side">
+    <header class="lnch-top">
+      <span class="lnch-me" id="who"></span>
+      <span class="grow"></span>
+      <a class="lnch-btn" href="home.html" id="toHome" aria-label="Home" title="Home"></a>
+      <button type="button" class="lnch-btn" id="out" aria-label="Sign out" title="Sign out"></button>
+      <div id="authLang"></div>
+    </header>
+    <div class="lnch-main">
+      <h1>Your modules</h1>
+      <p class="lnch-sub">Choose a module to open</p>
+      <div id="mods"></div>
+    </div>
+    <footer class="to-foot" id="authFoot"></footer>
+  </main>
+</div>
+<script>
+/* Part of sign-in: always shown in the light design, as the other sign-in steps (the saved theme preference is not changed). */
+document.documentElement.setAttribute('data-theme', 'light');
+document.getElementById('authLang').innerHTML = window.I18N && I18N.switchHtml() ? `<div class="to-lang-switch" role="group" aria-label="Language"><button type="button" lang="en" aria-label="English" ${I18N.lang === 'ar' ? 'data-lang-switch="en" aria-pressed="false"' : 'aria-pressed="true"'} translate="no">EN</button><button type="button" lang="ar" aria-label="العربية" ${I18N.lang === 'ar' ? 'aria-pressed="true"' : 'data-lang-switch="ar" aria-pressed="false"'} translate="no">ع</button></div>` : '';
+const { $, icon, esc, session, setSession, me, contextsFor, ctxKey, audit, L } = UI;
+/* The panel beside the modules: the sign-in page's orbit, with the same saved design (Settings > Sign-in page). */
+const DESIGN = (UI.db.appSettings || {}).signIn || {};
+SigninDesign.panel();
+SigninDesign.apply(DESIGN);
+/* Footer as on the sign-in page: app version, IT Support phone, IT Helpdesk email, privacy policy. */
+{ const s = UI.db.support || {}, priv = s.privacyUrl || UI.PRIVACY_URL, sep = '<span class="sep" aria-hidden="true">|</span>';
+  $('#authFoot').innerHTML = `<span translate="no">v${esc(UI.APP_VERSION)}</span>${sep}<a href="tel:${esc(String(s.phone || '').replace(/\s+/g, ''))}">IT Support: <bdi dir="ltr" translate="no">${esc(s.phone || '')}</bdi></a>${sep}<a href="mailto:${esc(s.email || '')}" title="${esc(s.email || '')}">IT Helpdesk</a>${sep}<a href="${esc(priv)}" target="_blank" rel="noopener">Privacy Policy</a>`; }
+(function () {
+  const s = session();
+  if (!s) { location.replace('login.html'); return; }
+  const why = UI.sessionProblem(s);             // LOG-07: idle, revoked or ended sessions cannot be reused
+  if (why) { UI.endSession(why); return; }
+  const u = me();
+  if (!u || !UI.userUsable(u).ok) { UI.clearSession(); location.replace('login.html?ended=1'); return; }
+  if (!s.ctx) { location.replace('context.html'); return; }
+  if (!contextsFor(u.id).some(c => ctxKey(c) === ctxKey(s.ctx))) { s.ctx = null; setSession(s); location.replace('context.html?invalid=1'); return; }
+
+  const where = [L.dName(s.ctx.deptId), L.bName(s.ctx.branchId)].filter(Boolean).join(' · ');
+  $('#who').innerHTML = `<span class="avatar ${UI.avatarTone(u.displayName)}" translate="no" aria-hidden="true">${esc(UI.initials(u.displayName))}</span><span class="lnch-me-t"><b translate="no">${esc(u.displayName)}</b><small>${esc(where)}</small></span>`;
+  $('#who').title = `${u.displayName} · ${where}`;   // the full line when it is cut or only the initials show
+  $('#toHome').innerHTML = `${icon('house')}<span class="lnch-t">Home</span>`;
+  $('#out').innerHTML = `${icon('log-out')}<span class="lnch-t">Sign out</span>`;
+  $('#out').addEventListener('click', () => {
+    audit('Logout', 'Session', { id: u.id, label: u.login }, [], { reason: 'Signed out on the module screen' });
+    UI.signOutClean('out=1');   // LOG-07: ends the device session too, so the session cannot be reused
+  });
+
+  /* The same modules as the menu: what the role can view. A module opens its own first page, as from the menu. */
+  const mods = UI.navModules();
+  $('#mods').innerHTML = mods.length
+    ? `<div class="lnch-grid${mods.length === 4 ? ' quad' : ''}">${mods.map(m => `<a class="lnch-card" href="${esc(m.home || 'module.html?m=' + m.id)}" data-m="${esc(m.id)}" title="${esc(m.desc)}"><span class="lnch-ico">${icon(m.icon)}</span><b>${esc(m.name)}</b>${icon('chevron-right', 'lnch-go flip-rtl')}</a>`).join('')}</div>`
+    : `<div class="lnch-empty">${icon('lock')}<b>No modules are available in this context</b><span>Your assignment exists but gives no screen permissions here.</span></div>`;
+})();
+</script>
+</body>
+</html>

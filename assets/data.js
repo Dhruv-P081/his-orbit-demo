@@ -325,10 +325,9 @@
   };
   modules.forEach(m => { const x = AREAS[m.id] || ['admin', '', m.name, '']; m.group = x[0]; m.ms = x[1]; m.short = x[2]; m.phase2 = x[3] || ''; m.outScope = x[4] || ''; });
 
-  /* Modules shown in the menu, Home and search. FRD v1.4 covers Home and Administration only, so the
-   * other modules are hidden here, not removed: they stay in the role and access catalogue (8A).
-   * To show a module again, add its id to this list. */
-  const SHOWN_MODULES = ['admin'];
+  /* Modules shown in the menu, Home and search: all of them. A user still sees only the modules their
+   * role gives view access to. To hide a module, take its id out of this list. */
+  const SHOWN_MODULES = modules.map(m => m.id);
   modules.forEach(m => { m.hidden = !SHOWN_MODULES.includes(m.id); });
 
   modules.forEach(m => {

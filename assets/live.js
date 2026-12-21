@@ -9,6 +9,7 @@
   const { esc, icon } = UI;
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const OFF = /^(login|onboarding|index|access-denied)\.html$/.test(page);
+  const POPUPS = false;   // pop-up messages for sample alerts are off; alerts are still listed under the bell
 
   /* ---------- state (per hospital) ---------- */
   const co = () => { const s = UI.session(); return (s && s.ctx && s.ctx.companyId) || null; };
@@ -126,7 +127,7 @@
     document.querySelectorAll('[data-live]').forEach(el => { const v = fmt(el.dataset.live, S); if (v != null && el.textContent !== v) { el.textContent = v; el.classList.remove('live-flash'); void el.offsetWidth; el.classList.add('live-flash'); } });
     const pill = document.getElementById('livePill');
     if (pill && ev && sees(ev)) { pill.hidden = false; pill.innerHTML = `<i></i><span>${esc(ev.title)}</span>`; pill.title = ev.text; pill.dataset.href = ev.href || ''; pill.classList.remove('in'); void pill.offsetWidth; pill.classList.add('in'); }
-    if (ev && ev.alert && !quiet && sees(ev)) alertBox(ev);
+    if (POPUPS && ev && ev.alert && !quiet && sees(ev)) alertBox(ev);
   }
   function alertBox(ev) {
     let host = document.querySelector('.live-toasts');
@@ -205,8 +206,9 @@
   };
 
   /* ---------- styles ---------- */
-  const css = `.live-n{position:absolute;top:2px;inset-inline-end:1px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--error,#C4314B);color:#fff;font:800 10px/17px Montserrat,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card,#fff)}
-  #bellBtn{position:relative}
+  const css = `.live-n{position:absolute;top:-7px;inset-inline-end:-6px;box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--error,#C4314B);color:#fff;font:800 11px/16px Montserrat,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card,#fff);pointer-events:none}
+  #bellBtn{position:relative;overflow:visible}
+  #bellBtn:has(.live-n)>.dot{display:none}
   .live-pill{display:inline-flex;align-items:center;gap:7px;max-width:340px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--theme-soft) 14%,transparent);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;border:1px solid color-mix(in srgb,var(--theme-accent) 30%,transparent);margin-inline-end:6px}
   .live-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .live-pill i{width:8px;height:8px;border-radius:50%;background:var(--theme-accent);flex:none;box-shadow:0 0 0 0 color-mix(in srgb, var(--theme-accent) 60%, transparent);animation:livePulse 2s infinite}
@@ -220,7 +222,7 @@
   .live-toast{display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 14px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line);border-inline-start:4px solid #346EBA;box-shadow:0 12px 32px rgba(15,27,45,.18);animation:liveIn .35s ease-out;transition:opacity .4s,transform .4s}
   .live-toast.err{border-inline-start-color:var(--error,#C4314B)} .live-toast.warn{border-inline-start-color:var(--warning,#B7791F)}
   .live-toast>.ico{width:20px;height:20px;flex:none;margin-top:2px;color:#346EBA} .live-toast.err>.ico{color:var(--error,#C4314B)} .live-toast.warn>.ico{color:var(--warning,#B7791F)}
-  .live-toast b{display:block;font-size:13.5px} .live-toast span{font-size:12.5px;color:var(--sub)} .live-toast .grow{flex:1;min-width:0}
+  .live-toast b{display:block;font-size:14px} .live-toast span{font-size:13px;color:var(--sub)} .live-toast .grow{flex:1;min-width:0}
   .live-toast.out{opacity:0;transform:translateX(20px)}
   .live-h{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 4px 6px}
   .live-h .ico{width:14px;height:14px}
