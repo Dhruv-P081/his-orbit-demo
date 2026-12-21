@@ -8,21 +8,21 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
   <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=e26e353688">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=0895442532">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=e26e353688">
-<link rel="stylesheet" href="assets/premium.css?v=e26e353688">
-<link rel="stylesheet" href="assets/signin-panel.css?v=e26e353688">
-  <script src="assets/store.js?v=e26e353688"></script><script src="assets/icons.js?v=e26e353688"></script>
-  <script src="assets/data.js?v=e26e353688"></script>
-  <script src="assets/data-core.js?v=e26e353688"></script>
-  <script src="assets/data-settings.js?v=e26e353688"></script>
-  <script src="assets/i18n-ar.js?v=e26e353688"></script>
-  <script src="assets/i18n.js?v=e26e353688"></script><script src="assets/titlecase.js?v=e26e353688"></script>
-  <script src="assets/ui.js?v=e26e353688"></script>
-  <script src="assets/combo.js?v=e26e353688"></script><script src="assets/mpick.js?v=e26e353688"></script>
-  <script src="assets/bilingual.js?v=e26e353688"></script>
-  <script src="assets/signin-design.js?v=e26e353688"></script>
+<link rel="stylesheet" href="assets/styles.css?v=0895442532">
+<link rel="stylesheet" href="assets/premium.css?v=0895442532">
+<link rel="stylesheet" href="assets/signin-panel.css?v=0895442532">
+  <script src="assets/store.js?v=0895442532"></script><script src="assets/icons.js?v=0895442532"></script>
+  <script src="assets/data.js?v=0895442532"></script>
+  <script src="assets/data-core.js?v=0895442532"></script>
+  <script src="assets/data-settings.js?v=0895442532"></script>
+  <script src="assets/i18n-ar.js?v=0895442532"></script>
+  <script src="assets/i18n.js?v=0895442532"></script><script src="assets/titlecase.js?v=0895442532"></script>
+  <script src="assets/ui.js?v=0895442532"></script>
+  <script src="assets/combo.js?v=0895442532"></script><script src="assets/mpick.js?v=0895442532"></script>
+  <script src="assets/bilingual.js?v=0895442532"></script>
+  <script src="assets/signin-design.js?v=0895442532"></script>
   <style>
     /* ===== Sign-in: Tibbi Orbit design (department orbit on the left, sign-in form on the right) =====
      * Brand colours come from the theme (Tibbi Navy, Care Teal, Orbit Aqua). The sign-in screen is always light.
@@ -537,7 +537,7 @@
       const rawNext = Q.get('next');
       // L-17: only pages of this application: a relative path, no leading slash, no '//' and no '..'.
       const next = rawNext && /^[a-z0-9_\-]+(\/[a-z0-9_\-]+)*\.html(\?[^#]*)?$/i.test(rawNext) && !/\.\./.test(rawNext) ? rawNext : null;
-      location.href = auto ? (next && next !== 'home.html' ? next : 'modules.html') : 'context.html' + (next ? '?next=' + encodeURIComponent(next) : '');
+      location.href = auto ? (next || 'home.html') : 'context.html' + (next ? '?next=' + encodeURIComponent(next) : '');
     }
     /* LOG-11: the new sign-in would exceed the device limit. Show the active sessions after identity verification. */
     function viewDevices(u, others, dl) {

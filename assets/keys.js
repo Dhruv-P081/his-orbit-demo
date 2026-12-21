@@ -22,10 +22,10 @@
     ['KeyQ', 'q', 'Incidents', 'incident'], ['KeyV', 'v', 'Patient experience', 'experience'], ['KeyD', 'd', 'Administration', 'admin.html']
   ];
   const HELP = [
-    ['Anywhere', [['F2', 'Go to any screen (search)'], ['F4', 'Find a patient and everything open for them'], ['F8', 'New record on this screen, or Save in an open panel'], ['Ctrl + Enter', 'Save in an open panel'], ['Shift + F2', 'This list of shortcuts'], ['Shift + F4', 'Notifications'], ['Esc', 'Close the panel on top'], ['Ctrl + K', 'Search (same as F2)'], ['Ctrl + B', 'Collapse or expand the menu'], ['Ctrl + Shift + L', 'Lock the screen']]],
+    ['Anywhere', [['Ctrl + Enter', 'Save in an open panel'], ['Esc', 'Close the panel on top'], ['Ctrl + K', 'Search any screen'], ['Ctrl + B', 'Collapse or expand the menu'], ['Ctrl + Shift + L', 'Lock the screen']]],
     ['Go to (press G, then the letter)', GO.map(g => ['G then ' + g[1].toUpperCase(), g[2]])],
-    ['Lists and work queues', [['/', 'Search on this screen'], ['↓ ↑  or  J K', 'Move between rows'], ['Enter', 'Open the selected row'], ['A', 'Next step on the selected row (also Shift + F8)'], ['N', 'New record'], ['[  ]', 'Previous or next status filter'], [',  .', 'Previous or next screen of this module']]],
-    ['Appointment calendar', [['T', 'Today'], ['←  →', 'Previous or next day, week or month'], ['D  W  M', 'Day, week or month view'], ['F8', 'Book the next free slot']]]
+    ['Lists and work queues', [['/', 'Search on this screen'], ['↓ ↑  or  J K', 'Move between rows'], ['Enter', 'Open the selected row'], ['A', 'Next step on the selected row'], ['N', 'New record'], ['[  ]', 'Previous or next status filter'], [',  .', 'Previous or next screen of this module']]],
+    ['Appointment calendar', [['T', 'Today'], ['←  →', 'Previous or next day, week or month'], ['D  W  M', 'Day, week or month view']]]
   ];
 
   const typing = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
@@ -113,7 +113,7 @@
   /* ---------- top-bar button and hints ---------- */
   function mountButton() {
     /* No keyboard button in the top bar; Shift + F2 still opens the list of shortcuts. */
-    const gs = document.getElementById('gsearch'); if (gs) gs.title = 'Search screens (F2 or Ctrl + K)';
+    const gs = document.getElementById('gsearch'); if (gs) gs.title = 'Search screens (Ctrl + K)';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mountButton, 0)); else setTimeout(mountButton, 0);
   const st = document.createElement('style');

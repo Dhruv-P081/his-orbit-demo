@@ -7,14 +7,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=e26e353688">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=0895442532">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=e26e353688">
-<link rel="stylesheet" href="assets/premium.css?v=e26e353688">
-<script src="assets/store.js?v=e26e353688"></script><script src="assets/icons.js?v=e26e353688"></script><script src="assets/data.js?v=e26e353688"></script><script src="assets/data-core.js?v=e26e353688"></script><script src="assets/data-settings.js?v=e26e353688"></script><script src="assets/i18n-ar.js?v=e26e353688"></script><script src="assets/i18n.js?v=e26e353688"></script><script src="assets/titlecase.js?v=e26e353688"></script><script src="assets/ui.js?v=e26e353688"></script><script src="assets/workspace.js?v=e26e353688"></script><script src="assets/live.js?v=e26e353688"></script><script src="assets/keys.js?v=e26e353688"></script><script src="assets/combo.js?v=e26e353688"></script><script src="assets/mpick.js?v=e26e353688"></script><script src="assets/bilingual.js?v=e26e353688"></script><script src="assets/kit.js?v=e26e353688"></script><script src="assets/home-dash.js?v=e26e353688"></script><script src="assets/home-cal.js?v=e26e353688"></script><script src="assets/role-dash.js?v=e26e353688"></script>
-<link rel="stylesheet" href="assets/home-dash.css?v=e26e353688">
-<link rel="stylesheet" href="assets/home-cal.css?v=e26e353688">
-<link rel="stylesheet" href="assets/role-dash.css?v=e26e353688">
+<link rel="stylesheet" href="assets/styles.css?v=0895442532">
+<link rel="stylesheet" href="assets/premium.css?v=0895442532">
+<script src="assets/store.js?v=0895442532"></script><script src="assets/icons.js?v=0895442532"></script><script src="assets/data.js?v=0895442532"></script><script src="assets/data-core.js?v=0895442532"></script><script src="assets/data-settings.js?v=0895442532"></script><script src="assets/i18n-ar.js?v=0895442532"></script><script src="assets/i18n.js?v=0895442532"></script><script src="assets/titlecase.js?v=0895442532"></script><script src="assets/ui.js?v=0895442532"></script><script src="assets/workspace.js?v=0895442532"></script><script src="assets/live.js?v=0895442532"></script><script src="assets/keys.js?v=0895442532"></script><script src="assets/combo.js?v=0895442532"></script><script src="assets/mpick.js?v=0895442532"></script><script src="assets/bilingual.js?v=0895442532"></script><script src="assets/kit.js?v=0895442532"></script><script src="assets/home-dash.js?v=0895442532"></script><script src="assets/home-cal.js?v=0895442532"></script><script src="assets/role-dash.js?v=0895442532"></script>
+<link rel="stylesheet" href="assets/home-dash.css?v=0895442532">
+<link rel="stylesheet" href="assets/home-cal.css?v=0895442532">
+<link rel="stylesheet" href="assets/role-dash.css?v=0895442532">
 <style>
 body { background: var(--canvas-top); } /* dark-safe canvas until styles.css fixes --canvas in dark mode */
 /* Layout glue for Home. Visual components come from styles.css (Design v2). */
@@ -423,13 +423,31 @@ a.hx-kpi[href]:hover { border-color: var(--theme-soft); box-shadow: 0 6px 18px r
 .gl-card { transition: border-color .18s, box-shadow .2s, transform .2s; }
 .gl-card:not(.bv-card):hover .gl-h .ico { color: var(--primary-light); transform: translateX(2px); }
 .gl-h .ico { transition: transform .18s, color .18s; }
+/* ---------- Home: the modules the role can open. A module opens its Overview; the menu then shows only that module. ---------- */
+.hm-hero { margin: 4px 0 22px; }
+.hm-hero h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.hm-hero p { margin: 6px 0 0; font-size: 14px; color: var(--sub); }
+.hm-sec-t { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.hm-sec-t h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); }
+.hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.hm-mod { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 76px; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .18s, background .18s, color .18s, box-shadow .2s; }
+.hm-mod .hm-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: #62c6ca24; color: #62c6ca; transition: background .18s, color .18s; }
+.hm-mod .hm-ico .ico { width: 20px; height: 20px; }
+.hm-mod b { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: break-word; }
+.hm-mod .hm-go { flex: none; width: 16px; height: 16px; color: var(--mute); }
+.hm-mod:hover, .hm-mod:focus-visible { border-color: var(--primary); background: var(--primary); color: #fff; text-decoration: none; box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent); }
+.hm-mod:hover .hm-ico, .hm-mod:focus-visible .hm-ico { background: color-mix(in srgb, #fff 18%, transparent); color: #fff; }
+.hm-mod:hover .hm-go, .hm-mod:focus-visible .hm-go { color: #fff; }
+.hm-mod:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
 </style>
 </head>
 <body>
 <script>
 const { db, $, $$, icon, esc, session, me, page, prefs, savePrefs, L, fmtWhen, hasAnyAdmin } = UI;
 const s = session();
-if (page({ active: 'home.html', title: 'Home', body: '' })) {
+/* Home lists the modules. The Administration overview (charts, activity, insights) opens as that module's Overview: home.html?m=admin. */
+const ADM = new URLSearchParams(location.search).get('m') === 'admin';
+if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: '' } : { active: 'home.html', title: 'Home', body: '' })) {
   const u = me();
   const can = UI.can, R = UI.R;
   // HOM-01: active modules with at least one permitted screen (out-of-modules: at least one viewable option).
@@ -695,8 +713,9 @@ if (page({ active: 'home.html', title: 'Home', body: '' })) {
   })();
   /* People whose only module is Administration get the administration home. With other modules Home shows the hospital
      dashboard, with a chart for every module they can open, followed by the administration charts. */
-  const adminOnly = mods.every(m => m.id === 'admin');
-  /* The module cards are a step of sign-in (modules.html), so Home does not show them. Their elements stay, hidden, so
+  const adminOnly = ADM || mods.every(m => m.id === 'admin');
+  const HM = !ADM;   // Home: greeting and the module cards only
+  /* The module cards sit on Home (HM view). The old hidden list elements stay so
    * the code that draws them is unchanged. Only a user with no module at all still sees the block: it says why (HOM-07). */
   const modsBlock = mods.length ? `<div hidden><input type="hidden" id="q" value=""><div id="favWrap"></div><div id="mods"></div></div>` : `
     <div class="hm-sec-h">
@@ -745,7 +764,10 @@ if (page({ active: 'home.html', title: 'Home', body: '' })) {
     if (isAdmin) { $('#hqAct').innerHTML = actHtml(); if ($('#hqIns')) $('#hqIns').innerHTML = insHtml(); }
     bindTips($('#page'));
   }
-  $('#page').innerHTML = `
+  const homeHtml = () => `<section class="hm-hero"><h1>${greet}, ${esc(firstName)}</h1><p>${esc(dayTxt)} · <span translate="no">${esc(br.name || co.name || '')}</span></p></section>
+    ${mods.length ? `<div class="hm-sec-t"><h2>Your modules</h2><span class="tag">${mods.length}</span></div><nav class="hm-grid" aria-label="Your modules">${mods.map(m => `<a class="hm-mod" href="${esc(UI.R(UI.ovLink(m)))}" data-m="${esc(m.id)}" title="${esc(m.desc || m.name)}"><span class="hm-ico">${icon(m.icon)}</span><b>${esc(m.name)}</b>${icon('chevron-right', 'hm-go flip-rtl')}</a>`).join('')}</nav>` : ''}
+    ${modsBlock}`;
+  $('#page').innerHTML = HM ? homeHtml() : `
     ${adminOnly ? `
     <section class="hq-head">
       <div class="hq-hi">
@@ -785,8 +807,8 @@ if (page({ active: 'home.html', title: 'Home', body: '' })) {
   /* Chart tooltips: one floating label for any mark with data-tip (mouse and keyboard). */
   bindTips(document);
   { const el = $('#hqBr'); if (el) el.addEventListener('change', () => setBranch(el.value)); }
-  if (!adminOnly) HomeDash.bind($('#page'));
-  if (isAdmin && FIN && !adminOnly) FIN.bindFin();
+  if (!adminOnly && !HM) HomeDash.bind($('#page'));
+  if (isAdmin && FIN && !adminOnly && !HM) FIN.bindFin();
 
   /* HOM-03: case-insensitive search over the Administration screens, with an empty state that clears it. */
   { const q = $('#hqQ');

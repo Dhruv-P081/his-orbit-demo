@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Tibbi Orbit</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=0895442532">
+<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=0895442532">
+<link rel="stylesheet" href="assets/premium.css?v=0895442532">
+<script src="assets/store.js?v=0895442532"></script><script src="assets/icons.js?v=0895442532"></script><script src="assets/data.js?v=0895442532"></script><script src="assets/data-core.js?v=0895442532"></script><script src="assets/data-settings.js?v=0895442532"></script><script src="assets/i18n-ar.js?v=0895442532"></script><script src="assets/i18n.js?v=0895442532"></script><script src="assets/titlecase.js?v=0895442532"></script><script src="assets/ui.js?v=0895442532"></script><script src="assets/workspace.js?v=0895442532"></script><script src="assets/live.js?v=0895442532"></script><script src="assets/keys.js?v=0895442532"></script><script src="assets/combo.js?v=0895442532"></script><script src="assets/mpick.js?v=0895442532"></script><script src="assets/bilingual.js?v=0895442532"></script><script src="assets/kit.js?v=0895442532"></script><script src="assets/home-dash.js?v=0895442532"></script><script src="assets/home-cal.js?v=0895442532"></script><script src="assets/role-dash.js?v=0895442532"></script>
+<link rel="stylesheet" href="assets/home-dash.css?v=0895442532">
+<link rel="stylesheet" href="assets/home-cal.css?v=0895442532">
+<link rel="stylesheet" href="assets/role-dash.css?v=0895442532">
+<style>
+body { background: var(--canvas-top); }
+.gl-tip { position: absolute; z-index: 3000; pointer-events: none; padding: 6px 10px; border-radius: 8px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 6px 18px rgba(13, 23, 48, .25); white-space: nowrap; }
+[data-theme="dark"] .gl-tip { background: #E8F4F5; color: #0D1730; }
+</style>
+</head>
+<body>
+<!-- A module's Overview: the figures and lists of that module only (Home lists the modules; the menu then shows this one). -->
+<script>
+const { $, $$, esc } = UI;
+const q = new URLSearchParams(location.search), mid = q.get('m');
+const mod = mid && UI.navModules().find(x => x.id === mid);
+if (!mod) location.replace(UI.R(mid === 'admin' ? 'home.html?m=admin' : 'access-denied.html?from=' + encodeURIComponent('Overview')));
+else if (mod.id === 'admin') location.replace(UI.R('home.html?m=admin'));
+else if (UI.page({ module: mod.id, active: 'overview.html', title: 'Overview', subtitle: esc(mod.name), body: '<div id="ovHost"></div>' })) {
+  const s = UI.session(), u = UI.me(), L = UI.L, R = UI.R;
+  const hr = new Date().getHours(), co = L.company(s.ctx.companyId) || {}, br = L.branch(s.ctx.branchId) || {};
+  const w = u.displayName.split(' ').filter(Boolean), first = /^dr\.?$/i.test(w[0] || '') ? w.slice(0, 2).join(' ') : (w[0] || '');
+  const opts = () => ({ module: mod.id, modName: mod.name, modIcon: mod.icon, greet: hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening', name: first,
+    hospital: br.name || co.name || '', approvalsHref: '', date: new Date().toLocaleDateString(window.I18N && I18N.rtl ? 'ar-KW' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+    mods: [{ id: mod.id, name: mod.name, icon: mod.icon, href: R('overview.html?m=' + mod.id) }], attention: () => [] });
+  const tipEl = document.createElement('div'); tipEl.className = 'gl-tip'; tipEl.hidden = true; document.body.appendChild(tipEl);
+  function bindTips(root) {
+    const show = el => { tipEl.textContent = (window.I18N && I18N.t ? I18N.t(el.dataset.tip) : el.dataset.tip); tipEl.hidden = false; const r = el.getBoundingClientRect(), w = tipEl.offsetWidth;
+      tipEl.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; tipEl.style.top = (r.top + scrollY - tipEl.offsetHeight - 8) + 'px'; };
+    $$('[data-tip]', root).forEach(el => { if (el.dataset.tipBound) return; el.dataset.tipBound = '1'; el.addEventListener('mouseenter', () => show(el)); el.addEventListener('focus', () => show(el)); el.addEventListener('mouseleave', () => { tipEl.hidden = true; }); el.addEventListener('blur', () => { tipEl.hidden = true; }); });
+  }
+  const host = $('#ovHost');
+  host.innerHTML = HomeDash.html(opts());
+  HomeDash.bind(host); bindTips(document);
+}
+</script>
+</body>
+</html>

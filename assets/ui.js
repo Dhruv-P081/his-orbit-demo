@@ -1589,9 +1589,12 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
   function navScreens(m) {
     return m.subs.map(sb => ({ sub: sb, opts: sb.opts.filter(o => o.nav !== false && (o.page || o.spec) && can(o.id, 'view') && !featureOff(o.id)) })).filter(g => g.opts.length);
   }
+  /* A module's Overview: its own figures. Administration keeps its charts on Home's admin view; approvals stay on admin.html. */
+  const ovLink = m => m.id === 'admin' ? 'home.html?m=admin' : 'overview.html?m=' + encodeURIComponent(m.id);
   function navModules() { return db.modules.filter(m => !m.hidden && (m.status || 'Active') === 'Active' && !featureOff(m.id) && navScreens(m).length); }
   function moduleOf(o) {
     if (o.module) return db.modules.find(m => m.id === o.module) || null;
+    if (/(^|\/)module\.html$/.test(relPath())) { const id = new URLSearchParams(location.search).get('m'); const pm = db.modules.find(m => m.id === id); if (pm) return pm; }   // planned-module screens
     if (o.opt) { const x = optionById(o.opt); if (x) return db.modules.find(m => m.id === x.moduleId) || null; }
     if (o.active) return db.modules.find(m => m.home === o.active || m.subs.some(sb => sb.opts.some(x => x.page === o.active))) || null;
     return null;
@@ -1638,7 +1641,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     // HOM-05: never rely on a hidden menu; check the option on the page itself.
     if (o.opt && featureOff(o.opt)) { location.replace(R('access-denied.html?off=1&from=' + encodeURIComponent(o.title))); return false; }
     if (o.opt && !can(o.opt, 'view')) { location.replace(R('access-denied.html?from=' + encodeURIComponent(o.title))); return false; }
-    if (!o.opt && mod && !moduleScreens(mod).length) { location.replace(R('access-denied.html?from=' + encodeURIComponent(o.title))); return false; }
+    if (!o.opt && mod && !moduleScreens(mod).length && !navScreens(mod).length) { location.replace(R('access-denied.html?from=' + encodeURIComponent(o.title))); return false; }
     if (o.opt) trackRecent(o.title, here + location.search);
 
     const ctx = s.ctx;
@@ -1655,8 +1658,12 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     const navMods = navModules();
     const optHref = (m, x) => x.page ? R(x.page) : R('module.html?m=' + m.id + '&s=' + x.id);
     const optOn = (m, x) => x.page ? isOn(x) : onPlanned && qp.get('m') === m.id && qp.get('s') === x.id;
-    const ovHref = m => m.home ? R(m.home) : R('module.html?m=' + m.id);
-    const ovOn = m => m.home ? (m.home === activeKey || (m.home === here && !o.opt)) : onPlanned && qp.get('m') === m.id && !qp.get('s');
+    const ovHref = m => R(ovLink(m));
+    const ovOn = m => m.id === 'admin' ? (here === 'home.html' && qp.get('m') === 'admin') : (here === 'overview.html' && qp.get('m') === m.id);
+    /* The menu shows Home alone, or Home and the one module being worked in (picking another module on Home swaps it). */
+    const curMod = mod ? navMods.find(m => m.id === mod.id) || null : null;
+    const aprOn = here === 'admin.html';
+    const aprLink = m => m.id === 'admin' ? `<a href="${R('admin.html')}" class="sb-link ${aprOn ? 'on' : ''}" title="Approvals">${icon('inbox')}<span>Approvals</span>${pendN ? `<span class="count">${pendN}</span>` : ''}</a>` : '';
     const pendN = pendingFor().length;
     /* Users manage their own menu: modules (one open at a time) and the screen groups inside a module collapse.
      * What the user opens or closes is remembered; the branch holding the current page always opens. "Setup and
@@ -1681,19 +1688,20 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
         <summary class="${top ? 'sb-label' : 'sb-sublabel'} sb-sum">${top ? icon(groupIcon(m, g.sub), 'sb-gi') : ''}<span class="sb-gn">${esc(g.sub.name)}</span><span class="sb-n">${g.opts.length}</span>${icon('chevron-down', 'sb-chev')}</summary>
         <div class="sb-sg-b">${top ? `<div class="sb-fly-h">${esc(g.sub.name)}</div>` : ''}${g.opts.map(x => linkHtml(m, x)).join('')}</div></details>`).join('');
     let navHtml;
-    if (navMods.length === 1) {
+    if (!curMod) {
+      navHtml = '';   // Home (and any page outside a module): no module in the menu
+    } else if (navMods.length === 1) {
       /* One module: its screen groups are the menu (no extra level), each group collapsible. */
-      const m = navMods[0];
-      const ov = m.home && (approvalRequired() || pendN) ? `<a href="${ovHref(m)}" class="sb-link ${ovOn(m) ? 'on' : ''}" title="Approvals">${icon('inbox')}<span>Approvals</span>${pendN ? `<span class="count">${pendN}</span>` : ''}</a>`
-        : !m.home ? `<a href="${ovHref(m)}" class="sb-link ${ovOn(m) ? 'on' : ''}" title="${esc(m.name)}">${icon('layout-dashboard')}<span>${esc(m.name)}</span></a>` : '';
+      const m = curMod;
+      const ov = `<a href="${ovHref(m)}" class="sb-link ${ovOn(m) ? 'on' : ''}" title="Overview">${icon('layout-dashboard')}<span>Overview</span></a>` + ((approvalRequired() || pendN) ? aprLink(m) : '');
       navHtml = ov + subHtml(m, true);
     } else {
       let openId = null;
       try { openId = localStorage.getItem('orbit.sb.open'); } catch (e) { /* ignore */ }
-      const activeMod = navMods.find(m => ovOn(m) || navScreens(m).some(g => g.opts.some(x => optOn(m, x))));
-      if (activeMod) openId = activeMod.id;
+      const activeMod = curMod;
+      openId = curMod.id;
       navHtml = NAV_GROUPS.map(([gid, gname]) => {
-        const list = navMods.filter(m => (m.group || 'admin') === gid);
+        const list = [curMod].filter(m => (m.group || 'admin') === gid);
         if (!list.length) return '';
         /* No heading over an area: it would write a name twice (Administration over Administration). A line divides
          * the areas; the area is still named for screen readers. */
@@ -1702,7 +1710,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
           const badge = m.id === 'admin' && pendN ? `<span class="count">${pendN}</span>` : '';
           return `<details class="sb-acc${activeMod === m ? ' cur' : ''}" data-m="${esc(m.id)}" ${openId === m.id ? 'open' : ''}>
             <summary class="sb-link sb-modrow" title="${esc(m.name)}">${icon(m.icon)}<span>${esc(m.short || m.name)}</span>${badge}${icon('chevron-down', 'sb-chev')}</summary>
-            <div class="sb-sub"><div class="sb-fly-h">${esc(m.name)}</div><a href="${ovHref(m)}" class="sb-link ${ovOn(m) ? 'on' : ''}" title="Overview">${icon(m.id === 'admin' ? 'inbox' : 'layout-dashboard')}<span>${m.id === 'admin' ? 'Overview and approvals' : 'Overview'}</span></a>${subHtml(m, false)}</div></details>`;
+            <div class="sb-sub"><div class="sb-fly-h">${esc(m.name)}</div><a href="${ovHref(m)}" class="sb-link ${ovOn(m) ? 'on' : ''}" title="Overview">${icon('layout-dashboard')}<span>Overview</span></a>${aprLink(m)}${subHtml(m, false)}</div></details>`;
         }).join('') + '</div>';
       }).join('');
     }
@@ -1711,9 +1719,9 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     const side = `<aside class="sb" aria-label="Navigation">
         <a class="sb-brand" href="${R('home.html')}"><img src="${esc(brandLogoDark())}" alt=""><span><b class="sb-word">${brandName() === 'Tibbi Orbit' ? '<strong>TIBBI</strong> ORBIT' : esc(brandName())}</b><small>Hospital administration</small></span></a><button class="icon-btn sb-close" id="sbClose" type="button" aria-label="Close menu" title="Close menu">${icon('x')}</button>
         <button class="sb-mini-btn" id="sbMini" type="button" aria-label="Collapse menu" title="Collapse menu (Ctrl+B)">${icon('panel-left-close', 'flip-rtl')}</button>
-        ${navTools}
+        ${curMod ? navTools : ''}
         <nav class="sb-nav">
-          <a href="${R('home.html')}" class="sb-link ${/home\.html$/.test(here) ? 'on' : ''}" title="Home">${icon('house')}<span>Home</span></a>
+          <a href="${R('home.html')}" class="sb-link ${/home\.html$/.test(here) && !qp.get('m') ? 'on' : ''}" title="Home">${icon('house')}<span>Home</span></a>
           ${navHtml}
           <div class="sb-none hidden" id="sbNone">No screen matches. Try another word, or press Ctrl+K to search everything.</div>
         </nav>
@@ -3231,7 +3239,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
   const PRIVACY_URL = 'privacy.html';
   /* The name of a company administrator is not shown to a branch-level viewer (REP-03). */
   function nameFor(name, sc) { if (!name || !sc || sc.all) return name; const u = db.users.find(x => x.displayName === name || x.login === name); return u && outranks(u, sc) ? 'Company administrator' : name; }
-  window.UI = { ORG_TYPES_STD, mdCanAdd: () => !session() || mdCan(), SETTINGS_TABS, settingsTabsFor, formLayout, captureLayout, addKinds, canAddTo, listOf, addOption, canRemoveOpt, removeOption, promptText, canDesignForms, addFieldDialog, nameFor, roleVersion, roleForBranch, makeRoleVersion, branchGrant, outranks, APP_VERSION, PRIVACY_URL, THEMES, themeColours, applyBrand, hs, activeTheme, featureOff, CORE_ON, pluginsOn, formCat, formList, formCfg, CX_TYPES, customInput, applyForm, customChanged, customView, printFormats, defaultFormat, HS_SECTIONS, settingsAllowed, settingsVisible, isSystemAdmin, isAdminRole, isPrivilegedRole, isPrivilegedRight, branchAdminPerms, companyAdminOf, adminsOfBranch, provisionBranchAdmin, tempPassword, docHead, docFoot, docWatermark, brandLogo, brandLogoFull, brandLogoDark, brandName, maintState, fmtLocal, ROOT, R, relPath, ageOf, moduleScreens, visibleModules, navModules, navScreens, NAV_GROUPS, openPalette, db, save, resetDb, by, L, uid, today, nowStamp, esc, icon, $, $$, initials, param, fmtDate, badge, tupleText, ctxKey, contextsFor, permsFor, optionById, can, assignmentUsable, isActiveOn,
+  window.UI = { ovLink, ORG_TYPES_STD, mdCanAdd: () => !session() || mdCan(), SETTINGS_TABS, settingsTabsFor, formLayout, captureLayout, addKinds, canAddTo, listOf, addOption, canRemoveOpt, removeOption, promptText, canDesignForms, addFieldDialog, nameFor, roleVersion, roleForBranch, makeRoleVersion, branchGrant, outranks, APP_VERSION, PRIVACY_URL, THEMES, themeColours, applyBrand, hs, activeTheme, featureOff, CORE_ON, pluginsOn, formCat, formList, formCfg, CX_TYPES, customInput, applyForm, customChanged, customView, printFormats, defaultFormat, HS_SECTIONS, settingsAllowed, settingsVisible, isSystemAdmin, isAdminRole, isPrivilegedRole, isPrivilegedRight, branchAdminPerms, companyAdminOf, adminsOfBranch, provisionBranchAdmin, tempPassword, docHead, docFoot, docWatermark, brandLogo, brandLogoFull, brandLogoDark, brandName, maintState, fmtLocal, ROOT, R, relPath, ageOf, moduleScreens, visibleModules, navModules, navScreens, NAV_GROUPS, openPalette, db, save, resetDb, by, L, uid, today, nowStamp, esc, icon, $, $$, initials, param, fmtDate, badge, tupleText, ctxKey, contextsFor, permsFor, optionById, can, assignmentUsable, isActiveOn,
     session, setSession, clearSession, me, audit, toast, drawer, confirm, page, table, field, statusField, showErrors, CODE_RE, normCode, suggestCode, autoCode, validUrl, EMAIL_RE, PHONE_RE,
     mfaRequired, mfaReason, deviceId, deviceName, liveSessions, otherDeviceSessions, deviceLimit, openDeviceSession, endDeviceSession, sessionLimits, lockScreen, signOutClean, resetTheme, htmlFrame, linkFrame, formCode: { field: fieldCode, page: formPage, sync: syncCode, current: designCode, extra: FORM_EXTRA, system: formSystem, upload: uploadBox }, reverify, raiseAlert, isSecurityStaff, alertsFor, sealAudit, verifyAudit, hashStr, isCritical, inactivity, licenseState, clinicalRightsSuspended, sponsorState, reminders, reviewItems, reminderDays, daysBetween, addDaysIso, addMonthsIso, homeBranchOf, historyDrawer, catalog, statusToggle, lastUpdated, codeName, prefs, savePrefs, contextPicker, effectiveRule, passwordRules, pwField, bindEyes, hasAnyAdmin, ADMIN_OPTS, rolesLabel,
     guard, scopeFor, privilegedAdmins, keepsAdmin, LAST_ADMIN_MSG, staleCheck, stampNew, stampEdit, createdLine, failure, simulatedFailure, isDirty, clearDirty, confirmLeave,

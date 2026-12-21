@@ -618,9 +618,9 @@
     return `<nav class="tabs rd-tabs" role="tablist" aria-label="${admin ? 'Department dashboards' : 'Your dashboards'}">${vs.map(k =>
       `<button type="button" role="tab" class="${k === view ? 'on' : ''}" data-act="view" data-view="${k}" aria-selected="${k === view}"${k === view ? '' : ' tabindex="-1"'}>${icon(TAB_ICON[k] || 'layout-dashboard')}<span>${esc(VIEWS[k])}</span></button>`).join('')}</nav>`;
   }
-  function bar(view, L, scope) {
+  function bar(view, L, scope, title) {
     const changed = L.order.length || L.hide.length || Object.keys(L.size).length || Object.keys(L.ht).length;
-    return `<div class="rd-top"><div><b>${esc(view === 'overview' ? 'Hospital overview' : VIEWS[view] + ' dashboard')}</b>
+    return `<div class="rd-top"><div><b>${esc(title || (view === 'overview' ? 'Hospital overview' : VIEWS[view] + ' dashboard'))}</b>
       <span>${icon('grip-vertical')} Drag a card by its handle to move it, drag its bottom edge or corner to make it shorter, taller, narrower or wider, and use ${icon('eye-off')} to hide it.</span></div>${scope || ''}
       ${changed ? `<button type="button" class="btn" data-act="reset">${icon('rotate-ccw')} Reset layout</button>` : ''}</div>`;
   }
@@ -643,7 +643,39 @@
         </div>
       <nav class="dh-acts" aria-label="Quick actions">${h.acts.filter(a => a[2]).map(([ic, t, href]) => `<a class="dh-act" href="${href}">${icon(ic)}<span>${esc(t)}</span></a>`).join('')}</nav></section>`;
   }
+  /* ---------- one module's Overview: only the cards that report on that module ---------- */
+  /* The role dashboard that draws a module (when it is the first module that dashboard covers). */
+  const OWN_ROLE = { reception: 'frontdesk', appointments: 'frontdesk', emr: 'doctor', nursing: 'nurse', finance: 'finance', insurance: 'finance', hr: 'hr', lab: 'lab', pharmacy: 'pharmacy', material: 'stores' };
+  /* Where one role dashboard serves two modules, each module keeps only its own cards. */
+  const ONLY = {
+    reception: ['k0', 'k1', 'k2', 'k5', 'arrivals', 'desk', 'pay', 'flow', 'beds'],
+    appointments: ['k3', 'k4', 'calendar', 'next', 'sessions', 'waitclinic', 'appts'],
+    insurance: ['k4', 'k5', 'claims'],
+  };
+  /* Cards that add up several modules (key services, waiting, departments, decisions, revenue) belong to no single module. */
+  const NOT = { finance: ['k4', 'k5', 'claims'] };   // claims are the Insurance module's
+  const SHARED = new Set(['services', 'waiting', 'depts', 'decisions', 'revenue']);
+  const OWN_CAL = new Set(['emr', 'nursing', 'appointments']);
+  const OV_OWN = { reception: ['flow', 'beds'], appointments: ['appts'] };
+  function moduleView(o) {
+    const id = o.module, view = 'mod-' + id, L = getLay(view), widgets = [], seen = new Set();
+    const keep = w => !SHARED.has(w.id) && !(NOT[id] || []).includes(w.id) && (ONLY[id] ? ONLY[id].includes(w.id) : (w.id !== 'calendar' || OWN_CAL.has(id)));
+    const add = w => { if (!seen.has(w.id) && keep(w)) { seen.add(w.id); widgets.push(w); } };
+    const rk = OWN_ROLE[id];
+    if (rk && ROLE[rk]) {
+      const R0 = ROLE[rk]();
+      R0.kpis.forEach((k, i) => add({ id: 'k' + i, title: k[1], span: 2, kpi: true, html: kpi(k) }));
+      R0.widgets.filter(w => w.id === 'calendar').concat(R0.widgets.filter(w => w.id !== 'calendar')).forEach(add);
+    }
+    if (OV_OWN[id]) overviewModel(o).widgets.filter(w => OV_OWN[id].includes(w.id)).forEach(w => { if (!seen.has(w.id)) { seen.add(w.id); widgets.push(w); } });
+    moduleCards(o.mods || [], 1, new Set()).filter(w => w.id === 'mod-' + id).forEach(add);
+    if (!widgets.length) add({ id: 'none', title: 'Overview', span: 12, html: `<div class="card dc rd-mod"><div class="dc-h"><h3>${icon(o.modIcon || 'layout-dashboard')}<span>${esc(o.modName || 'Module')}</span></h3></div><p class="rd-cap">No figures are drawn for this module yet. Its screens are in the menu.</p></div>` });
+    const model = { widgets };
+    cur = { view, model };
+    return `<div class="dh rd" data-view="${view}">${bar(view, L, '', (o.modName || 'Module') + ' overview')}${grid(view, model, L)}</div>`;
+  }
   function html(o) {
+    if (o.module) { lastO = o; return moduleView(o); }
     lastO = o;
     const view = current(), L = getLay(view);
     let hero, model;
