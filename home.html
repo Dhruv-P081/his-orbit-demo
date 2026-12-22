@@ -7,14 +7,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=0895442532">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=f136d41f11">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=0895442532">
-<link rel="stylesheet" href="assets/premium.css?v=0895442532">
-<script src="assets/store.js?v=0895442532"></script><script src="assets/icons.js?v=0895442532"></script><script src="assets/data.js?v=0895442532"></script><script src="assets/data-core.js?v=0895442532"></script><script src="assets/data-settings.js?v=0895442532"></script><script src="assets/i18n-ar.js?v=0895442532"></script><script src="assets/i18n.js?v=0895442532"></script><script src="assets/titlecase.js?v=0895442532"></script><script src="assets/ui.js?v=0895442532"></script><script src="assets/workspace.js?v=0895442532"></script><script src="assets/live.js?v=0895442532"></script><script src="assets/keys.js?v=0895442532"></script><script src="assets/combo.js?v=0895442532"></script><script src="assets/mpick.js?v=0895442532"></script><script src="assets/bilingual.js?v=0895442532"></script><script src="assets/kit.js?v=0895442532"></script><script src="assets/home-dash.js?v=0895442532"></script><script src="assets/home-cal.js?v=0895442532"></script><script src="assets/role-dash.js?v=0895442532"></script>
-<link rel="stylesheet" href="assets/home-dash.css?v=0895442532">
-<link rel="stylesheet" href="assets/home-cal.css?v=0895442532">
-<link rel="stylesheet" href="assets/role-dash.css?v=0895442532">
+<link rel="stylesheet" href="assets/styles.css?v=f136d41f11">
+<link rel="stylesheet" href="assets/premium.css?v=f136d41f11">
+<script src="assets/store.js?v=f136d41f11"></script><script src="assets/icons.js?v=f136d41f11"></script><script src="assets/data.js?v=f136d41f11"></script><script src="assets/data-core.js?v=f136d41f11"></script><script src="assets/data-settings.js?v=f136d41f11"></script><script src="assets/i18n-ar.js?v=f136d41f11"></script><script src="assets/i18n.js?v=f136d41f11"></script><script src="assets/titlecase.js?v=f136d41f11"></script><script src="assets/ui.js?v=f136d41f11"></script><script src="assets/workspace.js?v=f136d41f11"></script><script src="assets/live.js?v=f136d41f11"></script><script src="assets/keys.js?v=f136d41f11"></script><script src="assets/combo.js?v=f136d41f11"></script><script src="assets/mpick.js?v=f136d41f11"></script><script src="assets/bilingual.js?v=f136d41f11"></script><script src="assets/kit.js?v=f136d41f11"></script><script src="assets/home-dash.js?v=f136d41f11"></script><script src="assets/home-cal.js?v=f136d41f11"></script><script src="assets/role-dash.js?v=f136d41f11"></script>
+<link rel="stylesheet" href="assets/home-dash.css?v=f136d41f11">
+<link rel="stylesheet" href="assets/home-cal.css?v=f136d41f11">
+<link rel="stylesheet" href="assets/role-dash.css?v=f136d41f11">
 <style>
 body { background: var(--canvas-top); } /* dark-safe canvas until styles.css fixes --canvas in dark mode */
 /* Layout glue for Home. Visual components come from styles.css (Design v2). */
@@ -424,20 +424,38 @@ a.hx-kpi[href]:hover { border-color: var(--theme-soft); box-shadow: 0 6px 18px r
 .gl-card:not(.bv-card):hover .gl-h .ico { color: var(--primary-light); transform: translateX(2px); }
 .gl-h .ico { transition: transform .18s, color .18s; }
 /* ---------- Home: the modules the role can open. A module opens its Overview; the menu then shows only that module. ---------- */
-.hm-hero { margin: 4px 0 22px; }
-.hm-hero h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
-.hm-hero p { margin: 6px 0 0; font-size: 14px; color: var(--sub); }
-.hm-sec-t { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
-.hm-sec-t h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); }
-.hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.hm-mod { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 76px; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .18s, background .18s, color .18s, box-shadow .2s; }
-.hm-mod .hm-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: #62c6ca24; color: #62c6ca; transition: background .18s, color .18s; }
-.hm-mod .hm-ico .ico { width: 20px; height: 20px; }
-.hm-mod b { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: break-word; }
-.hm-mod .hm-go { flex: none; width: 16px; height: 16px; color: var(--mute); }
-.hm-mod:hover, .hm-mod:focus-visible { border-color: var(--primary); background: var(--primary); color: #fff; text-decoration: none; box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent); }
-.hm-mod:hover .hm-ico, .hm-mod:focus-visible .hm-ico { background: color-mix(in srgb, #fff 18%, transparent); color: #fff; }
-.hm-mod:hover .hm-go, .hm-mod:focus-visible .hm-go { color: #fff; }
+/* The tiles are buttons: the page colour (the one behind the header and the white card), a clear border and a soft shadow. The icon is white on the main green. */
+.content:has(.hm-hero) #page { position: relative; z-index: 1; padding-top: 0; }
+.content:has(.hm-hero) { position: relative; overflow: hidden; }
+.hm-silk { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.hm-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin: 0 0 22px; }
+.hm-hero h1 { margin: 0; font-family: Montserrat, sans-serif; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; color: var(--primary); }
+.hm-hero p { margin: 8px 0 0; font-size: 15px; color: var(--sub); }
+.hm-pills { display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.hm-pill { display: inline-flex; align-items: center; gap: 9px; height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 20px; background: var(--canvas); }
+.hm-pill .ico { width: 17px; height: 17px; color: var(--primary-light); }
+.hm-sec-t { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.hm-sec-t h2 { margin: 0; font-family: Montserrat, sans-serif; font-size: 18px; font-weight: 600; color: var(--primary); }
+.hm-cnt { min-width: 32px; box-sizing: border-box; padding: 4px 10px; border-radius: 13px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
+[data-theme="dark"] .hm-cnt { color: #0B1220; }
+.hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 228px), 1fr)); grid-auto-rows: 1fr; gap: 16px; position: relative; }
+@media (min-width: 1641px) { .hm-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.hm-mod { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 88px; box-sizing: border-box; padding: 12px 10px 12px 14px; border: 1px solid color-mix(in srgb, var(--primary) 9%, transparent); border-radius: 18px; background: var(--canvas); color: var(--ink); text-decoration: none; cursor: pointer; box-shadow: 0 1px 2px rgba(31, 53, 102, .06), 0 8px 20px -14px rgba(31, 53, 102, .35); }
+.hm-mod .hm-ico { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(145deg, #62C6CA 8%, #346EBA 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 12px -6px rgba(31, 53, 102, .45); color: #fff; }
+.hm-mod .hm-ico .ico { width: 26px; height: 26px; }
+.hm-mod .hm-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hm-mod b { font-size: 14.5px; font-weight: 600; letter-spacing: -.012em; line-height: 1.3; overflow-wrap: break-word; }
+.hm-mod .hm-d { font-size: 13px; line-height: 1.35; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hm-mod:hover, .hm-mod:focus-visible { background: var(--primary); color: #fff; text-decoration: none; transform: translateY(-3px); box-shadow: 0 18px 30px -16px rgba(31, 53, 102, .6); }
+.hm-mod:active { transform: none; }
+.hm-mod { transition: transform .2s; }
+@media (prefers-reduced-motion: reduce) { .hm-mod { transition: none; } .hm-mod:hover { transform: none; } }
+[data-theme="dark"] .hm-mod:hover, [data-theme="dark"] .hm-mod:focus-visible { color: #0B1220; }
+.hm-mod:hover .hm-d, .hm-mod:focus-visible .hm-d { color: rgba(242, 247, 248, .84); }
+[data-theme="dark"] .hm-mod:hover .hm-d, [data-theme="dark"] .hm-mod:focus-visible .hm-d { color: rgba(11, 18, 32, .8); }
+#page .hm-mod { color: var(--ink); } #page .hm-mod .hm-d { color: var(--sub); }
+#page .hm-mod:hover, #page .hm-mod:focus-visible { color: #fff; } #page .hm-mod:hover .hm-d, #page .hm-mod:focus-visible .hm-d { color: rgba(242, 247, 248, .84); }
+[data-theme="dark"] #page .hm-mod:hover, [data-theme="dark"] #page .hm-mod:focus-visible, [data-theme="dark"] #page .hm-mod:hover .hm-d { color: #0B1220; }
 .hm-mod:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
 </style>
 </head>
@@ -764,8 +782,9 @@ if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: 
     if (isAdmin) { $('#hqAct').innerHTML = actHtml(); if ($('#hqIns')) $('#hqIns').innerHTML = insHtml(); }
     bindTips($('#page'));
   }
-  const homeHtml = () => `<section class="hm-hero"><h1>${greet}, ${esc(firstName)}</h1><p>${esc(dayTxt)} · <span translate="no">${esc(br.name || co.name || '')}</span></p></section>
-    ${mods.length ? `<div class="hm-sec-t"><h2>Your modules</h2><span class="tag">${mods.length}</span></div><nav class="hm-grid" aria-label="Your modules">${mods.map(m => `<a class="hm-mod" href="${esc(UI.R(UI.ovLink(m)))}" data-m="${esc(m.id)}" title="${esc(m.desc || m.name)}"><span class="hm-ico">${icon(m.icon)}</span><b>${esc(m.name)}</b>${icon('chevron-right', 'hm-go flip-rtl')}</a>`).join('')}</nav>` : ''}
+  const SHORT = { 'Reception and ADT': 'Registration, beds, cashier', 'Appointments and Call Centre': 'Bookings and patient calls', 'Clinical EMR': 'Notes, orders, history', 'Nursing and Wards': 'Vitals, rounds, bed care', 'Laboratory (LIS)': 'Samples and results', 'Radiology (RIS)': 'Scans and reports', 'Pharmacy': 'Dispensing and stock', 'Incident Management': 'Report and follow up', 'Insurance and Claims': 'Approvals and claims', 'Material Management': 'Stores and purchasing', 'Finance and Accounts': 'Billing, ledgers, reports', 'HR and Payroll': 'Staff, leave, salaries', 'Patient Experience and App': 'Feedback and patient app', 'Administration': 'Users, roles, settings' };
+  const homeHtml = () => `<section class="hm-hero"><div><h1>${greet}, ${esc(firstName)}</h1><p>Choose a module to get started</p></div><div class="hm-pills"><span class="hm-pill">${icon('calendar')}${esc(dayTxt)}</span><span class="hm-pill" translate="no">${icon('map-pin')}${esc(br.name || co.name || '')}</span></div></section>
+    ${mods.length ? `<div class="hm-sec-t"><h2>Your modules</h2><span class="hm-cnt">${mods.length}</span></div><nav class="hm-grid" aria-label="Your modules">${mods.map(m => `<a class="hm-mod" href="${esc(UI.R(UI.ovLink(m)))}" data-m="${esc(m.id)}"><span class="hm-ico">${icon(m.icon)}</span><span class="hm-t"><b>${esc(m.name)}</b><span class="hm-d">${esc(SHORT[m.name] || m.desc || '')}</span></span></a>`).join('')}</nav>` : ''}
     ${modsBlock}`;
   $('#page').innerHTML = HM ? homeHtml() : `
     ${adminOnly ? `
@@ -934,6 +953,57 @@ if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: 
   $$('[data-l]').forEach(b => b.addEventListener('click', () => { prefs.layout = b.dataset.l; savePrefs(); $$('[data-l]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draw(); }));
   draw();
 }
+
+/* Home: the login silk, faint and low, filling the foot of the card (as in the supplied Home design). One still frame under reduced motion; stops while the tab is hidden. */
+(function () {
+  'use strict';
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cv = null, raf = 0;
+  const mix = (A, B, k) => A.map((v, i) => v + (B[i] - v) * k);
+  function draw(t) {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round';
+    const L = Math.hypot(w, h) * 1.16, steps = 44, AQ = [98, 198, 202], BL = [52, 110, 186], TE = [51, 129, 127], NV = [31, 53, 102];
+    const silk = o => {
+      g.save(); g.translate(w * o.x, h * o.y); g.rotate(o.rot);
+      const X = [], C = [], F = [];
+      for (let i = 0; i <= steps; i++) { const u = i / steps; X.push((u - .5) * L); C.push(Math.sin(u * 4.2 + t * .21 + o.ph) * h * .105 + Math.sin(u * 8.1 - t * .16 + o.ph * 2) * h * .03); F.push(u * o.twist + t * .17 + o.ph + Math.sin(u * 5 + t * .13) * .55); }
+      const Y = (i, v) => C[i] + (Math.cos(F[i]) * v + Math.sin(F[i] * .8 + v * 1.7) * .3) * o.wide * (.72 + .28 * Math.sin(X[i] / L * 5 + o.ph));
+      for (let k = 0; k < o.n; k++) {
+        const v = k / o.n * 2 - 1, v2 = (k + 1.05) / o.n * 2 - 1, grad = g.createLinearGradient(-L / 2, 0, L / 2, 0);
+        for (let q = 0; q <= 11; q++) {
+          const i = Math.round(q / 11 * steps), lit = .5 + .5 * Math.sin(F[i] * 1.5 + v * 2.3), along = q / 11;
+          const base = mix(mix(AQ, BL, Math.min(1, Math.max(0, along * 1.25 - .1 + v * .22))), lit < .35 ? (along > .55 ? NV : TE) : [242, 247, 248], lit < .35 ? (.35 - lit) * 1.1 : Math.pow(lit, 3) * .62);
+          grad.addColorStop(along, 'rgba(' + base.map(Math.round).join(',') + ',' + (o.a * (.62 + .38 * (1 - Math.abs(v)))) + ')');
+        }
+        g.fillStyle = grad; g.beginPath(); g.moveTo(X[0], Y(0, v));
+        for (let i = 1; i <= steps; i++) g.lineTo(X[i], Y(i, v));
+        for (let i = steps; i >= 0; i--) g.lineTo(X[i], Y(i, v2));
+        g.fill();
+        if (k % 3 === 0) { g.lineWidth = .7; g.strokeStyle = 'rgba(255,255,255,' + o.line + ')'; g.beginPath(); for (let i = 0; i <= steps; i++) g.lineTo(X[i], Y(i, v)); g.stroke(); }
+      }
+      g.restore();
+    };
+    g.globalAlpha = document.documentElement.getAttribute('data-theme') === 'dark' ? .3 : .5;
+    silk({ x: .5, y: .93, rot: -.09, ph: 1.4, twist: 5.6, wide: h * .13, n: 60, a: .32, line: .3 });
+    silk({ x: .5, y: 1, rot: -.05, ph: 3.6, twist: 6.2, wide: h * .17, n: 76, a: .6, line: .35 });
+    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in';
+    const veil = g.createLinearGradient(0, h * .62, 0, h * .92); veil.addColorStop(0, 'rgba(0,0,0,0)'); veil.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = veil; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+  }
+  function tick(now) { if (cv) draw(still ? 5.2 : now / 1000); raf = (still || document.hidden) ? 0 : requestAnimationFrame(tick); }
+  function sync() {
+    const c = document.querySelector('.content'), has = c && c.querySelector('.hm-hero');
+    if (has && !cv) { cv = document.createElement('canvas'); cv.className = 'hm-silk'; cv.setAttribute('aria-hidden', 'true'); c.insertBefore(cv, c.firstChild); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+    else if (!has && cv) { cancelAnimationFrame(raf); raf = 0; cv.remove(); cv = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cv && !raf) raf = requestAnimationFrame(tick); });
+  window.addEventListener('resize', () => { if (cv && still) draw(5.2); });
+  const go = () => { sync(); const p = document.getElementById('page'); if (p) new MutationObserver(sync).observe(p, { childList: true }); };
+  if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
+})();
 </script>
 </body>
 </html>

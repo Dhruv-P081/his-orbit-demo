@@ -185,10 +185,10 @@ html body :is(td.actions, .row-acts) .icon-btn:is([aria-label^="Delete" i], [ari
 /* text buttons in a row (Confirm, Remove) keep the small size, with tighter sides so tables keep their columns */
 :root :is(.row-acts, .mx-acts, td.actions, .acts) .btn.sm:not(.ghost) { padding-inline: 8px; gap: 4px; }
 
-/* ---------- Filter chips and dropdown filters in filter bars: one 32px pill ---------- */
+/* ---------- Filter chips and dropdown filters in filter bars: one 40px control (the height of the search box beside it), 10px radius like every field ---------- */
 :root :is(.fchip, :is(.toolbar, .filters) > .cbx.input, .fsel > :is(.cbx, select)) {
-  height: var(--ctl-h-sm) !important; min-height: var(--ctl-h-sm); border-radius: 999px !important;
-  font-size: var(--ctl-fs-sm) !important; font-weight: 600 !important; border-color: var(--ctl-line);
+  height: var(--ctl-h) !important; min-height: var(--ctl-h); border-radius: 10px !important;
+  font-size: var(--ctl-fs) !important; font-weight: 600 !important; border-color: var(--ctl-line);
 }
 :root .fchip { padding-inline: 12px; }
 :root :is(:is(.toolbar, .filters) > .cbx.input, .fsel > :is(.cbx, select)) { width: auto; min-width: 140px; padding-inline: 14px 34px; color: var(--ink); background-position: right 13px center; }
@@ -231,3 +231,30 @@ html body :is(td.actions, .row-acts) .icon-btn:is([aria-label^="Delete" i], [ari
 :root :is(.tabs > button, .tabs > a, :is(.toolbar, .filters) > .seg[role="tablist"] > button):hover:not(.on) { color: var(--primary); background: none; }
 :root :is(.tabs > button, .tabs > a, :is(.toolbar, .filters) > .seg[role="tablist"] > button).on::after { left: 8px; right: 8px; }
 [data-theme="dark"] :is(.tabs > button, .tabs > a, :is(.toolbar, .filters) > .seg[role="tablist"] > button):hover:not(.on) { color: var(--ink); }
+
+/* ---------- Consistency pass (Administration feedback): one tag, one card-heading colour ---------- */
+:root .tag { font-family: Inter, "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif; font-size: 12px; line-height: 1.45; letter-spacing: normal; text-transform: none; }   /* a tag inside a heading or a bold line keeps its own size and font */
+:root:not([data-theme="dark"]) :is(.hs-card h3, .rc-sec > header h3) { color: var(--primary); }
+:root .field small { color: var(--mute); font-size: 12px; }   /* the same helper-text colour as .hint */
+:root .avatar { overflow: hidden; }
+:root .avatar > img { width: 100%; height: 100%; object-fit: cover; display: block; }   /* a photo uploaded in My profile */
+
+/* Page card spacing, same on every screen: 12px outside, 20px inside, full height. */
+@media (min-width: 761px) { .shell.v3 .content { width: calc(100% - 24px); margin: 12px auto 12px; padding: 20px 20px 22px; min-height: calc(100vh - 52px - 24px); } }
+
+/* Search and notification buttons in the top bar: white (card colour), like the other controls. */
+.shell.v3 .top .icon-btn.top-ib, .shell.v3 .top > .icon-btn.top-ib { background: var(--card); border-color: var(--line-strong); }
+.shell.v3 .top .icon-btn.top-ib:hover { background: var(--sel); }
+.shell.v3 .top .top-me { background: var(--card); border-color: var(--line-strong); }
+.shell.v3 .top .top-me:hover, .shell.v3 .top .top-me[aria-expanded="true"] { background: var(--sel); }
+/* The collapsed menu keeps the language switch (EN / ع) above lock and theme. */
+@media (min-width: 1101px) { body.sb-mini .sb-foot .sb-tools .sb-tool.lang-btn { display: grid !important; font-size: 12px; } }
+
+/* Collapsed menu, bottom tools (language, lock, theme): one size, one icon size, even spacing, centred. */
+@media (min-width: 1101px) {
+  body.sb-mini .sb-foot .sb-tools { gap: 6px !important; padding: 0 0 6px !important; align-items: center; }
+  body.sb-mini .sb-foot .sb-tools .sb-tool { width: 38px !important; min-width: 38px; height: 38px !important; min-height: 38px; padding: 0; border-radius: 10px !important; display: grid !important; place-items: center; line-height: 1; }
+  body.sb-mini .sb-foot .sb-tools .sb-tool .ico { width: 18px !important; height: 18px !important; }
+  body.sb-mini .sb-foot .sb-tools .sb-tool.lang-btn { font-size: 16px; font-weight: 700; }
+  body.sb-mini .sb-foot .sb-tools .sb-tool:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+}

@@ -1757,7 +1757,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
           <span class="top-ctx small muted">${icon('clock')} ${esc(tzLabel())}</span>
           <button class="icon-btn top-ib" id="gsearch" type="button" aria-label="Search screens" title="Search screens (Ctrl+K)">${icon('search')}</button>
           <button class="icon-btn top-ib" aria-label="Notifications" id="bellBtn">${icon('bell')}${prefs.notifSeen ? '' : '<span class="dot"></span>'}</button>
-          <button class="top-me" id="meBtn" type="button" aria-haspopup="menu" aria-label="My account" title="${esc(u.displayName)} · ${esc(rolesLabel(u.id, ctx))}"><span class="avatar ${avatarTone(u.displayName)}" translate="no">${initials(u.displayName)}</span><span class="top-me-t"><b>${esc(u.displayName)}</b><small>${esc(rolesLabel(u.id, ctx))}</small></span>${icon('chevron-down', 'mute')}</button>
+          <button class="top-me" id="meBtn" type="button" aria-haspopup="menu" aria-label="My account" title="${esc(u.displayName)} · ${esc(rolesLabel(u.id, ctx))}"><span class="avatar ${avatarTone(u.displayName)}" translate="no">${avatarIn(u)}</span><span class="top-me-t"><b>${esc(u.displayName)}</b><small>${esc(rolesLabel(u.id, ctx))}</small></span>${icon('chevron-down', 'mute')}</button>
         </header>
         <main class="content ${o.wide ? 'full' : ''}" id="content">
           ${backTo ? `<a class="ph-back" href="${backTo[1]}">${icon('arrow-left', 'flip-rtl')}<span>Back to ${esc(backTo[0])}</span></a>` : ''}
@@ -1999,7 +1999,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     if (document.documentElement.dir === 'rtl') { m.style.left = Math.max(12, r.left) + 'px'; m.style.right = 'auto'; }
     else m.style.right = Math.max(12, document.documentElement.clientWidth - r.right) + 'px';
     const u = me();
-    m.innerHTML = `<div class="um-head"><span class="avatar ${avatarTone(u.displayName)}" translate="no">${initials(u.displayName)}</span><div class="um-t"><b>${esc(u.displayName)}</b><small translate="no">${esc(u.login)}</small></div></div><hr>
+    m.innerHTML = `<div class="um-head"><span class="avatar ${avatarTone(u.displayName)}" translate="no">${avatarIn(u)}</span><div class="um-t"><b>${esc(u.displayName)}</b><small translate="no">${esc(u.login)}</small></div></div><hr>
       <button role="menuitem" data-a="profile">${icon('user')} My Profile and Preferences</button>
       ${contextsFor(u.id).length > 1 ? `<button role="menuitem" data-a="ctx">${icon('arrow-right-left')} Switch context</button>` : ''}
       <button role="menuitem" data-a="pwd">${icon('key-round')} Change password</button>
@@ -2062,30 +2062,58 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     drawer({ title: 'Sessions and devices', sub: 'Where you are signed in and when this session ends.', body: '<div data-body></div>', onMount: (el) => draw(el) });
   }
 
+  /* The photo a person uploaded in My profile, else their initials. */
+  const avatarIn = u => u && u.photo ? `<img src="${esc(u.photo)}" alt="">` : initials(u.displayName);
+  /* A chosen image becomes a 256 px square JPEG (small enough to keep with the user record). */
+  function photoData(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onerror = () => rej(new Error('read'));
+      r.onload = () => { const im = new Image(); im.onerror = () => rej(new Error('image')); im.onload = () => {
+        const n = 256, c = document.createElement('canvas'); c.width = n; c.height = n; const s = Math.min(im.width, im.height), x = (im.width - s) / 2, y = (im.height - s) / 2;
+        c.getContext('2d').drawImage(im, x, y, s, s, 0, 0, n, n); res(c.toDataURL('image/jpeg', 0.85)); }; im.src = r.result; };
+      r.readAsDataURL(file);
+    });
+  }
+
   /* USR-07: self-service display preferences and permitted contact fields only. */
   function openMyProfile() {
     const u = me();
     drawer({ title: 'My profile', sub: 'You can change your display preferences and contact details. Roles, status and access are managed by an administrator.',
-      body: `<div class="row" style="margin-bottom:18px"><span class="avatar lg">${initials(u.displayName)}</span><div><b style="font-size:16px">${esc(u.displayName)}</b><div class="muted">${esc(u.login)}</div></div></div>
+      body: `<div class="row pf-head" style="margin-bottom:18px"><span class="avatar lg pf-av" id="pPhotoAv" translate="no">${avatarIn(u)}</span><div class="grow"><b style="font-size:16px">${esc(u.displayName)}</b><div class="muted">${esc(u.login)}</div>
+        <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn sm" id="pPhotoBtn">${icon('upload')} <span id="pPhotoTxt">${u.photo ? 'Change photo' : 'Upload photo'}</span></button><button type="button" class="btn sm ghost" id="pPhotoDel" ${u.photo ? '' : 'hidden'}>${icon('trash-2')} Remove</button></div>
+        <input type="file" id="pPhotoFile" accept="image/png,image/jpeg,image/webp" hidden><div class="err hidden" data-err="pPhoto"></div></div></div>
       <div class="form-grid">
         <div class="field"><label for="pMobile">Mobile</label><input class="input" id="pMobile" value="${esc(u.mobile)}" autocomplete="tel"><div class="err hidden" data-err="pMobile"></div></div>
         <div class="field"><label for="pEmail">Email</label><input class="input" id="pEmail" value="${esc(u.email)}" autocomplete="email"><div class="err hidden" data-err="pEmail"></div></div>
         <div class="field"><label for="pTheme">Theme</label><select class="input" id="pTheme"><option value="light">Light</option><option value="dark" ${prefs.theme === 'dark' ? 'selected' : ''}>Dark</option></select></div>
+        ${window.I18N && I18N.config && I18N.config.arabic ? `<div class="field"><label for="pLang">Language</label><select class="input" id="pLang"><option value="en">English</option><option value="ar" ${I18N.lang === 'ar' ? 'selected' : ''}>العربية</option></select></div>` : ''}
         <div class="field"><label for="pLayout">Home layout</label><select class="input" id="pLayout"><option value="tiles">Tiles</option><option value="list" ${prefs.layout === 'list' ? 'selected' : ''}>List</option></select></div>
         <div class="full banner info">${icon('info')}<span>A new email address is used for password recovery only after it has been verified.</span></div>
       </div>`,
       foot: `<button class="btn" data-close>Cancel</button><button class="btn primary" id="pSave" disabled>Save</button>`,
       onMount: (el, close) => {
-        const mob = $('#pMobile', el), em = $('#pEmail', el), th = $('#pTheme', el), ly = $('#pLayout', el), btn = $('#pSave', el);
+        const mob = $('#pMobile', el), em = $('#pEmail', el), th = $('#pTheme', el), ly = $('#pLayout', el), btn = $('#pSave', el), lg = $('#pLang', el);
+        let photo = u.photo || '';   // the picture to keep when saving
+        const showPhoto = () => { $('#pPhotoAv', el).innerHTML = photo ? `<img src="${esc(photo)}" alt="">` : initials(u.displayName); $('#pPhotoTxt', el).textContent = photo ? 'Change photo' : 'Upload photo'; $('#pPhotoDel', el).hidden = !photo; };
+        const pf = $('#pPhotoFile', el);
+        $('#pPhotoBtn', el).addEventListener('click', () => pf.click());
+        $('#pPhotoDel', el).addEventListener('click', () => { photo = ''; pf.value = ''; err('pPhoto', ''); showPhoto(); upd(); });
+        pf.addEventListener('change', async () => {
+          const f = pf.files[0]; if (!f) return;
+          if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { err('pPhoto', 'Choose a PNG, JPG or WebP image.'); return; }
+          if (f.size > 5 * 1048576) { err('pPhoto', 'The image must be 5 MB or smaller.'); return; }
+          try { photo = await photoData(f); err('pPhoto', ''); showPhoto(); upd(); } catch (e) { err('pPhoto', 'This image could not be read. Try another one.'); }
+        });
         const err = (id, msg) => { const e = $(`[data-err=${id}]`, el); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); };
         const upd = () => {
           const mv = mob.value.trim(), ev = em.value.trim();
           const mOk = !mv || PHONE_RE.test(mv), eOk = !!ev && EMAIL_RE.test(ev);
           err('pMobile', mOk ? '' : 'Enter a valid phone number.'); err('pEmail', eOk ? '' : 'Enter a valid email address.');
-          const changed = mv !== (u.mobile || '') || ev !== (u.email || '') || th.value !== (prefs.theme || 'light') || ly.value !== (prefs.layout || 'tiles');
+          const changed = mv !== (u.mobile || '') || ev !== (u.email || '') || th.value !== (prefs.theme || 'light') || ly.value !== (prefs.layout || 'tiles') || photo !== (u.photo || '') || (lg && lg.value !== I18N.lang);
           btn.disabled = !(mOk && eOk && changed);
         };
-        [mob, em].forEach(i => i.addEventListener('input', upd)); [th, ly].forEach(i => i.addEventListener('change', upd)); upd();
+        [mob, em].forEach(i => i.addEventListener('input', upd)); [th, ly, lg].filter(Boolean).forEach(i => i.addEventListener('change', upd)); upd();
         btn.addEventListener('click', () => {
           if (btn.disabled) return;
           const s = session(); const why = s ? sessionProblem(s) : 'ended'; if (why) { endSession(why); return; }
@@ -2094,13 +2122,16 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
           const ch = [];
           if (mob.value.trim() !== (u.mobile || '')) ch.push(['Mobile', u.mobile || '', mob.value.trim()]);
           if (em.value.trim() !== (u.email || '')) ch.push(['Email', u.email || '', em.value.trim()]);
+          if (photo !== (u.photo || '')) ch.push(['Photo', u.photo ? 'Set' : '', photo ? 'Updated' : 'Removed']);
           u.mobile = mob.value.trim(); u.email = em.value.trim();
+          if (photo) u.photo = photo; else delete u.photo;
           if (ch.length) { u.updatedBy = u.displayName; u.updatedAt = nowStamp(); u.version = (u.version || 1) + 1; }
           save();
           prefs.theme = th.value; prefs.layout = ly.value; savePrefs();
           document.documentElement.setAttribute('data-theme', prefs.theme);
           if (ch.length) audit('Profile self-service update', 'User', { id: u.id, label: u.login }, ch);
-          clearDirty(); close(); toast('Profile saved'); setTimeout(() => location.reload(), 400);
+          clearDirty(); close(); toast('Profile saved');
+          if (lg && lg.value !== I18N.lang) setTimeout(() => I18N.set(lg.value), 400); else setTimeout(() => location.reload(), 400);   // a new language reloads the page by itself
         });
       } });
   }
@@ -3003,7 +3034,7 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
     el.innerHTML = `<div class="lk-brand"><img src="${esc(brandLogoDark())}" alt=""><b translate="no">${esc(brandName())}</b></div>
       <div class="lk-clock" aria-hidden="true"><div class="lk-time" id="lkTime"></div><div class="lk-date" id="lkDate"></div></div>
       <div class="lock-card lk-card">
-        <div class="lk-av"><span class="avatar ${avatarTone(u.displayName)}" translate="no">${initials(u.displayName)}</span><span class="lk-badge">${icon('lock-keyhole')}</span></div>
+        <div class="lk-av"><span class="avatar ${avatarTone(u.displayName)}" translate="no">${avatarIn(u)}</span><span class="lk-badge">${icon('lock-keyhole')}</span></div>
         <h2>${esc(u.displayName)}</h2>
         <p class="lk-sub">${esc(rolesLabel(u.id, lctx) || u.login)}</p>
         <p class="lk-note"><span>Screen locked at</span> <bdi>${esc(lockedAt)}</bdi>.<br><span>Your work is hidden. Enter your password to continue.</span></p>

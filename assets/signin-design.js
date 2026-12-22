@@ -77,11 +77,11 @@
           </defs>
           <g transform="translate(320 280)">
             <!-- outer ring that carries the departments -->
-            <circle r="215" fill="none" stroke="#62C6CA" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="2 7" />
+            <g class="to-spin to-spin-r"><circle r="215" fill="none" stroke="#62C6CA" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="2 7" /></g>
+            <g class="to-spin to-spin-slow"><circle cx="215" r="4.5" fill="#62C6CA" opacity=".85" /><circle cx="-215" r="3" fill="#346EBA" opacity=".9" /><circle cy="-215" r="2.5" fill="#fff" opacity=".6" /></g>
             <!-- logo orbits -->
-            <circle r="150" fill="url(#toGlow)" />
-            <ellipse rx="150" ry="56" transform="rotate(-30)" fill="none" stroke="#62C6CA" stroke-opacity=".28" stroke-width="1.3" />
-            <ellipse rx="150" ry="56" transform="rotate(30)" fill="none" stroke="#346EBA" stroke-opacity=".45" stroke-width="1.3" />
+            <circle class="to-pulse" r="150" fill="url(#toGlow)" />
+            <g class="to-spin"><ellipse rx="150" ry="56" transform="rotate(-30)" fill="none" stroke="#62C6CA" stroke-opacity=".28" stroke-width="1.3" /><ellipse rx="150" ry="56" transform="rotate(30)" fill="none" stroke="#346EBA" stroke-opacity=".45" stroke-width="1.3" /><circle cx="150" r="4" fill="#62C6CA" transform="rotate(-30)" /><circle cx="-150" r="3.5" fill="#346EBA" transform="rotate(30)" /></g>
             <circle r="58" fill="url(#toSphere)" opacity=".7" />
             <ellipse cx="-18" cy="-28" rx="26" ry="10" fill="#fff" fill-opacity=".08" />
             <path d="M0 -22V22M-22 0H22" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" />

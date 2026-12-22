@@ -212,3 +212,21 @@ body .to-page.si-custom-page .to-auth .auth-card :is(.btn.lg-back, #mfaBack, #to
   .to-page.si-s-banner .to-logo { margin-bottom: 10px; }
   .to-page.si-s-banner .to-foot { padding: 12px 0 14px; }
 }
+
+/* Animated hospital background behind the form (assets/signin-bg.js): under the form, never over it. */
+.to-auth { position: relative; isolation: isolate; }
+.to-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* ---------- Left panel: the orbit is alive. The logo orbits turn, small dots circle the ring, the glow breathes and each department floats. ---------- */
+.to-orbit .to-spin { transform-box: fill-box; transform-origin: center; animation: toSpin 40s linear infinite; }
+.to-orbit .to-spin-slow { transform-box: view-box; transform-origin: 0 0; animation-duration: 26s; }
+.to-orbit .to-spin-r { animation-duration: 90s; animation-direction: reverse; }
+.to-orbit .to-pulse { transform-box: fill-box; transform-origin: center; animation: toPulse 6s ease-in-out infinite; }
+.to-orbit .to-node { animation: toFloat 6s ease-in-out infinite; }
+.to-orbit .to-node:nth-last-of-type(5) { animation-delay: -1s; } .to-orbit .to-node:nth-last-of-type(4) { animation-delay: -2s; } .to-orbit .to-node:nth-last-of-type(3) { animation-delay: -3s; }
+.to-orbit .to-node:nth-last-of-type(2) { animation-delay: -4s; } .to-orbit .to-node:nth-last-of-type(1) { animation-delay: -5s; }
+@keyframes toSpin { to { transform: rotate(360deg); } }
+@keyframes toPulse { 0%, 100% { opacity: .75; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes toFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@media (prefers-reduced-motion: reduce) { .to-orbit .to-spin, .to-orbit .to-pulse, .to-orbit .to-node { animation: none; } }
+.to-auth .to-logo { mix-blend-mode: multiply; }   /* a logo drawn on white blends into the soft background instead of showing a white box */

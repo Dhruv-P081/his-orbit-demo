@@ -2570,7 +2570,7 @@ a.row:has(> .ico) { align-items: center !important; }
 
 /* Filter bars, same look on every page: one search width; dropdown filters are pills like the filter chips; labelled chip groups keep a gap before the next label. */
 @media (min-width: 761px) { :is(.toolbar, .filters) > .search, :is(.toolbar, .filters) > .search.grow { flex: 0 1 300px !important; max-width: 300px !important; min-width: 220px; } }
-:is(.toolbar, .filters) > .cbx.input { height: 32px !important; min-height: 32px; border-radius: 999px !important; padding-inline: 14px 12px; font-size: 13px !important; font-weight: 700; color: var(--ink); }
+:is(.toolbar, .filters) > .cbx.input { height: 40px !important; min-height: 40px; border-radius: 10px !important; padding-inline: 14px 12px; font-size: 14px !important; font-weight: 700; color: var(--ink); }
 :is(.toolbar, .filters) > .cbx.input.cbx-ph { color: var(--ink); }
 :is(.toolbar, .filters) > .cbx.input:hover { border-color: var(--primary-light); background-color: var(--sel); }
 @media (min-width: 761px) { .toolbar:not(.sub) .fchips > .fgroup + .fgroup { margin-inline-start: 10px; } }
