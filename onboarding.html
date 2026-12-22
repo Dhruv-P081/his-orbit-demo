@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New company onboarding · Tibbi Orbit</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=f136d41f11">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=d4037847af">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=f136d41f11">
-<link rel="stylesheet" href="assets/premium.css?v=f136d41f11">
-<script src="assets/store.js?v=f136d41f11"></script><script src="assets/icons.js?v=f136d41f11"></script>
-<script src="assets/data.js?v=f136d41f11"></script>
-<script src="assets/data-core.js?v=f136d41f11"></script>
-<script src="assets/data-settings.js?v=f136d41f11"></script>
-<script src="assets/i18n-ar.js?v=f136d41f11"></script>
-<script src="assets/i18n.js?v=f136d41f11"></script><script src="assets/titlecase.js?v=f136d41f11"></script>
-<script src="assets/ui.js?v=f136d41f11"></script>
-<script src="assets/geo.js?v=f136d41f11"></script>
-<script src="assets/combo.js?v=f136d41f11"></script><script src="assets/mpick.js?v=f136d41f11"></script>
-<script src="assets/bilingual.js?v=f136d41f11"></script>
+<link rel="stylesheet" href="assets/styles.css?v=d4037847af">
+<link rel="stylesheet" href="assets/premium.css?v=d4037847af">
+<script src="assets/store.js?v=d4037847af"></script><script src="assets/icons.js?v=d4037847af"></script>
+<script src="assets/data.js?v=d4037847af"></script>
+<script src="assets/data-core.js?v=d4037847af"></script>
+<script src="assets/data-settings.js?v=d4037847af"></script>
+<script src="assets/i18n-ar.js?v=d4037847af"></script>
+<script src="assets/i18n.js?v=d4037847af"></script><script src="assets/titlecase.js?v=d4037847af"></script>
+<script src="assets/ui.js?v=d4037847af"></script>
+<script src="assets/geo.js?v=d4037847af"></script>
+<script src="assets/combo.js?v=d4037847af"></script><script src="assets/mpick.js?v=d4037847af"></script>
+<script src="assets/bilingual.js?v=d4037847af"></script>
 <style>
   body { background: var(--bg, #F4F7FB); }
   .ob-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; height: 54px; box-sizing: border-box; padding: 0 28px; background: var(--primary); color: #fff; }
@@ -840,6 +840,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const DKEY = 'orbit.onboard.draft';
   /* Step numbers, in the order of STEPS below. Drafts of version 2 and later have the Package step (version 3: see below). */
   const ST = { auth: 0, pkg: 1, co: 2, br: 3, dep: 4, wh: 5, adm: 6, rv: 7 };
+  /* Package selection is hidden for now (client decision: not in phase 1). The step, its code and the default package (every module) stay; it is skipped and not listed. */
+  const HIDE_PKG = true;
+  let prevStep = 0;
   const fresh = () => ({ v: 4, step: 0, authed: false, pkg: PKG_STD[0][0], company: { code: '', name: '', nameAr: '', legalName: '', regRef: '', kind: 'Hospital', timezone: 'Asia/Kuwait', language: 'English', contactName: '', phone: '', email: '', website: '', address: { line1: '', line2: '', city: '', region: '', postal: '', country: 'Kuwait' } },
     branches: [], departments: [], warehouses: [], noWarehouses: false, admin: { mode: 'new', userId: '', login: '', displayName: '', email: '', mobile: '', branchKey: '', deptKey: '', isEmployee: false, empNo: '', designation: 'Company Administrator' }, branchAdmins: {}, settingsAccess: [], people: [], savedAt: '' });
   let D; try { D = JSON.parse(localStorage.getItem(DKEY)) || fresh(); } catch (e) { D = fresh(); }
@@ -877,7 +880,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ['Administrators', 'Owner and branch admins', 'user-cog', 'Administrators'], ['Review and create', 'Check and confirm', 'clipboard-check', 'Review'],
   ];
   /* The main button names the step it opens ("Continue to Hospital Details"); warehouses can be skipped. */
-  const nextLabel = st => (st === ST.wh && !D.noWarehouses && !D.warehouses.length ? 'Skip to ' : 'Continue to ') + STEPS[st + 1][3];
+  const nextLabel = st => (st === ST.wh && !D.noWarehouses && !D.warehouses.length ? 'Skip to ' : 'Continue to ') + STEPS[HIDE_PKG && st + 1 === ST.pkg ? ST.co : st + 1][3];
   /* Staff and their sign-ins are added after the hospital is created (HR Employees, User Master); the set-up
      keeps the minimum: the hospital, its main branch, departments and the administrators. */
   const PEOPLE_STEP = -1;
@@ -1322,8 +1325,9 @@ document.addEventListener('DOMContentLoaded', () => {
             ${D.branches.filter(b => D.people.some(p => p.branchKey === b.key)).map(b => `<tr class="rv-grp"><td colspan="5">${icon('map-pin')} ${esc(b.name || b.code)} <small>${D.people.filter(p => p.branchKey === b.key).length}</small></td></tr>` + D.people.filter(p => p.branchKey === b.key).map(p => `<tr><td class="mono">${esc(p.empNo)}</td><td class="nw"><b>${esc(p.name || '—')}</b></td><td>${esc(p.designation || '—')}</td><td>${esc(dname(p.deptKey))}</td><td>${p.login_on ? `<span class="mono">${esc(p.login)}</span> <span class="tag">${esc(p.role ? ROLE_TPL[p.role][1] : 'No access yet')}</span>` : '<span class="muted">No sign-in</span>'}</td></tr>`).join('')).join('')}</tbody></table></div>` : '<p class="rv-none">No staff added. The administrator can add them later.</p>', D.people.length);
           const pkc = card('package', 'Package', ST.pkg, pk ? `<dl class="rv-grid">${kv('Package', pk.name)}${kv('Package type', pk.std ? 'Standard' : 'Custom')}${kv('Modules', `${pkIn.length} of ${pkAll.length}`)}${kv('Always included', 'Administration')}</dl>
             <div class="rv-chips rv-pkm">${pkIn.map(m => `<span class="rv-chip">${esc(m.name)}</span>`).join('')}</div>` : '<p class="rv-none">No package chosen.</p>', pkIn.length);
-          const TABS = [['pkg', 'Package', 'package', pkIn.length, pkc], ['hosp', 'Company', 'building-2', '', hosp], ['br', 'Branches', 'map-pin', D.branches.length, brs], ['dep', 'Departments', 'layers', D.departments.length, deps], ['wh', 'Warehouses', 'warehouse', D.noWarehouses ? 0 : D.warehouses.length, whs], ['adm', 'Administrators', 'user-cog', 1 + D.branches.filter(b => (D.branchAdmins[b.key] || {}).mode === 'new').length, adm]];
-          if (!TABS.some(t => t[0] === rvTab)) rvTab = 'pkg';
+          let TABS = [HIDE_PKG ? null : ['pkg', 'Package', 'package', pkIn.length, pkc], ['hosp', 'Company', 'building-2', '', hosp], ['br', 'Branches', 'map-pin', D.branches.length, brs], ['dep', 'Departments', 'layers', D.departments.length, deps], ['wh', 'Warehouses', 'warehouse', D.noWarehouses ? 0 : D.warehouses.length, whs], ['adm', 'Administrators', 'user-cog', 1 + D.branches.filter(b => (D.branchAdmins[b.key] || {}).mode === 'new').length, adm]];
+          TABS = TABS.filter(Boolean);
+          if (!TABS.some(t => t[0] === rvTab)) rvTab = TABS[0][0];
           return `<div class="rv-tabs" role="tablist" aria-label="Review">${TABS.map(([k, t, ic, n]) => `<button type="button" role="tab" class="rv-tab${k === rvTab ? ' on' : ''}" data-act="rvtab" data-k="${k}" aria-selected="${k === rvTab}">${icon(ic)}<span>${esc(t)}</span>${n !== '' ? `<i>${n}</i>` : ''}</button>`).join('')}</div>
             <div class="rv-panel" role="tabpanel">${TABS.find(t => t[0] === rvTab)[4]}</div>`; })()}`;
     return { title: 'Review and create', lead: 'Check the structure below. Creating the company writes every record at once and gives you the sign-in details to hand over.',
@@ -1448,16 +1452,19 @@ document.addEventListener('DOMContentLoaded', () => {
     langShow(!done);
     if (manage) return renderManage();
     if (done) return renderDone();
+    if (HIDE_PKG && D.step === ST.pkg) { D.step = prevStep > ST.pkg ? 0 : ST.co; D.part = 0; save(); }
+    prevStep = D.step;
+    const VIS = STEPS.map((_, i) => i).filter(i => !(HIDE_PKG && i === ST.pkg));
     $('#ob').classList.add('ob-wiz'); $('#ob').classList.toggle('ob-s1', D.step === 0); $('#ob').classList.toggle('ob-fill', D.step === ST.dep || D.step === ST.wh);
     const st = D.step, s = BUILD[st]();
     const reach = i => i <= D.step || (D.authed && Array.from({ length: i }, (_, k) => k).every(stepOk));
     /* The card body and the package list scroll on their own: a redraw of the same step keeps where they were. */
     const kept = {}; $$('#ob [data-keep]').forEach(x => { kept[x.dataset.keep] = x.scrollTop; });
-    $('#ob').innerHTML = `<nav class="ob-steps" aria-label="Onboarding steps" data-keep="rail"><h2>Onboard a company</h2><p>${D.company.name ? esc(D.company.name) : 'New company'}</p>${(() => { const n = STEPS.filter((_, i) => i < st && stepOk(i)).length;
-        return `<div class="ob-prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${STEPS.length}" aria-valuenow="${n}"><div class="ob-prog-h"><span>Progress</span><b>${n} of ${STEPS.length} done</b></div>
-          <span class="ob-prog-bar" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < st && stepOk(i) ? 'done' : i === st ? 'now' : ''}"></i>`).join('')}</span></div>`; })()}<ol>
-        ${STEPS.map(([t, sub, ic], i) => `<li class="${i === st ? 'now' : i < st && stepOk(i) ? 'done' : ''}"><button type="button" data-go="${i}" ${reach(i) && (i === 0 || D.authed) ? '' : 'disabled'} ${i === st ? 'aria-current="step"' : ''}><i>${i < st && stepOk(i) ? icon('check') : icon(ic)}</i><span><b>${esc(t)}</b><small>${esc(sub)}</small></span></button></li>`).join('')}</ol></nav>
-      <section class="ob-card" aria-labelledby="obH"><div class="ob-scroll" data-keep="s${st}"><div class="ob-head"><div class="k">Step ${st + 1} of ${STEPS.length}</div><h1 id="obH" tabindex="-1">${esc(s.title)}</h1><p>${esc(s.lead)}</p></div>
+    $('#ob').innerHTML = `<nav class="ob-steps" aria-label="Onboarding steps" data-keep="rail"><h2>Onboard a company</h2><p>${D.company.name ? esc(D.company.name) : 'New company'}</p>${(() => { const n = VIS.filter(i => i < st && stepOk(i)).length;
+        return `<div class="ob-prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${VIS.length}" aria-valuenow="${n}"><div class="ob-prog-h"><span>Progress</span><b>${n} of ${VIS.length} done</b></div>
+          <span class="ob-prog-bar" aria-hidden="true">${VIS.map(i => `<i class="${i < st && stepOk(i) ? 'done' : i === st ? 'now' : ''}"></i>`).join('')}</span></div>`; })()}<ol>
+        ${VIS.map(i => { const [t, sub, ic] = STEPS[i]; return `<li class="${i === st ? 'now' : i < st && stepOk(i) ? 'done' : ''}"><button type="button" data-go="${i}" ${reach(i) && (i === 0 || D.authed) ? '' : 'disabled'} ${i === st ? 'aria-current="step"' : ''}><i>${i < st && stepOk(i) ? icon('check') : icon(ic)}</i><span><b>${esc(t)}</b><small>${esc(sub)}</small></span></button></li>`; }).join('')}</ol></nav>
+      <section class="ob-card" aria-labelledby="obH"><div class="ob-scroll" data-keep="s${st}"><div class="ob-head"><div class="k">Step ${VIS.indexOf(st) + 1} of ${VIS.length}</div><h1 id="obH" tabindex="-1">${esc(s.title)}</h1><p>${esc(s.lead)}</p></div>
         <div class="ob-body" id="obBody">${Object.keys(errs).length && st > 0 ? `<div class="callout err" role="alert">${icon('circle-alert')}<span>Please correct the highlighted fields${Object.keys(errs).some(k => /^br/.test(k)) ? ': ' + esc(Object.entries(errs).filter(([k]) => /^br/.test(k)).map(([, v]) => v).join(' ')) : ''}.</span></div>` : ''}${s.body}</div></div>
         <div class="ob-foot">${st > 0 ? `<button type="button" class="btn" data-act="back">${icon('chevron-left', 'flip-rtl')} Previous</button>` : ''}
           <span class="saved" id="obSaved"${D.savedAt ? ` title="Draft saved ${esc(D.savedAt)}"` : ''}>${D.savedAt ? `${icon('cloud-check')}<span class="ob-lbl">Draft saved</span> ${esc(D.savedAt)}` : ''}</span><span class="grow"></span>

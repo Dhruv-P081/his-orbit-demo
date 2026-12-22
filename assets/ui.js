@@ -320,7 +320,8 @@
   const SETTINGS_TABS = [['brand', 'Branding', 'palette'], ['labels', 'Labels', 'tag'], ['forms', 'Forms and fields', 'list-checks'], ['features', 'Features', 'toggle-right'],
     ['formats', 'Print formats', 'printer'], ['plugins', 'Plugins', 'puzzle'], ['signin', 'Sign-in page', 'log-in'], ['lang', 'Language', 'languages'], ['maint', 'Maintenance', 'construction']];
   /* Features is hidden for now: the modules it turns on and off come in later phases. Saved choices are kept. */
-  const SETTINGS_HIDDEN = ['features'];
+  /* Also hidden for now (client decision, FRD 1.4 phase 1): Forms and fields (form builder), Print formats, Plugins, Sign-in page designer, Maintenance. Nothing is removed: the screens, saved settings and code stay, and a hospital's saved choices keep working. */
+  const SETTINGS_HIDDEN = ['features', 'forms', 'formats', 'plugins', 'signin', 'maint'];
   function settingsTabsFor(coId) { return SETTINGS_TABS.filter(t => !SETTINGS_HIDDEN.includes(t[0])).filter(t => t[0] === 'signin' ? isSystemAdmin() || can('admin.system.settings', 'edit')   /* the hospital's own admin designs it too */ : ['lang', 'maint'].includes(t[0]) ? isSystemAdmin() : (isSystemAdmin() || settingsAllowed(coId).includes(t[0]))); }
   function isSystemAdmin() { try { return scopeFor('admin.system.settings', 'view').all; } catch (e) { return false; } }
   function settingsVisible() { return isSystemAdmin() || settingsAllowed().length > 0; }
@@ -520,7 +521,8 @@
       onConfirm: () => o.onOk(val.trim()) });
   }
   /* Who may add a field to a form from the form itself: the same people who change Forms and fields in Hospital Settings. */
-  function canDesignForms(coId) { coId = coId || ctxCompany(); try { return !!coId && can('admin.system.settings', 'edit') && (isSystemAdmin() || settingsAllowed(coId).includes('forms')); } catch (e) { return false; } }
+  const FORM_BUILDER_ON = false;   // phase 2: the form builder and per-form 'Add field' / 'Arrange form' buttons stay hidden
+  function canDesignForms(coId) { coId = coId || ctxCompany(); try { return FORM_BUILDER_ON && !!coId && can('admin.system.settings', 'edit') && (isSystemAdmin() || settingsAllowed(coId).includes('forms')); } catch (e) { return false; } }
   /* Add a field to a form for every record of this hospital (kept in Hospital Settings > Forms and fields). */
   /* o.store(field): keep the field somewhere else (for example the onboarding draft) instead of Hospital Settings; o.taken: names in use. */
   function addFieldDialog(form, onAdd, coId, o) {

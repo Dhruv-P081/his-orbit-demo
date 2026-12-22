@@ -237,7 +237,8 @@ html body :is(td.actions, .row-acts) .icon-btn:is([aria-label^="Delete" i], [ari
 :root:not([data-theme="dark"]) :is(.hs-card h3, .rc-sec > header h3) { color: var(--primary); }
 :root .field small { color: var(--mute); font-size: 12px; }   /* the same helper-text colour as .hint */
 :root .avatar { overflow: hidden; }
-:root .avatar > img { width: 100%; height: 100%; object-fit: cover; display: block; }   /* a photo uploaded in My profile */
+:root .avatar > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+:root .avatar:has(> img) { box-sizing: border-box; border: 1px solid var(--line-strong) !important; background: #fff !important; }   /* a light border all round the photo / logo */   /* a photo uploaded in My profile */
 
 /* Page card spacing, same on every screen: 12px outside, 20px inside, full height. */
 @media (min-width: 761px) { .shell.v3 .content { width: calc(100% - 24px); margin: 12px auto 12px; padding: 20px 20px 22px; min-height: calc(100vh - 52px - 24px); } }
