@@ -3290,3 +3290,28 @@ button:hover,.btn:hover{background:var(--hover)}.btn.sm{height:32px;padding:0 12
   document.addEventListener('focusin', e => { const el = e.target; if (isNum(el) && el.min === '') el.min = '0'; }, true);
   document.addEventListener('paste', e => { const el = e.target; if (!isNum(el)) return; const t = (e.clipboardData || window.clipboardData).getData('text'); if (/-/.test(t)) { e.preventDefault(); const n = t.replace(/[^\d.]/g, ''); if (n) el.value = n; el.dispatchEvent(new Event('input', { bubbles: true })); } }, true);
 })();
+
+/* Tables fit the screen: a list card's table gets the height that is left below it, so the page does not scroll for a long list.
+ * The rows scroll inside the box (and sideways when the table is wider). Never less than 320px, so a short window still shows rows.
+ * Phones keep the normal page scroll. Only the main list card is touched; drawers, pop-ups and small tables are left alone. */
+(function () {
+  const MIN = 320, BOTTOM = 40;
+  let raf = 0;
+  function fit() {
+    raf = 0;
+    const list = document.querySelectorAll('.content .card > .table-wrap');
+    const phone = window.matchMedia('(max-width: 760px)').matches;
+    list.forEach(t => {
+      if (t.closest('.drawer, .modal, dialog, [role="dialog"]') || !t.offsetParent) return;
+      if (phone) { t.style.maxHeight = ''; t.style.overflowY = ''; return; }
+      t.style.maxHeight = ''; t.style.overflowY = '';                       // measure with no limit
+      const top = t.getBoundingClientRect().top;
+      let below = 0; for (let n = t.nextElementSibling; n; n = n.nextElementSibling) below += n.getBoundingClientRect().height;
+      const room = Math.max(MIN, Math.floor(window.innerHeight - top - below - BOTTOM));
+      if (t.scrollHeight > room) { t.style.maxHeight = room + 'px'; t.style.overflowY = 'auto'; }
+    });
+  }
+  const queue = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  window.addEventListener('resize', queue);
+  window.addEventListener('load', () => { queue(); const c = document.querySelector('.content'); if (c) new MutationObserver(queue).observe(c, { childList: true, subtree: true }); });
+})();

@@ -7,14 +7,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=48635ea42a">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=35b8decc9a">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=48635ea42a">
-<link rel="stylesheet" href="assets/premium.css?v=48635ea42a">
-<script src="assets/store.js?v=48635ea42a"></script><script src="assets/icons.js?v=48635ea42a"></script><script src="assets/data.js?v=48635ea42a"></script><script src="assets/data-core.js?v=48635ea42a"></script><script src="assets/data-settings.js?v=48635ea42a"></script><script src="assets/i18n-ar.js?v=48635ea42a"></script><script src="assets/i18n.js?v=48635ea42a"></script><script src="assets/titlecase.js?v=48635ea42a"></script><script src="assets/ui.js?v=48635ea42a"></script><script src="assets/workspace.js?v=48635ea42a"></script><script src="assets/live.js?v=48635ea42a"></script><script src="assets/keys.js?v=48635ea42a"></script><script src="assets/combo.js?v=48635ea42a"></script><script src="assets/mpick.js?v=48635ea42a"></script><script src="assets/bilingual.js?v=48635ea42a"></script><script src="assets/kit.js?v=48635ea42a"></script><script src="assets/home-dash.js?v=48635ea42a"></script><script src="assets/home-cal.js?v=48635ea42a"></script><script src="assets/role-dash.js?v=48635ea42a"></script>
-<link rel="stylesheet" href="assets/home-dash.css?v=48635ea42a">
-<link rel="stylesheet" href="assets/home-cal.css?v=48635ea42a">
-<link rel="stylesheet" href="assets/role-dash.css?v=48635ea42a">
+<link rel="stylesheet" href="assets/styles.css?v=35b8decc9a">
+<link rel="stylesheet" href="assets/premium.css?v=35b8decc9a">
+<script src="assets/store.js?v=35b8decc9a"></script><script src="assets/icons.js?v=35b8decc9a"></script><script src="assets/data.js?v=35b8decc9a"></script><script src="assets/data-core.js?v=35b8decc9a"></script><script src="assets/data-settings.js?v=35b8decc9a"></script><script src="assets/i18n-ar.js?v=35b8decc9a"></script><script src="assets/i18n.js?v=35b8decc9a"></script><script src="assets/titlecase.js?v=35b8decc9a"></script><script src="assets/ui.js?v=35b8decc9a"></script><script src="assets/workspace.js?v=35b8decc9a"></script><script src="assets/live.js?v=35b8decc9a"></script><script src="assets/keys.js?v=35b8decc9a"></script><script src="assets/combo.js?v=35b8decc9a"></script><script src="assets/mpick.js?v=35b8decc9a"></script><script src="assets/bilingual.js?v=35b8decc9a"></script><script src="assets/kit.js?v=35b8decc9a"></script><script src="assets/home-dash.js?v=35b8decc9a"></script><script src="assets/home-cal.js?v=35b8decc9a"></script><script src="assets/role-dash.js?v=35b8decc9a"></script>
+<link rel="stylesheet" href="assets/home-dash.css?v=35b8decc9a">
+<link rel="stylesheet" href="assets/home-cal.css?v=35b8decc9a">
+<link rel="stylesheet" href="assets/role-dash.css?v=35b8decc9a">
 <style>
 body { background: var(--canvas-top); } /* dark-safe canvas until styles.css fixes --canvas in dark mode */
 /* Layout glue for Home. Visual components come from styles.css (Design v2). */
@@ -304,6 +304,32 @@ a.hx-kpi[href]:hover { border-color: var(--theme-soft); box-shadow: 0 6px 18px r
 .gl-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .2s; }
 .gl-card:hover { border-color: var(--primary-light); box-shadow: 0 8px 22px rgba(31, 53, 102, .08); }
 .gl-h { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sub); }
+/* Administration's cards match the other modules' cards: same padding, shadow and title style (the page card stays). */
+.gl-card { padding: 14px 16px 12px; box-shadow: 0 1px 2px rgba(31, 53, 102, .05); }
+/* In the card grid the activity list keeps a sensible height and scrolls inside; a card the user made taller or shorter scrolls inside itself. */
+.rd-w .hq-feed { max-height: 460px; overflow-y: auto; scrollbar-width: thin; }
+.rd-w[data-h] .hq-feed { max-height: none; overflow: visible; }
+@media (min-width: 1101px) {
+  /* Activity runs beside Orbit Insights and Your workspace, which stack on its right; its list scrolls inside. */
+  .rd-w[data-w="activity"] { grid-row: span 2; }
+  .rd-w[data-w="activity"] > .card { display: flex; flex-direction: column; contain: size; min-height: 420px; }
+  .rd-w[data-w="activity"] .hq-feed { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+}
+.rd-w .gl-card { height: 100%; }
+/* Administration keeps its own breakpoints (as before): four cards across, two from 1280px down, two columns for the lists down to 1100px. */
+@media (min-width: 901px) and (max-width: 1399px) {
+  #admDash .rd-w:not([data-user])[data-sp="3"] { grid-column: span 3; }
+  #admDash .rd-w:not([data-user])[data-sp="8"] { grid-column: span 8; }
+  #admDash .rd-w:not([data-user])[data-sp="4"] { grid-column: span 4; }
+}
+@media (min-width: 641px) and (max-width: 1280px) { #admDash .rd-w:not([data-user])[data-sp="3"] { grid-column: span 6 !important; } }
+@media (min-width: 901px) and (max-width: 1100px) {
+  #admDash .rd-w:not([data-user])[data-sp="8"], #admDash .rd-w:not([data-user])[data-sp="4"] { grid-column: 1 / -1; }
+}
+/* Administration keeps its white page card (the shared card grid would otherwise make it transparent). */
+@media (min-width: 761px) { .shell.v3 .content:has(#admDash) { width: calc(100% - 24px); max-width: none; margin: 12px auto; padding: 20px 20px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); } }
+.gl-h { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.hx-card, .hq-ins, .hq-ws { box-shadow: 0 1px 2px rgba(31, 53, 102, .05); }
 .gl-h .ico { width: 16px; height: 16px; color: var(--mute); }
 .gl-big { display: flex; align-items: baseline; gap: 8px; }
 .gl-big b { font-size: 24px; line-height: 1; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -575,7 +601,7 @@ if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: 
 
   /* At a glance: four small charts for the active company. Each chart opens the screen behind it,
      every mark has a hover tooltip and a visible label, and status colours always come with a word. */
-  function glance(bare) {
+  function glance(bare, asList) {
     const OS = UI.scopeFor('admin.org.company', 'view'), cid = co.id, brs = db.branches.filter(b => b.companyId === cid && (OS.all || OS.branch(b.id)) && inBr(b.id)), brIds = brs.map(b => b.id);
     const cards = [];
     const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
@@ -626,6 +652,7 @@ if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: 
         <div class="gl-cols" role="img" aria-label="${esc(days.map(d => fmtWhen(d[0]) + ' ' + d[1]).join(', '))}">${days.map(d => `<span ${tip(fmtWhen(d[0]) + ': ' + d[1] + (d[1] === 1 ? ' event' : ' events'))}><i style="height:${d[1] ? Math.max(6, d[1] * 100 / mx) : 0}%"></i></span>`).join('')}</div>
         <div class="gl-axis"><span>${esc(new Date(days[0][0] + 'T00:00:00').toLocaleDateString(window.I18N && I18N.rtl ? 'ar-KW' : 'en-GB', { day: '2-digit', month: 'short' }))}</span><span>Today</span></div></a>`);
     }
+    if (asList) return cards;
     return cards.length ? `${bare ? '' : `<div class="hq-sec" id="glSec"><h2>At a glance</h2><span class="small muted">${glSub()}</span></div>`}<div class="gl-grid" id="glGrid">${cards.join('')}</div>` : '';
   }
 
@@ -778,15 +805,31 @@ if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: 
     date: new Date().toLocaleDateString(window.I18N && I18N.rtl ? 'ar-KW' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
     mods: mods.map(m => ({ id: m.id, name: m.name, icon: m.icon, href: href(m) })), branches: homeBrs, branch: pick, onBranch: setBranch,
     attention: () => isAdmin ? attentionItems().slice(0, 3) : [] });
+  /* Administration's Overview: the same card controls as every other module (hide, move, resize), saved per user. */
+  const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  let admInit = false;
+  const admOpts = () => ({ custom: () => {
+      const gl = glance(true, true).map(c => { const t = ((c.match(/<div class="gl-h"><span>(.*?)<\/span>/) || [])[1] || 'Card'); return { id: 'gl-' + slug(t), title: t, span: 3, html: c }; });
+      return { view: 'admin-overview', title: 'Administration overview', widgets: gl.concat([
+        { id: 'activity', title: 'Recent administration activity', span: 8, html: `<div class="card hx-card" id="hqAct">${actHtml()}</div>` },
+        { id: 'insights', title: 'Orbit Insights', span: 4, html: `<div class="card hx-card hq-ins" id="hqIns">${insHtml()}</div>` },
+        { id: 'workspace', title: 'Your workspace', span: 4, html: wsCard }]) }; },
+    onBound: root => { if (!admInit) { admInit = true; return; }
+      bindTips(root);
+      const viaM = a => { const b = $('#meBtn'); if (!b) return; b.click(); setTimeout(() => { const x = document.querySelector('.menu [data-a="' + a + '"]'); x && x.click(); }, 0); };
+      $('#pwd2') && $('#pwd2').addEventListener('click', e => { e.stopPropagation(); UI.openChangePassword ? UI.openChangePassword() : viaM('pwd'); });
+      $('#prof') && $('#prof').addEventListener('click', e => { e.stopPropagation(); UI.openMyProfile ? UI.openMyProfile() : viaM('profile'); });
+      $('#sw') && $('#sw').addEventListener('click', () => $('#ctxBtn').click()); } });
   /* Branch filter: redraw only what it changes (dashboard, greeting line, charts, activity and insights). */
   function setBranch(id) {
     pick = id; sessionStorage.setItem(BR_KEY, pick);
     const dh = $('#page .dh');
-    if (dh) { const y = scrollY, n = document.createElement('div'); n.innerHTML = HomeDash.html(dashOpts()); dh.replaceWith(n.firstElementChild); HomeDash.bind($('#page')); scrollTo(0, y); }
+    if (adminOnly) { const ad = $('#admDash .dh'); if (ad) { const y = scrollY, n = document.createElement('div'); n.innerHTML = RoleDash.html(admOpts()); ad.replaceWith(n.firstElementChild); RoleDash.bind($('#admDash')); scrollTo(0, y); } }
+    else if (dh) { const y = scrollY, n = document.createElement('div'); n.innerHTML = HomeDash.html(dashOpts()); dh.replaceWith(n.firstElementChild); HomeDash.bind($('#page')); scrollTo(0, y); }
     if ($('#hqWhere')) $('#hqWhere').textContent = whereTxt();
     if ($('#glSub')) $('#glSub').innerHTML = glSub();
-    if ($('#glGrid')) { if ($('#glSec')) $('#glSec').remove(); $('#glGrid').outerHTML = glance(!adminOnly); }
-    if (isAdmin) { $('#hqAct').innerHTML = actHtml(); if ($('#hqIns')) $('#hqIns').innerHTML = insHtml(); }
+    if (!adminOnly && $('#glGrid')) { if ($('#glSec')) $('#glSec').remove(); $('#glGrid').outerHTML = glance(!adminOnly); }
+    if (isAdmin && !adminOnly) { $('#hqAct').innerHTML = actHtml(); if ($('#hqIns')) $('#hqIns').innerHTML = insHtml(); }
     bindTips($('#page'));
   }
   const SHORT = { 'Reception and ADT': 'Registration, beds, cashier', 'Appointments and Call Centre': 'Bookings and patient calls', 'Clinical EMR': 'Notes, orders, history', 'Nursing and Wards': 'Vitals, rounds, bed care', 'Laboratory (LIS)': 'Samples and results', 'Radiology (RIS)': 'Scans and reports', 'Pharmacy': 'Dispensing and stock', 'Incident Management': 'Report and follow up', 'Insurance and Claims': 'Approvals and claims', 'Material Management': 'Stores and purchasing', 'Finance and Accounts': 'Billing, ledgers, reports', 'HR and Payroll': 'Staff, leave, salaries', 'Patient Experience and App': 'Feedback and patient app', 'Administration': 'Users, roles, settings' };
@@ -810,15 +853,7 @@ if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: 
     </section>
     ${modsBlock}
 
-    ${isAdmin ? glance() : ''}
-
-    ${isAdmin ? `<div class="hx-two">
-      <div class="card hx-card" id="hqAct">${actHtml()}</div>
-      <div class="hq-side">
-      <div class="card hx-card hq-ins" id="hqIns">${insHtml()}</div>
-      ${wsCard}
-      </div>
-    </div>` : ''}
+    ${isAdmin ? `<div id="admDash">${RoleDash.html(admOpts())}</div>` : ''}
 
     ${isAdmin ? '' : `<div class="hq-solo">${wsCard}</div>`}` : `${HomeDash.html(dashOpts())}${modsBlock}
     ${isAdmin ? `
@@ -834,6 +869,7 @@ if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: 
   bindTips(document);
   { const el = $('#hqBr'); if (el) el.addEventListener('change', () => setBranch(el.value)); }
   if (!adminOnly && !HM) HomeDash.bind($('#page'));
+  if (adminOnly && isAdmin) RoleDash.bind($('#admDash'));
   if (isAdmin && FIN && !adminOnly && !HM) FIN.bindFin();
 
   /* HOM-03: case-insensitive search over the Administration screens, with an empty state that clears it. */

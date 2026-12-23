@@ -674,7 +674,14 @@
     cur = { view, model };
     return `<div class="dh rd" data-view="${view}">${bar(view, L, '', (o.modName || 'Module') + ' overview')}${grid(view, model, L)}</div>`;
   }
+  /* A page that brings its own cards (Administration's Overview): same grid, same hide / move / resize controls and saved layout. */
+  function customView(o) {
+    const c = o.custom(), view = c.view, L = getLay(view), model = { widgets: c.widgets };
+    cur = { view, model };
+    return `<div class="dh rd" data-view="${view}">${bar(view, L, '', c.title)}${grid(view, model, L)}</div>`;
+  }
   function html(o) {
+    if (o.custom) { lastO = o; return customView(o); }
     if (o.module) { lastO = o; return moduleView(o); }
     lastO = o;
     const view = current(), L = getLay(view);
@@ -724,6 +731,7 @@
   function bind(root) {
     const dh = root.querySelector('.dh'); if (!dh) return;
     const view = dh.dataset.view, model = cur.model;
+    if (lastO && lastO.onBound) lastO.onBound(root);   // a page with its own cards re-attaches its handlers after every redraw
     const cal = dh.querySelector('#homeCal');
     if (cal && window.HomeCal) HomeCal.mount(cal, cal.dataset.scope ? { scope: cal.dataset.scope } : {});
     dh.querySelectorAll('tr[data-href]').forEach(tr => {
