@@ -248,6 +248,8 @@ html body :is(td.actions, .row-acts) .icon-btn:is([aria-label^="Delete" i], [ari
 .shell.v3 .top .icon-btn.top-ib:hover { background: var(--sel); }
 .shell.v3 .top .top-me { background: var(--card); border-color: var(--line-strong); }
 .shell.v3 .top .top-me:hover, .shell.v3 .top .top-me[aria-expanded="true"] { background: var(--sel); }
+/* Phone: the chip is only the round photo, so no second outline around it. */
+@media (max-width: 1100px) { .shell.v3 .top .top-me, .shell.v3 .top .top-me:hover, .shell.v3 .top .top-me[aria-expanded="true"] { background: transparent; border-color: transparent; } }
 /* The collapsed menu keeps the language switch (EN / ع) above lock and theme. */
 @media (min-width: 1101px) { body.sb-mini .sb-foot .sb-tools .sb-tool.lang-btn { display: grid !important; font-size: 12px; } }
 
@@ -259,3 +261,6 @@ html body :is(td.actions, .row-acts) .icon-btn:is([aria-label^="Delete" i], [ari
   body.sb-mini .sb-foot .sb-tools .sb-tool.lang-btn { font-size: 16px; font-weight: 700; }
   body.sb-mini .sb-foot .sb-tools .sb-tool:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
 }
+
+/* The context pill in the top bar (Company > Branch > Department, Change) is not shown: the context is chosen after sign-in and switched from the branch pill on Home. Kept in the page, so nothing else depends on it. */
+.shell.v3 .top .top-cx, .top-cx { display: none !important; }

@@ -9620,6 +9620,7 @@ window.I18N_AR = {
   "Critical changes by one person within one hour that alert security staff (AUD-09).": "التغييرات الحرجة من شخص واحد خلال ساعة واحدة التي تنبه موظفي الأمن (AUD-09).",
   "no end date": "بدون تاريخ انتهاء",
   "Your modules and permissions depend on the company, branch and department you select. You can switch later from the sidebar.": "تعتمد وحداتك وصلاحياتك على الشركة والفرع والقسم الذي تختاره. يمكنك التبديل لاحقًا من الشريط الجانبي.",
+  "Your modules and permissions depend on the company, branch and department you select. You can switch later from Home.": "تعتمد وحداتك وصلاحياتك على الشركة والفرع والقسم الذي تختاره. يمكنك التبديل لاحقًا من الصفحة الرئيسية.",
   "Hello": "مرحبًا",
   "English letters were written in Arabic. Check it.": "تمت كتابة الحروف الإنجليزية بالعربية. يرجى التحقق.",
   "It is added to the care settings list for every department, and ticked here.": "تُضاف إلى قائمة إعدادات الرعاية لكل الأقسام، وتُحدد هنا.",
