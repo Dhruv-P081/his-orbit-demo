@@ -7,14 +7,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/brand/favicon.png">
-<link rel="stylesheet" href="assets/bootstrap-layer.css?v=d76b08ff6a">
+<link rel="stylesheet" href="assets/bootstrap-layer.css?v=48635ea42a">
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<link rel="stylesheet" href="assets/styles.css?v=d76b08ff6a">
-<link rel="stylesheet" href="assets/premium.css?v=d76b08ff6a">
-<script src="assets/store.js?v=d76b08ff6a"></script><script src="assets/icons.js?v=d76b08ff6a"></script><script src="assets/data.js?v=d76b08ff6a"></script><script src="assets/data-core.js?v=d76b08ff6a"></script><script src="assets/data-settings.js?v=d76b08ff6a"></script><script src="assets/i18n-ar.js?v=d76b08ff6a"></script><script src="assets/i18n.js?v=d76b08ff6a"></script><script src="assets/titlecase.js?v=d76b08ff6a"></script><script src="assets/ui.js?v=d76b08ff6a"></script><script src="assets/workspace.js?v=d76b08ff6a"></script><script src="assets/live.js?v=d76b08ff6a"></script><script src="assets/keys.js?v=d76b08ff6a"></script><script src="assets/combo.js?v=d76b08ff6a"></script><script src="assets/mpick.js?v=d76b08ff6a"></script><script src="assets/bilingual.js?v=d76b08ff6a"></script><script src="assets/kit.js?v=d76b08ff6a"></script><script src="assets/home-dash.js?v=d76b08ff6a"></script><script src="assets/home-cal.js?v=d76b08ff6a"></script><script src="assets/role-dash.js?v=d76b08ff6a"></script>
-<link rel="stylesheet" href="assets/home-dash.css?v=d76b08ff6a">
-<link rel="stylesheet" href="assets/home-cal.css?v=d76b08ff6a">
-<link rel="stylesheet" href="assets/role-dash.css?v=d76b08ff6a">
+<link rel="stylesheet" href="assets/styles.css?v=48635ea42a">
+<link rel="stylesheet" href="assets/premium.css?v=48635ea42a">
+<script src="assets/store.js?v=48635ea42a"></script><script src="assets/icons.js?v=48635ea42a"></script><script src="assets/data.js?v=48635ea42a"></script><script src="assets/data-core.js?v=48635ea42a"></script><script src="assets/data-settings.js?v=48635ea42a"></script><script src="assets/i18n-ar.js?v=48635ea42a"></script><script src="assets/i18n.js?v=48635ea42a"></script><script src="assets/titlecase.js?v=48635ea42a"></script><script src="assets/ui.js?v=48635ea42a"></script><script src="assets/workspace.js?v=48635ea42a"></script><script src="assets/live.js?v=48635ea42a"></script><script src="assets/keys.js?v=48635ea42a"></script><script src="assets/combo.js?v=48635ea42a"></script><script src="assets/mpick.js?v=48635ea42a"></script><script src="assets/bilingual.js?v=48635ea42a"></script><script src="assets/kit.js?v=48635ea42a"></script><script src="assets/home-dash.js?v=48635ea42a"></script><script src="assets/home-cal.js?v=48635ea42a"></script><script src="assets/role-dash.js?v=48635ea42a"></script>
+<link rel="stylesheet" href="assets/home-dash.css?v=48635ea42a">
+<link rel="stylesheet" href="assets/home-cal.css?v=48635ea42a">
+<link rel="stylesheet" href="assets/role-dash.css?v=48635ea42a">
 <style>
 body { background: var(--canvas-top); } /* dark-safe canvas until styles.css fixes --canvas in dark mode */
 /* Layout glue for Home. Visual components come from styles.css (Design v2). */
@@ -195,8 +195,8 @@ a.hx-kpi[href]:hover { border-color: var(--theme-soft); box-shadow: 0 6px 18px r
 [data-theme="dark"] .hq-hi h1 { color: var(--ink); }
 .hq-hi p { margin: 0; color: var(--sub); font-size: 14px; }
 .hq-acts { display: flex; gap: 8px; flex-wrap: wrap; }
-.hq-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.hq-tools .cbx.hq-br { width: 280px; height: 40px; font-size: 14px; }
+.hq-tools { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.hq-tools .cbx.hq-br { width: 200px; height: 40px; font-size: 14px; }
 .hq-sec { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
 .hq-head + .hm-sec-h { margin-top: 0; }
 #mods + .hq-sec, #mods ~ .hq-sec { margin-top: 26px; }
@@ -1002,12 +1002,12 @@ if (page(ADM ? { active: 'home.html', module: 'admin', title: 'Overview', body: 
   }
   function tick(now) { if (cv) draw(still ? 5.2 : now / 1000); raf = (still || document.hidden) ? 0 : requestAnimationFrame(tick); }
   function sync() {
-    const c = document.querySelector('.content'), has = c && c.querySelector('.hm-hero');
+    const c = document.querySelector('.content'), has = c && c.querySelector('.hm-hero') && !matchMedia('(max-width: 760px)').matches;   /* no silk on a phone */
     if (has && !cv) { cv = document.createElement('canvas'); cv.className = 'hm-silk'; cv.setAttribute('aria-hidden', 'true'); c.insertBefore(cv, c.firstChild); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
     else if (!has && cv) { cancelAnimationFrame(raf); raf = 0; cv.remove(); cv = null; }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && cv && !raf) raf = requestAnimationFrame(tick); });
-  window.addEventListener('resize', () => { if (cv && still) draw(5.2); });
+  window.addEventListener('resize', () => { sync(); if (cv && still) draw(5.2); });
   const go = () => { sync(); const p = document.getElementById('page'); if (p) new MutationObserver(sync).observe(p, { childList: true }); };
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
 })();
