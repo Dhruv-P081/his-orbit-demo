@@ -316,6 +316,9 @@ a.hx-kpi[href]:hover { border-color: var(--theme-soft); box-shadow: 0 6px 18px r
   .rd-w[data-w="activity"] .hq-feed { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
 }
 .rd-w .gl-card { height: 100%; }
+/* The grid already draws the hover ring round a card, so the card keeps its own border and shadow still (no double line). */
+.rd-w .gl-card:not(.bv-card):hover { border-color: var(--line); box-shadow: 0 1px 2px rgba(31, 53, 102, .05); transform: none; }
+.rd-w .gl-card:not(.bv-card):hover .gl-h .ico { transform: none; }
 /* Administration keeps its own breakpoints (as before): four cards across, two from 1280px down, two columns for the lists down to 1100px. */
 @media (min-width: 901px) and (max-width: 1399px) {
   #admDash .rd-w:not([data-user])[data-sp="3"] { grid-column: span 3; }
